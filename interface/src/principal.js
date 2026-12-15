@@ -9,10 +9,11 @@ import { verrouillerNoteOuverte } from './vues/verrou.js'
 import { executer, allerA, AVANT_DE_QUITTER } from './vues/navigation.js'
 import { reglageChange, appliquerLangue, nomUniversParDefaut } from './reglages.js'
 import { basculerTache } from './vues/taches.js'
-import { un, tous, zoneFenetre, afficherErreur } from './outils.js'
+import { un, tous, zoneFenetre, afficherErreur, toast, pluriel } from './outils.js'
 import { apercuNote } from './vues/univers.js'
 import { espaceVide, REGLAGES_DEFAUT } from './donnees/exemples.js'
-import { lireEspace } from './donnees/format.js'
+import { lireEspaceAvecBilan, EspaceIllisible } from './donnees/format.js'
+import { recuperer, listerSauvegardes, fenetreARevoir } from './vues/recuperation.js'
 import { migrer } from './donnees/version.js'
 import { dater } from './univers/filtres.js'
 import './vues/gestion.js'
@@ -115,34 +116,81 @@ document.addEventListener('keydown', (t) => {
   }
 })
 
+// La coque attend « ready » huit secondes : sans lui, elle considère que l'interface n'a pas démarré (elle annule
+// une mise à jour, ou recharge l'interface d'origine). Il part une seule fois :
+//   - en temps normal, une fois l'espace ouvert : une mise à jour incapable d'ouvrir l'espace reste donc annulée ;
+//   - dès le fichier reçu s'il est très gros (le lire peut prendre plus de huit secondes) ;
+//   - dès l'écran de récupération : l'interface est bien vivante, c'est le fichier qui ne l'est pas.
+let pretEnvoye = !1
+const prete = () => pretEnvoye || ((pretEnvoye = !0), appeler('ready', VERSION_INTERFACE))
+// Au-delà (en caractères), un fichier est « très gros » : surtout des images collées dans les notes.
+const GROS_FICHIER = 16e6
+
 async function demarrer() {
   try {
-    const texte = await appeler('read')
-    const versionLue = texte ? JSON.parse(texte).version : 0
-    // Les notes « Hors IA » sont chiffrées dans le fichier : elles sont rendues en clair ici, si la clé d'appareil est là.
-    etat.espace = texte ? await ouvrirHorsIA(lireEspace(texte)) : migrer(espaceVide())
-    etat.prefs = etat.espace.prefs
-    // Les notes d'avant la 2.3 reçoivent leur date de création dès la lecture (leur dernière modification) :
-    // sinon la première note modifiée serait datée d'aujourd'hui.
-    dater(etat.espace.notes)
-    // Espace neuf : l'univers porte son nom par défaut dans la langue de l'espace.
-    if (!texte && etat.prefs.name === REGLAGES_DEFAUT.name) etat.prefs.name = nomUniversParDefaut()
-    // La page et la coque suivent la langue de l'espace.
-    appliquerLangue()
-    // Espace neuf, ou venu d'un format plus ancien : on l'écrit tout de suite au format courant.
-    if (etat.espace.version !== versionLue || resteAChiffrer()) enregistrer(!0)
-    allerA(etat.prefs.start)
-    // Espace IA : lit la boîte de dépôt, maintenant puis à chaque retour de l'app au premier plan.
-    demarrerEspaceIA()
-    // La coque attend ce signal : sans lui, elle considère que l'interface n'a pas démarré.
-    appeler('ready', VERSION_INTERFACE)
-    suivreSauvegardes()
+    let texte
+    try {
+      texte = await appeler('read')
+    } catch (erreur) {
+      // La coque n'a pas pu lire le fichier (vide, ou pas du texte) : il existe, il est illisible.
+      return (prete(), recuperer({ raison: 'illisible', detail: String(erreur?.message || erreur), suite: ouvrirEnsuite }))
+    }
+    if (!texte) {
+      // Pas de fichier. S'il y a des sauvegardes, ce n'est pas un premier lancement : on ne crée rien en silence.
+      const noms = await listerSauvegardes()
+      return noms.length ? (prete(), recuperer({ raison: 'absent', noms, suite: ouvrirEnsuite })) : ouvrir('')
+    }
+    texte.length > GROS_FICHIER && prete()
+    await ouvrir(texte)
   } catch (t) {
-    ;(afficherErreur(
-      tr('Impossible d’ouvrir l’espace Lyra. Le fichier existant est conservé. {erreur}', { erreur: String(t) }),
-    ),
-      console.error(t))
+    // Une erreur que rien n'explique (un défaut de cette version) : pas de « ready », la coque reprend la main.
+    signaler(t)
   }
+}
+
+const signaler = (t) => (
+  afficherErreur(tr('Impossible d’ouvrir l’espace Lyra. Le fichier existant est conservé. {erreur}', { erreur: String(t) })),
+  console.error(t)
+)
+// Depuis l'écran de récupération (sauvegarde restaurée, nouvel espace) : la même ouverture, erreurs signalées.
+const ouvrirEnsuite = (texte) => ouvrir(texte).catch(signaler)
+
+// Ouvre Lyra sur le texte d'un espace ('' : un espace neuf, comme au premier lancement).
+async function ouvrir(texte) {
+  let lu = null
+  if (texte) {
+    try {
+      lu = lireEspaceAvecBilan(texte)
+    } catch (erreur) {
+      if (!(erreur instanceof EspaceIllisible)) throw erreur
+      // Ce n'est pas un espace : rien n'est écrit, l'écran de récupération propose les sauvegardes.
+      return (prete(), recuperer({ raison: 'illisible', texte, detail: erreur.message, suite: ouvrirEnsuite }))
+    }
+  }
+  const repare = !!lu && lu.bilan.ecartees + lu.bilan.reparees > 0
+  // La lecture a réparé ou mis de côté quelque chose : l'original du fichier est copié dans les sauvegardes
+  // avant toute écriture (la copie du jour de la coque ne suffit pas : il peut déjà y en avoir une).
+  let copie
+  if (repare) copie = await appeler('sauvegarder', '', 'avant-reparation').then(() => !0, () => !1)
+  // Les notes « Hors IA » sont chiffrées dans le fichier : elles sont rendues en clair ici, si la clé d'appareil est là.
+  etat.espace = lu ? await ouvrirHorsIA(lu.espace) : migrer(espaceVide(etat.prefs?.lang))
+  etat.prefs = etat.espace.prefs
+  // Les notes d'avant la 2.3 reçoivent leur date de création dès la lecture (leur dernière modification) :
+  // sinon la première note modifiée serait datée d'aujourd'hui.
+  dater(etat.espace.notes)
+  // Espace neuf : l'univers porte son nom par défaut dans la langue de l'espace.
+  if (!texte && etat.prefs.name === REGLAGES_DEFAUT.name) etat.prefs.name = nomUniversParDefaut()
+  // La page et la coque suivent la langue de l'espace.
+  appliquerLangue()
+  // Espace neuf, venu d'un format plus ancien, ou réparé à la lecture : on l'écrit tout de suite au format courant.
+  if (etat.espace.version !== (lu ? lu.bilan.version : 0) || repare || resteAChiffrer()) enregistrer(!0)
+  allerA(etat.prefs.start)
+  // Espace IA : lit la boîte de dépôt, maintenant puis à chaque retour de l'app au premier plan.
+  demarrerEspaceIA()
+  prete()
+  suivreSauvegardes()
+  // Ce qui a été mis de côté est dit tout de suite ; de simples réparations, d'un mot.
+  if (repare) lu.bilan.ecartees ? fenetreARevoir(copie) : toast(tr('Réparé à l’ouverture : {notes}', { notes: pluriel(lu.bilan.reparees, 'note') }))
 }
 
 demarrer()

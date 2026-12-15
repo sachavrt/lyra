@@ -169,4 +169,46 @@ export default {
     'Saving failed. Export a backup from Settings. {erreur}',
   'Impossible d’ouvrir l’espace Lyra. Le fichier existant est conservé. {erreur}':
     'Unable to open the Lyra space. The existing file is kept. {erreur}',
+  'Réparé à l’ouverture : {notes}': 'Repaired on opening: {notes}',
+
+  // --- Récupération (vues/recuperation.js) ---
+  'Lyra n’arrive pas à lire tes notes': 'Lyra can’t read your notes',
+  'Le fichier de tes notes est introuvable': 'Your notes file is missing',
+  'Le fichier de tes notes est abîmé. Rien n’a été modifié. Tu peux reprendre une sauvegarde : le fichier abîmé sera gardé à côté, dans le dossier des sauvegardes.':
+    'Your notes file is damaged. Nothing has been changed. You can go back to a backup: the damaged file will be kept next to it, in the backups folder.',
+  'Lyra ne trouve plus le fichier de tes notes, mais des sauvegardes sont là. Rien n’a été modifié. Reprends une sauvegarde, ou commence un nouvel espace.':
+    'Lyra can’t find your notes file anymore, but backups are there. Nothing has been changed. Go back to a backup, or start a new space.',
+  Sauvegardes: 'Backups',
+  'Aucune sauvegarde trouvée.': 'No backup found.',
+  Illisible: 'Unreadable',
+  'Lecture…': 'Reading…',
+  Restaurer: 'Restore',
+  'Restaurer cette sauvegarde': 'Restore this backup',
+  'Afficher le dossier dans le Finder': 'Show the folder in Finder',
+  'Commencer un nouvel espace': 'Start a new space',
+  'Revenir à la version précédente de Lyra ({version})': 'Go back to the previous version of Lyra ({version})',
+  'Si le problème est apparu juste après une mise à jour, reviens d’abord à la version précédente.':
+    'If the problem appeared right after an update, go back to the previous version first.',
+  '{n} Ko': '{n} KB',
+  '{n} Mo': '{n} MB',
+  'Cette sauvegarde n’a pas pu être lue. {erreur}': 'This backup could not be read. {erreur}',
+  'La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié. {erreur}': 'The backup could not be restored. Nothing has been changed. {erreur}',
+  'Sauvegarde restaurée': 'Backup restored',
+  'Le fichier abîmé n’a pas pu être copié': 'The damaged file could not be copied',
+  'Si tu continues, il sera remplacé par la sauvegarde et ne pourra peut-être plus être récupéré. {erreur}':
+    'If you continue, it will be replaced by the backup and may not be recoverable. {erreur}',
+  'Restaurer quand même': 'Restore anyway',
+  'Notes mises de côté': 'Notes set aside',
+  'Notes mises de côté ({n})': 'Notes set aside ({n})',
+  'Mis de côté à l’ouverture, car illisibles : {elements}. Rien n’est perdu : ils restent dans le fichier de tes notes, mais Lyra ne peut pas les afficher. Exporte-les pour les garder ou les faire réparer.':
+    'Set aside on opening because unreadable: {elements}. Nothing is lost: they stay in your notes file, but Lyra can’t display them. Export them to keep them or have them repaired.',
+  'Réparé à l’ouverture (une date, un titre ou des étiquettes illisibles) : {notes}. La version d’origine est gardée ici aussi.':
+    'Repaired on opening (an unreadable date, title or tags): {notes}. The original version is kept here too.',
+  'Le fichier d’origine a été copié dans le dossier des sauvegardes avant toute modification.':
+    'The original file was copied to the backups folder before any change.',
+  'Le fichier d’origine n’a pas pu être copié dans les sauvegardes : exporte ces éléments maintenant.':
+    'The original file could not be copied to the backups: export these items now.',
+  Exporter: 'Export',
+  'Export créé': 'Export created',
+  'Échec de l’export': 'Export failed',
 }
