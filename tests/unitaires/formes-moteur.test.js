@@ -468,7 +468,7 @@ describe('la poussière posée en pixels (vrai contexte 2D)', () => {
       if (nom === 'p.save') pile.push(alpha)
       else if (nom === 'p.restore') alpha = pile.pop()
       else if (nom === 'p.globalAlpha=') args[0] >= 0 && args[0] <= 1 && (alpha = args[0])
-      if (etat(nom) || nom === 'p.putImageData' || estGrain(appel)) continue
+      if (etat(nom) || nom.endsWith('.putImageData') || estGrain(appel)) continue
       // Les quatre arrêts d'un dégradé de halo suivent sa création ; le premier donne sa teinte.
       if (nom.endsWith('.createRadialGradient')) arrets = 4
       else if (arrets && nom.endsWith('.addColorStop')) arrets-- === 4 && (teinte = args[1])
@@ -484,9 +484,11 @@ describe('la poussière posée en pixels (vrai contexte 2D)', () => {
     const { dessin } = ouvrir([6, 6, 6], { dust: 20 }, {}, PIXELS)
     const appels = dessin()
     expect(grains(appels)).toBe(0)
-    expect(appels.filter(([nom]) => nom === 'p.putImageData').length).toBe(1)
-    // Le fond n'est plus recopié par drawImage : il est dans le tampon. Les seules images posées sont les halos.
-    expect(appels.filter(([nom, args]) => nom === 'p.drawImage' && !args[0]?.teinte).length).toBe(0)
+    // Les grains sont posés dans un calque, d'un coup ; le fond puis ce calque sont recopiés sur la toile.
+    expect(appels.filter(([nom]) => nom === 'f.putImageData').length).toBe(1)
+    expect(appels.filter(([nom, args]) => nom === 'p.drawImage' && !args[0]?.teinte).length).toBe(2)
+    // Rien n'est jamais relu de la toile : relire coûterait un tampon neuf à chaque réglage changé.
+    expect(appels.filter(([nom]) => nom.endsWith('.getImageData')).length).toBe(0)
   })
 
   test.each([
@@ -504,13 +506,15 @@ describe('la poussière posée en pixels (vrai contexte 2D)', () => {
       essai.galaxie.scale(1.3)
     }
     const appels = ancien.dessin()
+    // Le calque des grains : noir opaque, auquel chaque grain ajoute sa lumière.
     const attendu = new Uint8ClampedArray(1201 * 900 * 4)
+    new Uint32Array(attendu.buffer).fill(0xff000000)
     const poses = grainsDe(appels)
     expect(poses.length).toBeGreaterThan(1000)
     for (const [x, y, cote, couleur, alpha] of poses) poserGrain(attendu, 1201, 900, x, y, cote, ...rvb(couleur), alpha)
     const appelsNouveaux = nouveau.dessin()
     expect(Buffer.from(nouveau.banc.pixels()).equals(Buffer.from(attendu))).toBe(true)
-    expect(attendu.some((v) => v > 0)).toBe(true)
+    expect(attendu.some((v, i) => i % 4 < 3 && v > 0)).toBe(true)
     expect(ancien.banc.empreinteDe(reste(appelsNouveaux))).toBe(ancien.banc.empreinteDe(reste(appels)))
   })
 
@@ -539,15 +543,55 @@ describe('la poussière posée en pixels (vrai contexte 2D)', () => {
     const { banc } = ouvrir([6, 6, 6], { dust: 20, automatic: true }, {}, PIXELS)
     banc.image(0)
     const image = banc.relever(() => banc.image(16))
-    expect(image.filter(([nom]) => nom === 'p.putImageData').length).toBe(1)
+    expect(image.filter(([nom]) => nom === 'f.putImageData').length).toBe(1)
     const nue = ouvrir([6, 6, 6], { dust: 0 }, {}, PIXELS)
-    expect(nue.dessin().filter(([nom]) => nom === 'p.putImageData').length).toBe(0)
+    expect(nue.dessin().filter(([nom]) => nom.endsWith('.putImageData')).length).toBe(0)
   })
 
   test('une très grande toile garde l’ancien chemin : pas de tampon de plusieurs dizaines de Mo', () => {
     const { dessin } = ouvrir([6, 6, 6], { dust: 20 }, {}, { pixels: true, largeur: 4000, hauteur: 3000 })
     const appels = dessin()
     expect(grains(appels)).toBeGreaterThan(1000)
-    expect(appels.filter(([nom]) => nom === 'p.putImageData').length).toBe(0)
+    expect(appels.filter(([nom]) => nom.endsWith('.putImageData')).length).toBe(0)
+  })
+
+  test('le tampon est créé une fois : ni un réglage changé, ni un redessin, ni un Univers rouvert à la même taille n’en recrée', () => {
+    const essai = ouvrir([6, 6, 6], { dust: 20 }, {}, PIXELS)
+    const tampons = (action) => essai.banc.relever(action).filter(([nom]) => nom.endsWith('.createImageData') || nom.endsWith('.getImageData')).length
+    expect(
+      tampons(() => {
+        essai.prefs.lines = 10
+        essai.galaxie.refresh()
+        essai.prefs.palette = 'Aurore'
+        essai.galaxie.refresh()
+        essai.galaxie.scale(1.2)
+      }),
+    ).toBe(0)
+    // L'Univers est redessiné (filtre, forme) : l'ancien rend son tampon, le nouveau le reprend.
+    essai.galaxie.dispose()
+    let suivante
+    expect(tampons(() => (suivante = creerGalaxie(essai.banc.toile, essai.groupes, essai.liens, essai.prefs, { zoom: () => {}, pick: () => {}, chrono: () => 0 })))).toBe(0)
+    const appels = essai.banc.relever(() => suivante.scale(1))
+    expect(appels.filter(([nom]) => nom === 'f.putImageData').length).toBe(1)
+    expect(grains(appels)).toBe(0)
+  })
+
+  test('pendant qu’on redimensionne la fenêtre, aucun tampon n’est créé ; il l’est une fois la taille posée', () => {
+    const { banc, galaxie } = ouvrir([6, 6, 6], { dust: 20 }, {}, PIXELS)
+    const creations = (appels) => appels.filter(([nom]) => nom.endsWith('.createImageData')).length
+    const crees = (action) => creations(banc.relever(action))
+    // Chaque taille traversée redessine l'Univers, par l'ancien chemin en attendant.
+    const traversee = banc.relever(() => {
+      for (let k = 1; k <= 6; k++) banc.redimensionner(1201 - k * 20, 900 - k * 10)
+    })
+    expect(creations(traversee)).toBe(0)
+    expect(grains(traversee)).toBeGreaterThan(6000)
+    // La taille ne bouge plus : après quelques images, le tampon est créé, une seule fois, à la nouvelle taille.
+    expect(crees(() => { for (let k = 0; k < 12; k++) galaxie.scale(1) })).toBe(1)
+    const appels = banc.relever(() => galaxie.scale(1))
+    expect(grains(appels)).toBe(0)
+    expect(banc.pixels().length).toBe(1081 * 840 * 4)
+    // Un nouveau passage à la même taille garde le tampon.
+    expect(crees(() => banc.redimensionner(1081, 840))).toBe(0)
   })
 })

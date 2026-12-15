@@ -96,5 +96,13 @@
       "Drop-down menus redesigned in Lyra’s style",
       "File a note into an AI-space project from its collection menu"
     ]
+  },
+  "2.3.2": {
+    "fr": [
+      "L’Univers utilise moins de mémoire quand on change ses réglages, son filtre ou la taille de la fenêtre"
+    ],
+    "en": [
+      "The universe uses less memory when you change its settings, its filter or the window size"
+    ]
   }
 }

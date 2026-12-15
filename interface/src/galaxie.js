@@ -31,6 +31,10 @@ const LOURD = [9, 7, 28]
 const TRES_LOURD = [20, 16, 45]
 // Au-delà de cette taille (en pixels), la poussière reste dessinée par fillRect : un tampon coûterait trop de mémoire.
 const PIXELS_MAX = 9e6
+// Le tampon et le calque qu'un Univers refermé vient de rendre : le suivant les reprend s'il a la même taille (un
+// filtre ou une forme changés redessinent l'Univers), au lieu d'en créer de neufs. Oubliés après trois secondes.
+let reserve = null
+let oubli = 0
 // Durée du fondu quand des notes apparaissent ou disparaissent (montrer).
 const FONDU = 220
 // Le fond animé : trois couches d'étoiles qui dérivent et scintillent chacune à son rythme.
@@ -152,9 +156,15 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     // Le coût moyen d'une image en rotation, et l'attente entre deux images qu'il impose (voir image).
     cout = null,
     attente = 0,
-    // La poussière en pixels : le fond lu une fois (ciel), et l'image posée à chaque dessin (tampon). Voir preparerPixels.
-    ciel = null,
+    // La poussière en pixels : l'image des grains (tampon, et sa vue en entiers pour l'effacer d'un coup) et le
+    // calque où elle est posée à chaque dessin. Voir preparerPixels.
     tampon = null,
+    noir = null,
+    calque = null,
+    // Le tampon est attendu mais pas encore créé (la taille vient de changer), et le nombre d'images dessinées depuis.
+    tamponAttendu = !1,
+    imagesSansTampon = 0,
+    ouverture = !0,
     // L'opacité que le pinceau avait gardée du dernier grain, au moment de dessiner le halo de chaque note (voir nebuleuses).
     voiles = [],
     horloge = 0,
@@ -302,22 +312,42 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     ;(peindreCiel(), preparerPixels())
   }
 
-  // La poussière en pixels. Sur un vrai contexte 2D, le fond est lu une fois ; à chaque image, on en repart, on y
-  // ajoute tous les grains (poussière de la forme, nébuleuses des notes) et on pose le tout d'un coup. Les grains
-  // s'ajoutent à la lumière déjà là, comme le faisait fillRect en mode « lighter » : l'image est la même.
+  // La poussière en pixels. Sur un vrai contexte 2D, tous les grains d'une image (poussière de la forme, nébuleuses
+  // des notes) sont posés dans un tampon noir, que l'on recopie d'un coup sur le fond en mode « lighter » : ils
+  // s'ajoutent à la lumière déjà là, comme le faisait fillRect, et l'image est la même.
+  // Le tampon n'est créé qu'une fois par taille de toile : un réglage changé ou un redessin le gardent. Quand la
+  // taille change (fenêtre redimensionnée), on attend qu'elle se pose : huit images de suite à la même taille,
+  // dessinées par fillRect en attendant. Sinon chaque taille traversée laisserait un tampon de plusieurs Mo à jeter.
   function preparerPixels() {
-    ciel = tampon = null
+    let largeur = toile.width,
+      hauteur = toile.height,
+      premiere = ouverture
+    ouverture = !1
+    if (!vraiContexte || !poussiere || !largeur || !hauteur || largeur * hauteur > PIXELS_MAX) return void ((tampon = noir = null), (tamponAttendu = !1))
+    for (let grain of _) grain.c = rvb(grain.color)
+    if (tampon && tampon.width === largeur && tampon.height === hauteur) return
+    ;((tampon = noir = null), (tamponAttendu = !0), (imagesSansTampon = 0))
+    // À l'ouverture de l'Univers, pas d'attente : le tampon est créé, ou repris de l'Univers précédent.
+    premiere && creerTampon()
+  }
+
+  function creerTampon() {
     let largeur = toile.width,
       hauteur = toile.height
-    if (!vraiContexte || !poussiere || !largeur || !hauteur || largeur * hauteur > PIXELS_MAX) return
+    tamponAttendu = !1
     try {
-      let lu = l.getImageData(0, 0, largeur, hauteur)
-      if (lu.data.length !== largeur * hauteur * 4) return
-      ;((tampon = o.createImageData(largeur, hauteur)), (ciel = lu.data))
-      for (let grain of _) grain.c = rvb(grain.color)
+      if (reserve && reserve.tampon.width === largeur && reserve.tampon.height === hauteur) ({ tampon, calque } = reserve)
+      else {
+        // Le calque est gardé d'une taille à l'autre : le redimensionner libère aussitôt son ancienne image.
+        calque ||= reserve?.calque || document.createElement('canvas')
+        ;((calque.width = largeur), (calque.height = hauteur))
+        tampon = calque.getContext('2d').createImageData(largeur, hauteur)
+      }
+      noir = new Uint32Array(tampon.data.buffer)
     } catch {
-      ciel = tampon = null
+      tampon = noir = null
     }
+    ;(clearTimeout(oubli), (reserve = null))
   }
 
   function peindreCiel() {
@@ -516,15 +546,19 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
   }
 
   function dessiner() {
+    tamponAttendu && ++imagesSansTampon >= 8 && creerTampon()
     let U = u * y,
       ae = B.map(projeter),
       semis = poussiere && N !== 1 && B.length
-    ;((o.globalAlpha = 1), (o.globalCompositeOperation = 'source-over'))
+    ;((o.globalAlpha = 1),
+      (o.globalCompositeOperation = 'source-over'),
+      o.drawImage(fond, 0, 0, a, c),
+      (o.globalCompositeOperation = 'lighter'))
     if (tampon) {
-      // On repart du fond, on y pose tous les grains, et l'image part d'un coup.
-      ;(tampon.data.set(ciel), poussiereEnPixels(U), semis && nebuleuses(ae, U, !1, !0), o.putImageData(tampon, 0, 0))
-    } else o.drawImage(fond, 0, 0, a, c)
-    o.globalCompositeOperation = 'lighter'
+      // Le tampon repart du noir (opaque : il n'ajoute rien), reçoit tous les grains, et s'ajoute d'un coup au fond.
+      ;(noir.fill(0xff000000), poussiereEnPixels(U), semis && nebuleuses(ae, U, !1, !0))
+      ;(calque.getContext('2d').putImageData(tampon, 0, 0), o.drawImage(calque, 0, 0, a, c))
+    }
     // Fond animé : chaque couche d'étoiles dérive lentement (elle reboucle d'un bord à l'autre) et bat à son rythme.
     for (let couche of couches) {
       let secondes = horloge / 1e3,
@@ -821,6 +855,11 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     {
       dispose() {
         ;(observateur.disconnect(), arreter())
+        // Le tampon est rendu : l'Univers suivant le reprend s'il s'ouvre aussitôt à la même taille.
+        if (tampon) {
+          ;((reserve = { tampon, calque }), (tampon = noir = calque = null), (tamponAttendu = !1))
+          ;(clearTimeout(oubli), (oubli = setTimeout(() => (reserve = null), 3000)))
+        }
       },
       reset() {
         ;((p = vue.tangage), (m = vue.lacet), zoomer(1))

@@ -71,16 +71,27 @@ export function installerToile({ largeur = 1201, hauteur = 900, pixels = false }
   let numero = 0
   globalThis.requestAnimationFrame = (f) => (attente.push([++numero, f]), numero)
   globalThis.cancelAnimationFrame = (id) => (attente = attente.filter(([n]) => n !== id))
+  const observateurs = new Set()
   globalThis.ResizeObserver = class {
-    observe() {}
-    disconnect() {}
+    constructor(rappel) {
+      this.rappel = rappel
+    }
+    observe() {
+      observateurs.add(this)
+    }
+    disconnect() {
+      observateurs.delete(this)
+    }
   }
   Object.defineProperty(document, 'hidden', { value: false, configurable: true })
 
   const toile = document.createElement('canvas')
   toile.principale = true
-  Object.defineProperty(toile, 'clientWidth', { value: largeur })
-  Object.defineProperty(toile, 'clientHeight', { value: hauteur })
+  const dimensionner = (l, h) => {
+    Object.defineProperty(toile, 'clientWidth', { value: l, configurable: true })
+    Object.defineProperty(toile, 'clientHeight', { value: h, configurable: true })
+  }
+  dimensionner(largeur, hauteur)
 
   return {
     toile,
@@ -92,6 +103,11 @@ export function installerToile({ largeur = 1201, hauteur = 900, pixels = false }
       return dues.length
     },
     imagesEnAttente: () => attente.length,
+    // La fenêtre change de taille : la toile aussi, et le moteur en est prévenu.
+    redimensionner(l, h) {
+      dimensionner(l, h)
+      for (const observateur of [...observateurs]) observateur.rappel()
+    },
     // Les pixels posés par la dernière image (banc `pixels`).
     pixels: () => poses,
     // Rend l'empreinte de tout ce qui a été dessiné depuis le dernier appel.
