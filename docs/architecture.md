@@ -243,7 +243,7 @@ A few conventions run through the code:
 - **State.** One shared, mutable object, `etat` (`etat.js`): the open space, the settings, the current view, the open note.
 - **Actions.** Every clickable element carries `data-a="action:argument"`. One click listener on the document dispatches to `executer(action, argument)`.
 - **Rendering.** Views build HTML strings and assign them. Text is escaped with `echapper()`; HTML that enters a note from outside (a paste, an import, a drop) goes through DOMPurify first, in `nettoyerHtml()`.
-- **The universe.** `galaxie.js` places notes in 3D, projects them, and draws them on a 2D canvas.
+- **The universe.** `galaxie.js` places notes in 3D, projects them, and draws them on a 2D canvas. The rotation follows elapsed time and is drawn on every screen refresh (capped near 60 frames per second, fewer when a frame is expensive). To afford that, the dust is written straight into a pixel buffer (`univers/grains.js`) and each glow is a cached image instead of a gradient computed per frame.
 - **Translation.** French is the source language and the key: `tr('Toutes les notes')` returns the English text from the dictionary in `i18n/en/`, or the French itself. A test checks that every key has a translation.
 
 Much of `vues/`, `galaxie.js` and `editeur.js` descends from Lyra 1.0, which existed only as a minified bundle. Version 2.0 recovered that code into readable modules without rewriting its logic. Top-level names were restored; many local variables still have one letter. New code is written legibly.

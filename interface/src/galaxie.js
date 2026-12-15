@@ -25,6 +25,8 @@ const CADENCE = 42
 const CADENCE_ECONOME = 125
 // Garde-fou : si une image coûte plus de 9 ms à dessiner (20 ms), la rotation n'en dessine plus qu'une sur deux
 // (une sur trois, le rythme de la 1.0) sur un écran à 60 Hz. Elle y revient quand le coût retombe sous 7 ms (16 ms).
+// Jamais plus de 60 images par seconde environ : sur un écran à 120 Hz, une image sur deux.
+const PLANCHER = 12
 const LOURD = [9, 7, 28]
 const TRES_LOURD = [20, 16, 45]
 // Au-delà de cette taille (en pixels), la poussière reste dessinée par fillRect : un tampon coûterait trop de mémoire.
@@ -776,7 +778,7 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
       if (S == null) S = instant
       else {
         let ecoule = instant - S
-        if (ecoule > 0 && ecoule >= (econome ? CADENCE_ECONOME : tourne ? attente : CADENCE)) {
+        if (ecoule >= (econome ? CADENCE_ECONOME : tourne ? Math.max(attente, PLANCHER) : CADENCE)) {
           ;((due = !0), (S = instant), (horloge = instant))
           if (tourne) {
             // L'hélice tourne sur elle-même (autour de l'axe horizontal), les autres formes autour de l'axe vertical.

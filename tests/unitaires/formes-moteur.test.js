@@ -288,6 +288,20 @@ describe('la rotation', () => {
     proches(apres({ automatic: true, speed: 2 }, [0, 16, 33, 50]), apres({ automatic: true }, [0, 50, 100]))
   })
 
+  test('sur un écran à 120 Hz, la rotation dessine une image sur deux : jamais plus de 60 par seconde environ', () => {
+    const { banc, galaxie } = ouvrir([6, 6, 6], { automatic: true, dust: 10 })
+    const instants = Array.from({ length: 121 }, (_, k) => (k * 1000) / 120)
+    let dessinees = 0
+    for (const t of instants) {
+      banc.empreinte()
+      banc.image(t)
+      ;/^0:/.test(banc.empreinte()) || dessinees++
+    }
+    expect(dessinees).toBe(60)
+    // La vitesse ne change pas pour autant.
+    proches(galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, Array.from({ length: 21 }, (_, k) => k * 50)))
+  })
+
   test('après une pause, la rotation reprend où elle en était, sans rattraper le temps passé à l’arrêt', () => {
     const essai = ouvrir([6, 6, 6], { automatic: true, dust: 10 })
     essai.banc.image(0)
