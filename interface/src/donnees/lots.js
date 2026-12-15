@@ -25,7 +25,11 @@ export function dupliquer(
 ) {
   const copies = repartir(espace, ids).modifiables.map((note) => {
     const copie = JSON.parse(JSON.stringify(note))
+    // Le double d'une note déposée par Claude est une note de l'utilisateur : ni lien avec le dépôt, ni « nouveau »,
+    // ni pastille « Claude » (comme « Dupliquer » sur une note ouverte, ia/pages.js).
     delete copie.source
+    delete copie.seen
+    copie.author && (copie.author = 'moi')
     return Object.assign(copie, {
       id: nouvelId(),
       title: titreCopie(note.title || sansTitre),

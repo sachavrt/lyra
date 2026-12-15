@@ -183,4 +183,10 @@ export default {
     'The note for this file was permanently deleted in Lyra: it is not recreated.',
   'La note visée est verrouillée par code : un dépôt ne la modifie jamais.': 'The target note is locked with a passcode: a dropped file never changes it.',
   'La note visée est « Hors IA » : un dépôt ne la modifie jamais.': 'The target note is "Off AI": a dropped file never changes it.',
+  // 2.3.4 — le poids de l'espace (Réglages → Données)
+  'Préparation des images de l’export…': 'Preparing the images of the export…',
+  'Ton espace pèse {total}, dont {images} d’images.': 'Your space weighs {total}, including {images} of images.',
+  'Ton espace pèse {total}.': 'Your space weighs {total}.',
+  'Au-delà de 50 Mo, Lyra enregistre et démarre moins vite. Ce sont les images qui pèsent : retire celles dont tu n’as plus besoin.':
+    'Beyond 50 MB, Lyra saves and starts more slowly. Images are what weighs: remove the ones you no longer need.',
 }

@@ -13,7 +13,8 @@ import { Placeholder } from '@tiptap/extension-placeholder'
 import { un, boutonIcone, bouton, echapper, champ, toast } from './outils.js'
 import { etat } from './etat.js'
 import { tr } from './i18n.js'
-import { noteParTitre, notesLisibles } from './donnees/acces.js'
+import { noteParTitre, notesLisibles, classerParTitre } from './donnees/acces.js'
+import { allegerFichier } from './images.js'
 import { noteModifiee } from './donnees/enregistrement.js'
 import { confirmer, ouvrirFenetre, fermerFenetre } from './vues/fenetre.js'
 import { creerNote, ouvrirNote, majCompteur } from './vues/note.js'
@@ -155,9 +156,12 @@ export function executerCommande(t) {
       'link',
     )
     let r = () => {
+      // La note qui porte le titre saisi vient en tête : c'est elle qu'Entrée insère.
       un('.results').innerHTML =
-        notesLisibles()
-          .filter((s) => s !== etat.note && s.title && correspond(s, un('#word').value))
+        classerParTitre(
+          notesLisibles().filter((s) => s !== etat.note && s.title && correspond(s, un('#word').value)),
+          un('#word').value,
+        )
           .map((s) => bouton('insert:' + s.id, 'FileText', echapper(s.title), 'nav'))
           .join('') + bouton('insert:', 'Plus', tr('Ins\xE9rer le titre saisi'), 'nav')
     }
@@ -206,13 +210,16 @@ export function choisirFichier(t, e, n) {
     r.click())
 }
 
-export function insererImage(t) {
+// Une image entre dans la note allégée (images.js) : elle vit dans le texte de la note, donc dans le fichier de
+// l'espace, réécrit à chaque frappe. La limite de 3 Mo porte sur le fichier d'origine.
+export async function insererImage(t) {
   if (!/^image\/(png|jpeg|gif|webp)$/.test(t.type) || t.size > 3e6)
     return toast(tr('Image PNG, JPEG, GIF ou WebP de 3 Mo maximum'))
-  let e = new FileReader(),
-    n = etat.editeur
-  ;((e.onload = () => {
-    n === etat.editeur && n.chain().focus().setImage({ src: e.result }).run()
-  }),
-    e.readAsDataURL(t))
+  let n = etat.editeur
+  try {
+    let { src } = await allegerFichier(t)
+    n === etat.editeur && n.chain().focus().setImage({ src }).run()
+  } catch {
+    toast(tr('Image PNG, JPEG, GIF ou WebP de 3 Mo maximum'))
+  }
 }

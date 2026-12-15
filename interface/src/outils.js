@@ -35,6 +35,10 @@ export const bouton = (t, e, n = '', r = '', s = '') =>
 
 export const boutonIcone = (t, e, n, r = '') => bouton(t, e, '', 'ib ' + r, n)
 
+// Une couleur qui entre dans du HTML ou un style : « #rrggbb » exactement, sinon le repli. Les couleurs des projets
+// ne sont pas vérifiées à la lecture de l'espace : elles le sont ici, à l'affichage.
+export const couleurHex = (couleur, repli) => (typeof couleur == 'string' && /^#[0-9a-f]{6}$/i.test(couleur) ? couleur : repli)
+
 export const option = (t, e, n) =>
   '<option value="' + echapper(t) + '" ' + (n === t ? 'selected' : '') + '>' + echapper(e) + '</option>'
 

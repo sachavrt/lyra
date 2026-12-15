@@ -12,6 +12,7 @@ import { tr, trv } from '../i18n.js'
 import { construirePlan, appliquerPlan, aUnIdNotion, LIMITE_IMAGE } from './notion.js'
 import { creerConvertisseur } from './conversion.js'
 import { accord } from './accord.js'
+import { allegerImage } from '../images.js'
 
 const LIMITE_TEXTE = 8 * 1024 * 1024
 const LIMITE_ZIP = 100 * 1024 * 1024
@@ -33,6 +34,27 @@ const enBase64 = (fichier) =>
     lecteur.onerror = () => non(lecteur.error)
     lecteur.readAsDataURL(fichier)
   })
+
+const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' }
+
+// Avant l'aperçu, les images de l'export sont allégées comme celles qu'on colle dans une note (images.js) : elles
+// finiront dans le texte des notes. `taille` reste celle du fichier d'origine : c'est elle que la limite regarde.
+async function allegerImages(fichiers) {
+  const typeDe = (f) => typeof f.base64 == 'string' && !f.raison && (f.taille ?? 0) <= LIMITE_IMAGE && TYPES[(/\.([a-z0-9]+)$/i.exec(f.chemin)?.[1] || '').toLowerCase()]
+  // Avec beaucoup d'images, l'aperçu met quelques secondes à venir : on le dit.
+  fichiers.filter(typeDe).length > 3 && toast(tr('Préparation des images de l’export…'))
+  const sortie = []
+  for (const f of fichiers) {
+    const type = typeDe(f)
+    if (!type || !/^[A-Za-z0-9+/]+=*$/.test(f.base64)) {
+      sortie.push(f)
+      continue
+    }
+    const allegee = await allegerImage('data:' + type + ';base64,' + f.base64, type)
+    sortie.push(allegee.octets < allegee.origine ? { ...f, base64: allegee.src.slice(allegee.src.indexOf(',') + 1), type: allegee.type } : f)
+  }
+  return sortie
+}
 
 // Des fichiers du navigateur ([{ chemin, fichier: File }]) vers la liste attendue par construirePlan.
 async function lireFichiers(liste) {
@@ -104,7 +126,7 @@ function choisirDossier() {
     if (!liste.length) return
     const nom = liste[0].segments.length > 1 ? liste[0].segments[0] : pluriel(liste.length, 'fichier')
     try {
-      ouvrirApercu(nom, await lireFichiers(liste.map(({ fichier, segments }) => ({ fichier, chemin: segments.slice(segments.length > 1 ? 1 : 0).join('/') }))))
+      ouvrirApercu(nom, await allegerImages(await lireFichiers(liste.map(({ fichier, segments }) => ({ fichier, chemin: segments.slice(segments.length > 1 ? 1 : 0).join('/') })))))
     } catch (erreur) {
       toast(erreur?.message || tr('Import impossible.'))
     }
@@ -314,7 +336,7 @@ ACTIONS.importNotion = async () => {
     const reponse = await appeler('importChoisir')
     if (!reponse) return // rien de choisi
     const { nom, fichiers } = JSON.parse(reponse)
-    ouvrirApercu(nom, fichiers)
+    ouvrirApercu(nom, await allegerImages(fichiers))
   } catch (erreur) {
     toast(tr('Import impossible. {erreur}', { erreur: erreur?.message ?? erreur }))
   }
@@ -332,6 +354,6 @@ document.addEventListener('lyra:depot-fichiers', (evenement) => {
   if (!pourNous || !etat.espace) return
   evenement.preventDefault()
   lireDepot(fichiers, entrees)
-    .then(({ nom, fichiers: lus }) => ouvrirApercu(nom, lus))
+    .then(async ({ nom, fichiers: lus }) => ouvrirApercu(nom, await allegerImages(lus)))
     .catch((erreur) => toast(tr('Import impossible. {erreur}', { erreur: erreur?.message ?? erreur })))
 })

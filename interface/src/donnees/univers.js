@@ -6,7 +6,10 @@ const SANS_COLLECTION = { id: 'none', name: 'Sans collection', color: NEUTRE }
 const IA_SANS_PROJET = { id: 'ia', name: 'Espace IA', color: NEUTRE }
 
 const trouver = (liste, id) => (liste || []).find((e) => e.id === id)
-const etiquette = ({ id, name, color }) => ({ id, name, color })
+// La couleur d'un projet n'est pas vérifiée à la lecture de l'espace (un refus empêcherait de l'ouvrir) : elle l'est
+// ici. La galaxie lui ajoute deux positions pour ses dégradés, il lui faut donc exactement « #rrggbb ».
+const couleur = (c) => (typeof c == 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : NEUTRE)
+const etiquette = ({ id, name, color }) => ({ id, name, color: couleur(color) })
 
 // Le rangement d'une note dans l'Univers : {id, name, color}. `id` est aussi la valeur du filtre.
 export function rangementUnivers(note, espace) {

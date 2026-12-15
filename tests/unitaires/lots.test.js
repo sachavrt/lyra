@@ -45,6 +45,24 @@ test('une copie naît maintenant : elle ne reprend pas la date de création de l
   expect(note(e, 'a').created).toBe(5)
 })
 
+test('le double d’une note de Claude est une note de l’utilisateur : ni « Claude », ni « nouveau »', () => {
+  const e = espace()
+  e.notes.push(
+    { id: 'f', title: 'Compte-rendu', tags: [], body: '<p>c</p>', folder: '', edited: 1, space: 'ia', project: 'p', author: 'claude', seen: false, kind: 'compte-rendu', source: { type: 'depot', id: 'x' } },
+    { id: 'g', title: 'La mienne', tags: [], body: '', folder: '', edited: 1, space: 'ia', project: 'p', author: 'moi' },
+  )
+  let k = 0
+  const [copieClaude, copieMoi] = dupliquer(e, ['f', 'g'], { nouvelId: () => 'copie' + ++k }).map((id) => note(e, id))
+  expect(copieClaude.author).toBe('moi')
+  expect('seen' in copieClaude).toBe(false)
+  expect('source' in copieClaude).toBe(false)
+  // Elle reste dans son projet, avec son genre.
+  expect(copieClaude).toMatchObject({ space: 'ia', project: 'p', kind: 'compte-rendu' })
+  expect(copieMoi.author).toBe('moi')
+  // L'original n'a pas bougé.
+  expect(note(e, 'f')).toMatchObject({ author: 'claude', seen: false })
+})
+
 test('lireEtiquettes : virgules, dièses et doublons, comme le champ d’une note', () => {
   expect(lireEtiquettes(' #idée, projet ,, idée ,#')).toEqual(['idée', 'projet'])
   expect(lireEtiquettes('   ')).toEqual([])
