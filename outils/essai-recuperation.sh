@@ -43,7 +43,8 @@ lancer "$D1" "pret " 8
 sleep 1.5
 arreter
 [ "$(empreinte "$D1/espace.json")" = "$AVANT" ] || { echo "ÉCHEC : le fichier abîmé a été modifié"; exit 1; }
-[ "$(ls "$D1/sauvegardes" | wc -l | tr -d ' ')" = "1" ] || { echo "ÉCHEC : le dossier des sauvegardes a changé"; ls "$D1/sauvegardes"; exit 1; }
+# Seule la coque y ajoute sa copie « avant-maj » en installant son interface d'origine ; l'interface, elle, n'écrit rien.
+[ "$(ls "$D1/sauvegardes" | grep -v -- "-avant-maj-" | wc -l | tr -d ' ')" = "1" ] || { echo "ÉCHEC : le dossier des sauvegardes a changé"; ls "$D1/sauvegardes"; exit 1; }
 if grep -q "usine-forcee\|alerte\|erreur" "$D1/journal.log"; then echo "ÉCHEC : repli ou erreur au journal"; cut -f2 "$D1/journal.log"; exit 1; fi
 
 # --- 2. Fichier absent + une sauvegarde ---

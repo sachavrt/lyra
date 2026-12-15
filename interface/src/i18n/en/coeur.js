@@ -182,7 +182,6 @@ export default {
   'Aucune sauvegarde trouvée.': 'No backup found.',
   Illisible: 'Unreadable',
   'Lecture…': 'Reading…',
-  Restaurer: 'Restore',
   'Restaurer cette sauvegarde': 'Restore this backup',
   'Afficher le dossier dans le Finder': 'Show the folder in Finder',
   'Commencer un nouvel espace': 'Start a new space',
@@ -208,7 +207,5 @@ export default {
     'The original file was copied to the backups folder before any change.',
   'Le fichier d’origine n’a pas pu être copié dans les sauvegardes : exporte ces éléments maintenant.':
     'The original file could not be copied to the backups: export these items now.',
-  Exporter: 'Export',
   'Export créé': 'Export created',
-  'Échec de l’export': 'Export failed',
 }
