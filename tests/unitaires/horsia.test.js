@@ -268,11 +268,14 @@ test('lireEspace accepte un fichier contenant des notes `boxa` et les conserve t
   expect(JSON.parse(JSON.stringify(lu)).notes[0]).toEqual(disque.notes[0])
 })
 
-test('lireEspace refuse une note `boxa` dont le chiffré n’est pas du texte', () => {
+test('une note `boxa` dont le chiffré n’est pas du texte est mise de côté telle quelle : elle ne bloque plus l’ouverture', () => {
   const disque = JSON.parse(JSON.stringify(chiffrerPourDisque(espace(secrete()), CLE)))
   const avec = ajout => JSON.stringify({ ...disque, notes: [{ ...disque.notes[0], ...ajout }] })
-  expect(() => lireEspace(avec({ iv: 12 }))).toThrow()
-  expect(() => lireEspace(avec({ boxa: { a: 1 } }))).toThrow()
+  for (const ajout of [{ iv: 12 }, { boxa: { a: 1 } }]) {
+    const lu = lireEspace(avec(ajout))
+    expect(lu.notes).toEqual([])
+    expect(lu.aRevoir.map(r => [r.sorte, r.trouve])).toEqual([['ecartee', { ...disque.notes[0], ...ajout }]])
+  }
 })
 
 test('un champ posé par erreur à côté du chiffré ne bloque pas l’ouverture et n’écrase jamais le contenu', () => {

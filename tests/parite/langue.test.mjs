@@ -194,15 +194,17 @@ test('la coque 2.1.0 ne connaît pas l’acte « lang » : son refus ne produit 
   }, { coque: true, sansLang: true })
 })
 
-test('l’écran d’erreur de démarrage est en anglais : aucun espace n’est encore ouvert', async () => {
+test('fichier illisible au démarrage : l’écran de récupération remplace le bandeau d’erreur, dans la langue du système faute d’espace ouvert', async () => {
   const { url, fermer } = await servir('interface/dist')
   const navigateur = await webkit.launch()
   try {
+    // Le banc se présente comme un système en français (locale fr-FR) ; le fichier ne dit rien de sa langue.
     const { page } = await ouvrir(navigateur, url, 'ceci n’est pas un espace')
-    const message = await page.locator('#error').innerText()
-    expect(message).toMatch(/^Unable to open the Lyra space\. The existing file is kept\. \S/)
-    expect(message).not.toContain('Impossible')
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en')
+    expect(await page.locator('#error').innerText()).toBe('')
+    expect(await page.locator('.recup h1').innerText()).toBe('Lyra n’arrive pas à lire tes notes')
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr')
+    // Rien n'a été écrit par-dessus le fichier.
+    expect(await page.evaluate(() => localStorage.lyra)).toBe('ceci n’est pas un espace')
   } finally { await navigateur.close(); fermer() }
 })
 

@@ -12,6 +12,7 @@ import { allerA, rouvrirNote } from './vues/navigation.js'
 import { afficherUnivers } from './vues/univers.js'
 import { dessinerCartes } from './vues/liste.js'
 import { etatMisesAJour, sectionMisesAJour } from './misesajour.js'
+import { ligneARevoir } from './vues/recuperation.js'
 
 // La langue de l'espace : la page l'annonce (attribut lang) et la coque est prévenue, pour refaire ses menus.
 // La coque 2.1.0 ne connaît pas l'acte « lang » : son refus est ignoré, sans message ni erreur.
@@ -150,7 +151,9 @@ export function dessinerReglages() {
           : []),
       ]
         .map(([e, n, r]) => bouton(e, n, r, 'nav'))
-        .join(''),
+        .join('') +
+      // Ce que la lecture du fichier a dû mettre de côté (vues/recuperation.js) ; rien dans un espace sain.
+      ligneARevoir(),
     '<div id="maj" class="maj"><p>' + tr('Recherche…', null, 'maj') + '</p></div>',
   ][ONGLETS.indexOf(etat.ongletReglages)]
   ;(ouvrirFenetre(

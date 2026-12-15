@@ -97,43 +97,121 @@ function lireReglages(lus) {
   return prefs
 }
 
-// Lit le texte du fichier d'espace. Lève une erreur si ce n'est pas un espace Lyra : l'appelant
-// affiche alors l'erreur et ne réécrit pas le fichier.
-export function lireEspace(texte) {
-  const espace = JSON.parse(texte)
-  if (!(espace.version >= 1) || !Array.isArray(espace.notes) || !Array.isArray(espace.folders) || !espace.prefs)
-    throw Error()
-  const vus = new Set()
-  for (const collection of espace.folders) {
-    if (!estId(collection.id) || vus.has(collection.id) || !estTexte(collection.name) || !estCouleur(collection.color))
-      throw Error()
-    vus.add(collection.id)
+// Le fichier n'est pas un espace Lyra du tout (pas du JSON, pas d'objet, pas de liste de notes) : rien ne peut en
+// être lu. L'appelant propose alors de reprendre une sauvegarde (vues/recuperation.js) ; le fichier n'est pas réécrit.
+export class EspaceIllisible extends Error {
+  constructor(detail = '') {
+    super(detail)
+    this.name = 'EspaceIllisible'
   }
-  for (const note of espace.notes) {
-    if (!estId(note.id) || vus.has(note.id) || !Number.isFinite(note.edited)) throw Error()
-    vus.add(note.id)
+}
+
+const estObjet = (v) => !!v && typeof v == 'object' && !Array.isArray(v)
+// Une valeur qui ne porte rien : la remplacer ne fait rien perdre.
+const estRien = (v) => v === undefined || v === null
+// Le texte d'un champ : tel quel, un nombre ou un oui/non écrits en toutes lettres, rien pour le reste.
+const enTexte = (v) => (estTexte(v) ? v : typeof v == 'number' || typeof v == 'boolean' ? String(v) : '')
+const messageValide = (m) => estObjet(m) && estTexte(m.text) && Number.isFinite(m.time)
+
+// Lecture tolérante. Une note ou une collection abîmée ne fait plus refuser tout l'espace :
+//   - ce qui se répare sans rien inventer est réparé (une date de modification illisible, un titre qui n'est pas
+//     du texte, des étiquettes qui ne sont pas une liste…) ;
+//   - ce qui ne se répare pas (pas d'identifiant valide, identifiant en double, note chiffrée abîmée, valeur qui
+//     n'est pas un objet) est mis de côté, tel que trouvé, dans `espace.aRevoir` ;
+//   - rien n'est jeté : quand une réparation efface ou transforme une valeur qui portait quelque chose, la note
+//     d'origine est gardée dans `aRevoir` elle aussi.
+// Un champ chiffré (`box`, `boxa`) n'est jamais réparé.
+// `aRevoir` : [{ sorte: 'ecartee' | 'reparee', quoi: 'note' | 'collection' | …, raison, quand, trouve }]. Il
+// s'écrit avec l'espace et survit aux réécritures ; un espace sain n'en a pas.
+// Rend { espace, bilan: { ecartees, reparees, version } } (`version` : celle du fichier, avant mise à niveau).
+// Lève EspaceIllisible si le texte n'est pas un espace du tout.
+export function lireEspaceAvecBilan(texte, { maintenant = Date.now() } = {}) {
+  let espace
+  try {
+    espace = JSON.parse(texte)
+  } catch (erreur) {
+    throw new EspaceIllisible(String(erreur?.message || erreur))
+  }
+  if (!estObjet(espace) || !(espace.version >= 1) || !Array.isArray(espace.notes)) throw new EspaceIllisible()
+  const bilan = { ecartees: 0, reparees: 0, version: espace.version }
+  const aRevoir = Array.isArray(espace.aRevoir) ? espace.aRevoir : estRien(espace.aRevoir) ? [] : [{ sorte: 'ecartee', quoi: 'aRevoir', raison: 'forme', quand: maintenant, trouve: espace.aRevoir }]
+  const copie = (v) => (v === undefined ? null : JSON.parse(JSON.stringify(v)))
+  const ecarter = (quoi, raison, trouve) => (aRevoir.push({ sorte: 'ecartee', quoi, raison, quand: maintenant, trouve }), bilan.ecartees++)
+  // À appeler AVANT de réparer : garde l'objet tel que trouvé, s'il porte quelque chose que la réparation ne garde pas.
+  const reparer = (quoi, raison, trouve, perte) => (perte && aRevoir.push({ sorte: 'reparee', quoi, raison, quand: maintenant, trouve: copie(trouve) }), bilan.reparees++)
+
+  if (!estObjet(espace.prefs)) {
+    reparer('reglages', 'forme', espace.prefs, !estRien(espace.prefs))
+    espace.prefs = {}
+  }
+  if (!Array.isArray(espace.folders)) {
+    reparer('collections', 'forme', espace.folders, !estRien(espace.folders))
+    espace.folders = []
+  }
+
+  const vus = new Set()
+  espace.folders = espace.folders.filter((collection) => {
+    if (!estObjet(collection)) return (ecarter('collection', 'forme', collection), !1)
+    if (!estId(collection.id)) return (ecarter('collection', 'identifiant', collection), !1)
+    if (vus.has(collection.id)) return (ecarter('collection', 'identifiant en double', collection), !1)
+    vus.add(collection.id)
+    const nomFaux = !estTexte(collection.name),
+      couleurFausse = !estCouleur(collection.color)
+    if (nomFaux || couleurFausse) {
+      reparer('collection', 'nom ou couleur', collection, (nomFaux && !estRien(collection.name)) || (couleurFausse && !estRien(collection.color)))
+      if (nomFaux) collection.name = enTexte(collection.name)
+      if (couleurFausse) collection.color = COULEURS[0]
+    }
+    return !0
+  })
+
+  espace.notes = espace.notes.filter((note) => {
+    if (!estObjet(note)) return (ecarter('note', 'forme', note), !1)
+    if (!estId(note.id)) return (ecarter('note', 'identifiant', note), !1)
+    if (vus.has(note.id)) return (ecarter('note', 'identifiant en double', note), !1)
     // Note « Hors IA » sous sa forme chiffrée (horsia.js) : tout son contenu est dans `boxa`. Rien d'autre n'est
     // exigé d'elle : ce qui traînerait à côté du chiffré ne doit pas empêcher d'ouvrir l'espace, et n'est jamais
     // pris pour son contenu.
-    if (note.boxa) {
-      if (![note.boxa, note.iv].every(estTexte)) throw Error()
-      continue
-    }
-    if (note.box) {
-      if (![note.box, note.iv, note.salt].every(estTexte) || note.tags || note.body || note.title || note.msgs)
-        throw Error()
-      continue
-    }
-    if (
-      ![note.title, note.body].every(estTexte) ||
-      !Array.isArray(note.tags) ||
-      !note.tags.every(estTexte) ||
-      (note.chat && (!Array.isArray(note.msgs) || !note.msgs.every((m) => estTexte(m.text) && Number.isFinite(m.time))))
+    if (note.boxa && ![note.boxa, note.iv].every(estTexte)) return (ecarter('note', 'chiffré', note), !1)
+    // Note verrouillée par code : son chiffré complet, et rien en clair à côté.
+    if (!note.boxa && note.box && (![note.box, note.iv, note.salt].every(estTexte) || note.tags || note.body || note.title || note.msgs))
+      return (ecarter('note', 'chiffré', note), !1)
+    vus.add(note.id)
+
+    const chiffree = !!(note.boxa || note.box)
+    const dateFausse = !Number.isFinite(note.edited),
+      titreFaux = !chiffree && !estTexte(note.title),
+      texteFaux = !chiffree && !estTexte(note.body),
+      etiquettesFausses = !chiffree && !(Array.isArray(note.tags) && note.tags.every(estTexte)),
+      messagesFaux = !chiffree && !!note.chat && !(Array.isArray(note.msgs) && note.msgs.every(messageValide))
+    if (!(dateFausse || titreFaux || texteFaux || etiquettesFausses || messagesFaux)) return !0
+    reparer(
+      'note',
+      'champs',
+      note,
+      (dateFausse && !estRien(note.edited)) ||
+        (titreFaux && !estRien(note.title)) ||
+        (texteFaux && !estRien(note.body)) ||
+        (etiquettesFausses && !estRien(note.tags)) ||
+        (messagesFaux && !estRien(note.msgs)),
     )
-      throw Error()
-  }
+    // La date de modification est en clair, même sur une note chiffrée : la date de création, sinon maintenant.
+    if (dateFausse) note.edited = Number.isFinite(note.created) ? note.created : maintenant
+    if (titreFaux) note.title = enTexte(note.title)
+    if (texteFaux) note.body = enTexte(note.body)
+    if (etiquettesFausses)
+      note.tags = (Array.isArray(note.tags) ? note.tags : estTexte(note.tags) ? [note.tags] : []).filter((e) => estTexte(e) || typeof e == 'number').map(String)
+    if (messagesFaux) note.msgs = (Array.isArray(note.msgs) ? note.msgs : []).filter(messageValide)
+    return !0
+  })
+
+  if (aRevoir.length) espace.aRevoir = aRevoir
   // Un espace écrit avant la traduction n'a pas de langue : il était en français, il le reste.
   if (espace.prefs.lang === undefined) espace.prefs.lang = 'fr'
   espace.prefs = lireReglages(espace.prefs)
-  return migrer(espace)
+  return { espace: migrer(espace), bilan }
 }
+
+// Lit le texte du fichier d'espace (lecture tolérante, voir lireEspaceAvecBilan). Lève EspaceIllisible si ce
+// n'est pas un espace Lyra : l'appelant ne réécrit alors pas le fichier.
+export const lireEspace = (texte, options) => lireEspaceAvecBilan(texte, options).espace

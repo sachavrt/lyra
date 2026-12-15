@@ -141,6 +141,12 @@ The shell treats the content as opaque. It guarantees three things:
 
 The interface keeps the whole space in memory and writes it back shortly after each change.
 
+### Reading is tolerant
+
+One damaged note does not stop the space from opening. `lireEspaceAvecBilan()` in `donnees/format.js` repairs what can be repaired without inventing anything (an unreadable modification date, a title that is not text, tags that are not a list) and sets aside what cannot (no valid identifier, a duplicate identifier, a damaged encrypted note). Nothing is dropped: whatever is set aside, and the original of any note whose repair changed a value, is kept as found in a top-level `aRevoir` list that is written back with the space. An encrypted field is never repaired. Before the repaired space is written for the first time, the interface asks the shell for a named copy of the original file (`…-avant-reparation.json`). A healthy space has no `aRevoir` key.
+
+Only a file that is not a space at all (not JSON, no list of notes) is refused. In that case, or when `espace.json` is missing while backups exist, nothing is written and `vues/recuperation.js` shows a recovery screen: the backups, most recent first, with their note count, and a button to restore one. Restoring first copies the damaged file into `sauvegardes/` (`…-fichier-abime.json`), then writes the chosen backup.
+
 ### The format only grows
 
 This is the rule the rest of the design leans on:
@@ -236,7 +242,7 @@ These files are never copied into the data file. Lyra stores only where they are
 
 ## Inside the interface
 
-`principal.js` is the entry point. It reads the space through the bridge, migrates it if needed, draws the first view, starts the drop-folder watch, and sends `ready`.
+`principal.js` is the entry point. It reads the space through the bridge, migrates it if needed, draws the first view, starts the drop-folder watch, and sends `ready`. `ready` is sent once: normally after the space is open, so that an update unable to open it is still rolled back by the shell; right after the file is received when it is very large; and as soon as the recovery screen is shown, because the interface is alive even though the file is not.
 
 A few conventions run through the code:
 
