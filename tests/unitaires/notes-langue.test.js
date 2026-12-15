@@ -313,6 +313,36 @@ describe('en français, rien ne bouge', () => {
     expect(un('#overlay [data-a=validate]').textContent).toBe('Déverrouiller')
   })
 
+  test('pendant l’attente du cadenas, une note déjà déverrouillée reste modifiable et se rechiffre ; choisir un code reste possible', async () => {
+    ouvrir('fr')
+    const saisir = async (code, encore) => {
+      un('#pin').value = code
+      if (encore !== undefined) un('#again').value = encore
+      await verrou.validerCode()
+    }
+    verrou.demanderCode(noteDe(ALPHA), 'lock')
+    await saisir('1234', '1234')
+    note.ouvrirNote(noteDe(ALPHA))
+    await saisir('1234')
+    expect(etat.note.title).toBe('Alpha')
+    // L'attente commence alors que la note est ouverte, déverrouillée.
+    Object.assign(etat.prefs, { pinEchecs: 3, pinJusqua: Date.now() + 30 * 60e3 })
+    const avant = noteDe(ALPHA).box
+    etat.note.body = '<p>Suite écrite pendant l’attente</p>'
+    const { noteModifiee } = await import('../../interface/src/donnees/enregistrement.js')
+    noteModifiee()
+    expect(noteDe(ALPHA).box).toBeTruthy()
+    expect(noteDe(ALPHA).box).not.toBe(avant)
+    expect(JSON.stringify(noteDe(ALPHA))).not.toContain('Suite écrite')
+    // Protéger une autre note : la fenêtre « Protéger par code » n'est pas bloquée.
+    verrou.demanderCode(noteDe(BETA), 'lock')
+    expect(un('#pin').disabled).toBe(false)
+    expect(un('#overlay .bad').textContent).toBe('')
+    await saisir('5678', '5678')
+    expect(noteDe(BETA).box).toBeTruthy()
+    expect(etat.prefs.pinEchecs).toBe(3)
+  })
+
   test('verrouiller une note par code, se tromper, la rouvrir', async () => {
     const message = () => un('#overlay .bad').textContent
     const saisir = async (code, encore) => {
