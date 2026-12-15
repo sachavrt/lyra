@@ -29,6 +29,7 @@ import { COULEURS, nouvelId } from '../donnees/exemples.js'
 import { appeler } from '../pont.js'
 import { tr, trv } from '../i18n.js'
 import { ia, STATUTS, libelleStatut, auPluriel, couleurSure, projets, notesIA, notesDuProjet, nouveautes, marqueNouveau } from './base.js'
+import { entreeRefusee, direRefus } from '../donnees/horsia.js'
 import { nouveauProjet, modifierProjet, deplacerVersProjet, renvoyerDansNotes, retirerProjet } from './projets.js'
 import { contenuStructure, brancherStructure, listerFichiers, dessinerSkillsEtAgents, rouvrirFichier } from './structure.js'
 import { lireLaBoite } from './ingestion.js'
@@ -657,6 +658,8 @@ ACTIONS['iaRangerProjet'] = (id) => {
 
 ACTIONS['iaRangerCollection'] = (id) => {
   if (!etat.note || espaceDe(etat.note) !== 'ia') return
+  // Vers une collection Hors IA sans la clé d'appareil : refusé, la note reste dans son projet.
+  if (entreeRefusee(id)) return direRefus()
   enAttente = { notes: [etat.note], ouverte: true, versCollection: collectionParId(id) ? id : '' }
   deplacerVers(null)
 }

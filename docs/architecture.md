@@ -162,7 +162,7 @@ Both use AES-256-GCM, from the [noble](https://paulmillr.com/noble/) libraries, 
 - A whole collection can be Off AI; its notes are then encrypted too, present and future. A note that leaves such a collection keeps its protection until you remove it yourself.
 - A note can be both: its locked form (`box`) is sealed inside `boxa`.
 - When a note becomes Off AI, the interface rewrites the existing backups so that no readable copy of it remains there.
-- If the key is unavailable, Off AI notes stay encrypted, in place, and are written back untouched. A missing key never destroys a note. There is, however, no backup of the key itself.
+- If the key is unavailable, Off AI notes stay encrypted, in place, and are written back untouched. A missing key never destroys a note. While it is missing, nothing new can enter Off AI: creating, moving, importing or duplicating a note into an Off AI collection is refused and the note stays where it was, so no note is ever written in plain text under an Off AI label. Saving itself is never blocked. There is, however, no backup of the key itself.
 
 In both forms a few fields stay readable beside the ciphertext: `space`, `project`, `author`, `kind`, `parent`, `source`, `seen`. They let a protected note keep its place in its project and its tree, and let the drop folder recognize it and refuse to touch it.
 

@@ -111,7 +111,9 @@ export default {
   'Saisis le code à quatre chiffres de cet élément.': 'Enter the four-digit passcode for this item.',
   'Confirme ton code': 'Confirm your passcode',
   'Enregistrer et verrouiller': 'Save and lock',
-  'Réessaie dans {n} s.': 'Try again in {n} s.',
+  'Trop d’essais. Réessaie dans {n} min.': 'Too many tries. Try again in {n} min.',
+  'Encore {n} essais avant 30 min d’attente.': '{n} tries left before a 30-minute wait.',
+  'Encore 1 essai avant 30 min d’attente.': '1 try left before a 30-minute wait.',
   'Saisis exactement quatre chiffres.': 'Enter exactly four digits.',
   'Les codes diffèrent.': 'The passcodes don’t match.',
   'Vérification…': 'Checking…',
@@ -187,8 +189,17 @@ export default {
   // aucun autre programme, donc aucun outil d'IA, ne peut la lire.
   'Hors IA': 'Off AI',
   'Hors IA en attente': 'Off AI pending',
-  'Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire.':
-    'Encrypted on this Mac: no other program, Claude included, can read it.',
+  // Sans la clé d'appareil, rien n'entre en clair sous Hors IA : le geste est refusé, la note reste où elle est.
+  'Clé Hors IA indisponible : cette note ne peut pas y entrer pour l’instant.': 'Off AI key unavailable: this note can’t go in there for now.',
+  'Clé Hors IA indisponible : ces notes ne peuvent pas y entrer pour l’instant.': 'Off AI key unavailable: these notes can’t go in there for now.',
+  'Clé Hors IA indisponible : impossible de créer une note dans cette collection pour l’instant.':
+    'Off AI key unavailable: a note can’t be created in this collection for now.',
+  'Clé Hors IA indisponible : une note Hors IA ne peut pas être dupliquée pour l’instant.':
+    'Off AI key unavailable: an Off AI note can’t be duplicated for now.',
+  'Clé Hors IA indisponible : rien n’a été importé, car des notes iraient dans une collection Hors IA.':
+    'Off AI key unavailable: nothing was imported, because some notes would go into an Off AI collection.',
+  'Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier.':
+    'Encrypted on this Mac: another program, Claude included, can’t read it in the file.',
   'Clé indisponible : cette note est enregistrée en clair pour l’instant.':
     'Key unavailable: this note is saved unencrypted for now.',
   'Par la collection «\xA0{nom}\xA0»': 'From the collection “{nom}”',
@@ -200,14 +211,14 @@ export default {
   'Toujours Hors IA par sa collection': 'Still Off AI through its collection',
   'Hors IA retiré': 'Off AI removed',
   'Hors IA retiré de la collection': 'Off AI removed from the collection',
-  'Cette note est maintenant chiffrée sur ce Mac. Lyra l’ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut la lire.':
-    'This note is now encrypted on this Mac. Lyra opens it as before, with no passcode; no other program, Claude included, can read it.',
-  'Les {n} notes de «\xA0{nom}\xA0» sont maintenant chiffrées sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut les lire.':
-    'The {n} notes in “{nom}” are now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; no other program, Claude included, can read them.',
-  'La note de «\xA0{nom}\xA0» est maintenant chiffrée sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut les lire.':
-    'The note in “{nom}” is now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; no other program, Claude included, can read them.',
-  'La collection «\xA0{nom}\xA0» est maintenant Hors IA : les notes que tu y ajouteras seront chiffrées sur ce Mac. Lyra les ouvrira comme les autres, sans code ; aucun autre programme, Claude compris, ne pourra les lire.':
-    'The collection “{nom}” is now Off AI: notes you add to it will be encrypted on this Mac. Lyra will open them like any other, with no passcode; no other program, Claude included, will be able to read them.',
+  'Cette note est maintenant chiffrée sur ce Mac. Lyra l’ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus la lire dans le fichier.':
+    'This note is now encrypted on this Mac. Lyra opens it as before, with no passcode; another program, Claude included, can no longer read it in the file.',
+  'Les {n} notes de «\xA0{nom}\xA0» sont maintenant chiffrées sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus les lire dans le fichier.':
+    'The {n} notes in “{nom}” are now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; another program, Claude included, can no longer read them in the file.',
+  'La note de «\xA0{nom}\xA0» est maintenant chiffrée sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus les lire dans le fichier.':
+    'The note in “{nom}” is now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; another program, Claude included, can no longer read them in the file.',
+  'La collection «\xA0{nom}\xA0» est maintenant Hors IA : les notes que tu y ajouteras seront chiffrées sur ce Mac. Lyra les ouvrira comme les autres, sans code ; un autre programme, Claude compris, ne pourra pas les lire dans le fichier.':
+    'The collection “{nom}” is now Off AI: notes you add to it will be encrypted on this Mac. Lyra will open them like any other, with no passcode; another program, Claude included, won’t be able to read them in the file.',
   'Dans le dossier de sauvegardes de Lyra, {n} copies sur {total} contenaient ce texte en clair : elles ont été réécrites, chiffrées.':
     'In Lyra’s backup folder, {n} copies out of {total} contained this text unencrypted: they were rewritten, encrypted.',
   'Dans le dossier de sauvegardes de Lyra, 1 copie sur {total} contenait ce texte en clair : elle a été réécrite, chiffrée.':
@@ -230,8 +241,8 @@ export default {
   'Les sauvegardes rangées ailleurs que dans le dossier de Lyra : fichiers créés par «\xA0{action}\xA0», copies dans Documents ou sur un autre disque, Time Machine.':
     'Backups kept outside Lyra’s folder: files created by “{action}”, copies in Documents or on another disk, Time Machine.',
   'Sauvegarder tout l’espace': 'Back up the whole space',
-  'La clé reste sur ce Mac, dans le Trousseau. Sans elle, ce contenu ne peut être relu nulle part ailleurs.':
-    'The key stays on this Mac, in the macOS Keychain. Without it, this content can’t be read anywhere else.',
+  'La clé reste sur ce Mac, dans le Trousseau. Sans elle, ce contenu ne peut être relu nulle part ailleurs. Si une fenêtre du Trousseau demande cette clé pour un autre programme, refuse : il pourrait alors lire ces notes.':
+    'The key stays on this Mac, in the macOS Keychain. Without it, this content can’t be read anywhere else. If a Keychain prompt asks for this key on behalf of another program, refuse: that program could then read these notes.',
   Compris: 'Got it',
   'Hors IA indisponible': 'Off AI unavailable',
   'Rien n’a été modifié.': 'Nothing was changed.',

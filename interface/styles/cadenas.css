@@ -1,0 +1,2 @@
+/* Cadenas (2.3.4) : pendant les trente minutes d'attente, le champ et le bouton de la fenêtre de code sont éteints. */
+.modal .pin:disabled,.modal [data-a=validate]:disabled{opacity:.45;cursor:default}

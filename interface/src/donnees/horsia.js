@@ -3,6 +3,7 @@
 import { appeler } from '../pont.js'
 import { etat } from '../etat.js'
 import { tr } from '../i18n.js'
+import { toast } from '../outils.js'
 import { enregistrer } from './enregistrement.js'
 import {
   chiffrerPourDisque,
@@ -26,6 +27,35 @@ export const cleConnue = () => !!cle
 export const raisonSansCle = () => raison()
 
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms))
+
+// --- Tant que la clé d'appareil manque, rien n'entre en clair sous Hors IA ---
+// Sans clé, une note ne peut pas être chiffrée. Plutôt que de l'écrire en clair sous une étiquette « Hors IA » qui
+// mentirait, on refuse le geste qui l'y ferait entrer : elle reste où elle est, lisible et enregistrée comme avant.
+// On refuse l'entrée, jamais l'écriture : aucune note n'est retenue ni bloquée.
+
+// Cette collection est Hors IA et la clé manque : rien ne peut y entrer pour l'instant.
+export const entreeRefusee = (idCollection) => !cle && !!idCollection && !!etat.espace?.folders.find((c) => c.id === idCollection)?.noai
+
+// Cette note est Hors IA mais restée lisible (écrite en clair avant la 2.3.4, ou marquée par un autre programme) :
+// sans clé, la dupliquer ferait une nouvelle note en clair sous Hors IA.
+export const copieRefusee = (note) => !cle && !note.boxa && estHorsIA(note, etat.espace)
+
+// Dit le refus, et redemande la clé : si la fenêtre du Trousseau avait été refusée, elle revient et peut être acceptée.
+// `genre` : 'creation', 'copie', 'import' (un import entier abandonné), ou le nombre de notes concernées.
+export function direRefus(genre = 1) {
+  toast(
+    genre === 'creation'
+      ? tr('Clé Hors IA indisponible : impossible de créer une note dans cette collection pour l’instant.')
+      : genre === 'copie'
+        ? tr('Clé Hors IA indisponible : une note Hors IA ne peut pas être dupliquée pour l’instant.')
+        : genre === 'import'
+          ? tr('Clé Hors IA indisponible : rien n’a été importé, car des notes iraient dans une collection Hors IA.')
+          : genre > 1
+            ? tr('Clé Hors IA indisponible : ces notes ne peuvent pas y entrer pour l’instant.')
+            : tr('Clé Hors IA indisponible : cette note ne peut pas y entrer pour l’instant.'),
+  )
+  obtenirCle()
+}
 
 // Y a-t-il quoi que ce soit de Hors IA dans cet espace ? Sinon la clé n'est jamais demandée : quelqu'un qui
 // n'utilise pas la fonction ne voit aucune fenêtre du Trousseau.
@@ -95,6 +125,29 @@ export const resteAChiffrer = () =>
 // on n'attend pas : l'espace s'ouvre sans elles, et elles s'ouvriront sur place quand la clé arrivera.
 // Les notes qui étaient Hors IA à la dernière lecture ou écriture : elles le restent si elles changent de place.
 let protegees = new Set()
+// Filet (voir refouler) : l'espace suivi d'une écriture à l'autre, et la collection de chaque note à la dernière écriture.
+let suivi = null
+let rangements = new Map()
+const instantane = (espace) => new Map(espace.notes.map((note) => [note.id, note.folder || '']))
+
+// Filet, sous les refus posés à chaque geste : si, sans clé, une note ordinaire se retrouve quand même dans une
+// collection Hors IA (un chemin que personne n'a prévu), elle n'est pas écrite en clair sous Hors IA : elle retourne
+// dans la collection qu'elle avait à l'écriture précédente (hors de toute collection si elle vient de naître).
+// `avant` : les notes déjà Hors IA à l'écriture précédente ; celles-là ne sont jamais délogées.
+function refouler(avant) {
+  const refoulees = []
+  for (const note of etat.espace.notes) {
+    if (note.boxa || note.box || note.noai || avant.has(note.id)) continue
+    if (!etat.espace.folders.find((c) => c.id === note.folder)?.noai) continue
+    const precedente = rangements.get(note.id) ?? ''
+    note.folder = etat.espace.folders.some((c) => c.id === precedente && !c.noai) ? precedente : ''
+    refoulees.push(note.id)
+  }
+  if (!refoulees.length) return
+  liberer(...refoulees)
+  // L'écran montre encore la note dans la collection : il se redessine et dit le refus (vues/horsia.js).
+  document.dispatchEvent(new CustomEvent('lyra:horsia-refoulees', { detail: refoulees.length }))
+}
 
 // À appeler quand l'utilisateur retire lui-même « Hors IA » d'une note ou d'une collection : c'est le seul moyen d'en sortir.
 export const liberer = (...ids) => ids.forEach((id) => protegees.delete(id))
@@ -103,6 +156,8 @@ export async function ouvrirHorsIA(espace) {
   for (const note of espace.notes) if (!note.boxa) enClairSurDisque.add(note.id)
   if (espace.noaiPending) aTraiter = true // une passe sur les sauvegardes a été interrompue : elle reprend
   dernierLu = espace
+  // Les notes de cet espace sont prises telles qu'elles sont rangées : le filet ne déloge que ce qui entre ensuite.
+  ;((suivi = espace), (rangements = instantane(espace)))
   if (concerne(espace)) {
     await Promise.race([obtenirCle(), pause(1200)])
     reveler(espace)
@@ -126,7 +181,11 @@ export const texteSauvegarde = () => JSON.stringify(chiffrerPourDisque(etat.espa
 // l'espace porte alors la marque `noaiPending` jusqu'à ce que les sauvegardes soient traitées. Écrite avec la note
 // chiffrée, la marque survit à une fermeture de l'app : la passe reprend au lancement suivant.
 export function texteDisque() {
+  const avant = protegees
   protegees = conserverProtection(etat.espace, protegees)
+  // Sans clé, rien n'entre en clair sous Hors IA (sauf si l'espace vient d'être remplacé : on le prend tel quel).
+  if (!cle && etat.espace === suivi) refouler(avant)
+  ;((suivi = etat.espace), (rangements = instantane(etat.espace)))
   const disque = chiffrerPourDisque(etat.espace, cle)
   let passage = false
   for (const note of disque.notes) {

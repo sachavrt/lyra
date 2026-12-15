@@ -6,11 +6,14 @@ import { tr } from '../i18n.js'
 import { accord } from '../import/accord.js'
 import { etat } from '../etat.js'
 import { enregistrer } from './enregistrement.js'
+import { entreeRefusee, direRefus } from './horsia.js'
 import { allerA } from '../vues/navigation.js'
 import { EXTENSIONS } from '../editeur.js'
 import { nettoyerHtml } from './format.js'
 
 export async function importerFichiers(t) {
+  // Les fichiers iraient dans la collection ouverte : si elle est Hors IA et que la clé manque, rien n'est importé.
+  if (entreeRefusee(etat.collectionOuverte)) return direRefus(t.length)
   let e = [],
     n = new Editor({ extensions: EXTENSIONS, content: '' })
   for (let r of t) {
