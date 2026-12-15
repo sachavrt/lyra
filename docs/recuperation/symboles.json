@@ -1,0 +1,19 @@
+{
+  "xe": { "paquet": "@tiptap/core", "export": "Extension" },
+  "Ed": { "paquet": "@tiptap/core", "export": "Editor" },
+  "w1": { "paquet": "@tiptap/starter-kit", "export": "StarterKit" },
+  "v1": { "paquet": "@tiptap/extension-task-list", "export": "TaskList" },
+  "S1": { "paquet": "@tiptap/extension-task-item", "export": "TaskItem" },
+  "ab": { "paquet": "@tiptap/extension-table", "export": "TableKit" },
+  "cb": { "paquet": "@tiptap/extension-highlight", "export": "Highlight" },
+  "ub": { "paquet": "@tiptap/extension-image", "export": "Image" },
+  "Eb": { "paquet": "@tiptap/markdown", "export": "Markdown" },
+  "M1": { "paquet": "@tiptap/extension-placeholder", "export": "Placeholder" },
+  "ee": { "paquet": "@tiptap/pm/state", "export": "Plugin" },
+  "he": { "paquet": "@tiptap/pm/view", "export": "DecorationSet" },
+  "We": { "paquet": "@tiptap/pm/view", "export": "Decoration" },
+  "Yb": { "paquet": "dompurify", "export": "default" },
+  "$c": { "paquet": "@noble/ciphers/aes", "export": "gcm" },
+  "rp": { "paquet": "@noble/hashes/pbkdf2", "export": "pbkdf2Async" },
+  "lp": { "paquet": "@noble/hashes/sha2", "export": "sha256" }
+}

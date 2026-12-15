@@ -1,0 +1,100 @@
+{
+  "modules": {
+    "donnees/exemples": "Valeurs de départ : couleurs, réglages par défaut, notes d'exemple, espace vide.",
+    "chiffrement": "Verrouillage par code : dérivation de clé (PBKDF2) et chiffrement AES-GCM d'une note.",
+    "galaxie": "L'Univers : placement des notes en 3D, projection et dessin sur le canvas.",
+    "icones": "Tracés SVG des icônes (repris de lucide) et logo.",
+    "outils": "Petites fonctions d'usage général : accès au DOM, fabrication de HTML, texte, dates, toast.",
+    "pont": "Le seul fichier qui parle à la coque native.",
+    "etat": "L'état partagé de l'interface : espace ouvert, vue courante, note ouverte, filtres.",
+    "donnees/acces": "Lectures dans l'espace : notes actives, note par identifiant, titre, texte, liens.",
+    "donnees/enregistrement": "Écriture de l'espace vers la coque, avec file d'attente.",
+    "donnees/format": "Lecture et validation du fichier d'espace, nettoyage du HTML.",
+    "donnees/import": "Import de fichiers Markdown ou texte.",
+    "editeur": "Configuration de l'éditeur TipTap : extensions, liens [[…]], barre d'outils, menu de blocs.",
+    "reglages": "Fenêtre des réglages et application de l'apparence.",
+    "vues/volet": "Barre latérale et en-têtes de page.",
+    "vues/fenetre": "Fenêtres modales et confirmations.",
+    "vues/navigation": "Changement de vue et répartiteur des actions (attributs data-a).",
+    "vues/univers": "Page Univers autour de la galaxie.",
+    "vues/recherche": "Fenêtre de recherche.",
+    "vues/liste": "Listes de notes : toutes les notes, collection, journal, conversations, corbeille.",
+    "vues/taches": "Page Tâches.",
+    "vues/note": "Ouverture, création et options d'une note.",
+    "vues/conversation": "Fil de messages d'une conversation privée.",
+    "vues/verrou": "Saisie du code d'une note verrouillée.",
+    "vues/collections": "Création et modification d'une collection.",
+    "principal": "Point d'entrée : écouteurs globaux et démarrage."
+  },
+  "noms": {
+    "tr": ["COULEURS", "donnees/exemples"], "Jk": ["COLLECTIONS_EXEMPLE", "donnees/exemples"], "nr": ["REGLAGES_DEFAUT", "donnees/exemples"],
+    "Lr": ["nouvelId", "donnees/exemples"], "wo": ["listeDeTaches", "donnees/exemples"], "$h": ["NOTES_EXEMPLE", "donnees/exemples"],
+    "Xk": ["LIENS_EXEMPLE", "donnees/exemples"], "Fh": ["espaceVide", "donnees/exemples"],
+
+    "sl": ["encodeur", "chiffrement"], "ap": ["octetsAleatoires", "chiffrement"], "Vc": ["versBase64", "chiffrement"], "Wc": ["depuisBase64", "chiffrement"],
+    "cp": ["deriverCle", "chiffrement"], "Uc": ["chiffrerNote", "chiffrement"], "up": ["dechiffrerNote", "chiffrement"],
+
+    "sr": ["TAU", "galaxie"], "rt": ["cos", "galaxie"], "Ze": ["sin", "galaxie"], "Kc": ["hasardSeme", "galaxie"], "qc": ["disque", "galaxie"],
+    "Jt": ["lueur", "galaxie"], "Gc": ["eclat", "galaxie"], "dp": ["creerGalaxie", "galaxie"],
+
+    "fp": ["ICONES", "icones"], "hp": ["LOGO", "icones"],
+
+    "I": ["un", "outils"], "fo": ["tous", "outils"], "ve": ["echapper", "outils"], "Tt": ["icone", "outils"], "ie": ["bouton", "outils"],
+    "Be": ["boutonIcone", "outils"], "Qn": ["option", "outils"], "Zn": ["champ", "outils"], "ds": ["pluriel", "outils"],
+    "DR": ["zoneVolet", "outils"], "An": ["zonePrincipale", "outils"], "Oi": ["zoneFenetre", "outils"],
+    "En": ["normaliser", "outils"], "nk": ["texteDuHtml", "outils"], "ah": ["aujourdhui", "outils"], "PR": ["dateCourte", "outils"],
+    "sk": ["dateHeure", "outils"], "Cn": ["toast", "outils"], "Qb": ["minuterieToast", "outils"], "Zf": ["afficherErreur", "outils"],
+
+    "Xf": ["pontNatif", "pont"], "as": ["appeler", "pont"],
+
+    "me": ["espace", "etat"], "ce": ["prefs", "etat"], "gt": ["vue", "etat"], "Ot": ["collectionOuverte", "etat"], "ne": ["note", "etat"],
+    "Ne": ["cleNote", "etat"], "Mt": ["galaxie", "etat"], "Ct": ["editeur", "etat"], "Tn": ["immersif", "etat"], "Qf": ["vueRetour", "etat"],
+    "Ii": ["filtreTexte", "etat"], "ih": ["derniereActivite", "etat"], "Jf": ["essaisCode", "etat"], "Di": ["presentation", "etat"],
+    "ls": ["filtreEtiquette", "etat"], "Pi": ["ongletReglages", "etat"], "Ft": ["filtreUnivers", "etat"], "Yn": ["genreFenetre", "etat"],
+
+    "pc": ["notesActives", "donnees/acces"], "fs": ["notesLisibles", "donnees/acces"], "Ai": ["noteParId", "donnees/acces"],
+    "jt": ["collectionParId", "donnees/acces"], "Vt": ["titreDe", "donnees/acces"], "lh": ["iconeDe", "donnees/acces"],
+    "tk": ["noteParTitre", "donnees/acces"], "ho": ["texteDe", "donnees/acces"], "rk": ["liensDe", "donnees/acces"],
+
+    "Yf": ["minuterieEcriture", "donnees/enregistrement"], "lc": ["fileEcriture", "donnees/enregistrement"], "Ti": ["aEcrire", "donnees/enregistrement"],
+    "_e": ["enregistrer", "donnees/enregistrement"], "Sr": ["ecrireMaintenant", "donnees/enregistrement"],
+    "cs": ["noteModifiee", "donnees/enregistrement"], "ch": ["oublierCle", "donnees/enregistrement"],
+
+    "mk": ["nettoyerHtml", "donnees/format"], "gk": ["lireEspace", "donnees/format"],
+    "qR": ["importerFichiers", "donnees/import"],
+
+    "$R": ["LiensWiki", "editeur"], "hk": ["EXTENSIONS", "editeur"], "th": ["COMMANDES", "editeur"], "FR": ["dessinerBarreOutils", "editeur"],
+    "jR": ["ouvrirMenuBlocs", "editeur"], "VR": ["executerCommande", "editeur"], "rh": ["choisirFichier", "editeur"], "sh": ["insererImage", "editeur"],
+
+    "wr": ["appliquerApparence", "reglages"], "Ni": ["reglageCurseur", "reglages"], "uo": ["reglageCase", "reglages"], "Ei": ["reglageChoix", "reglages"],
+    "gh": ["pastilles", "reglages"], "Zb": ["ONGLETS", "reglages"], "Ri": ["dessinerReglages", "reglages"], "KR": ["reglageChange", "reglages"],
+
+    "mc": ["VUES", "vues/volet"], "us": ["dessinerVolet", "vues/volet"], "ok": ["boutonVolet", "vues/volet"], "fh": ["enTete", "vues/volet"],
+    "ik": ["optionsCollections", "vues/volet"],
+
+    "sn": ["fermerFenetre", "vues/fenetre"], "on": ["ouvrirFenetre", "vues/fenetre"], "uh": ["actionConfirmee", "vues/fenetre"], "xr": ["confirmer", "vues/fenetre"],
+
+    "dh": ["nettoyerVue", "vues/navigation"], "lt": ["allerA", "vues/navigation"], "uc": ["executer", "vues/navigation"], "dc": ["rouvrirNote", "vues/navigation"],
+
+    "lk": ["dessinerUnivers", "vues/univers"], "co": ["afficherUnivers", "vues/univers"], "fc": ["apercuNote", "vues/univers"],
+    "zR": ["panneauPersonnaliser", "vues/univers"], "GR": ["aideUnivers", "vues/univers"],
+
+    "ak": ["ligneResultat", "vues/recherche"], "hh": ["correspond", "vues/recherche"], "_R": ["ouvrirRecherche", "vues/recherche"],
+
+    "ck": ["notesDeLaVue", "vues/liste"], "uk": ["dessinerListe", "vues/liste"], "ac": ["dessinerCartes", "vues/liste"],
+
+    "dk": ["dessinerTaches", "vues/taches"], "BR": ["basculerTache", "vues/taches"],
+
+    "eh": ["MODELES", "vues/note"], "Li": ["creerNote", "vues/note"], "HR": ["ouvrirJour", "vues/note"], "vr": ["ouvrirNote", "vues/note"],
+    "nh": ["majCompteur", "vues/note"], "WR": ["ouvrirOptions", "vues/note"],
+
+    "fk": ["envoyerMessage", "vues/conversation"], "ph": ["dessinerMessages", "vues/conversation"],
+
+    "mh": ["cibleCode", "vues/verrou"], "pk": ["modeCode", "vues/verrou"], "oh": ["demanderCode", "vues/verrou"], "UR": ["validerCode", "vues/verrou"],
+    "gc": ["verrouillerNoteOuverte", "vues/verrou"],
+
+    "cc": ["collectionEditee", "vues/collections"], "hc": ["couleurChoisie", "vues/collections"], "ek": ["ouvrirCollection", "vues/collections"],
+
+    "JR": ["demarrer", "principal"]
+  }
+}

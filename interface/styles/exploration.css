@@ -1,0 +1,22 @@
+/* Exploration de l'Univers (2.3) : bouton « Explorer », pastille de la note centrée, panneau des filtres, barre du temps */
+/* Un filtre est actif : le bouton de l'en-tête s'allume, comme la forme choisie dans la barre du bas. */
+.top .glass:is(.on,.centre),.top .glass:is(.on,.centre):hover{color:var(--accent);background:linear-gradient(var(--tint),var(--tint)),#161723d9}
+/* La pastille de la note dont on regarde les liens : la famille du sélecteur de collection, avec une croix pour en sortir. */
+.top .centre{max-width:220px;padding:0 9px 0 12px;font-weight:470}
+.top .centre svg:last-child{opacity:.65}
+@media(max-width:1080px){.top .centre{max-width:150px}}
+/* Le panneau : les mêmes lignes que « Personnaliser », puis ses boutons. */
+.explo .actions{flex-wrap:wrap;margin-top:12px}
+.explo .actions button{flex:1 1 100%}
+.explo .soft.on{color:var(--accent)}
+/* « Voir ses liens », à côté de « Ouvrir la note » dans l'aperçu d'une note. */
+.popover .primary+.soft{margin-left:8px;min-height:37px}
+.popover .primary:has(+.soft),.popover .primary+.soft{vertical-align:top}
+/* La barre du temps : la famille de la barre du bas (mêmes mesures, même verre), posée juste au-dessus d'elle. */
+#temps{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;width:min(560px,calc(100% - 2*var(--pad)));padding:5px;border-radius:14px;border-color:#ffffff21;background:#161622de}
+#temps .ib{flex:none;width:36px;height:36px;color:#c0c1d9}
+#temps input{flex:1;width:auto;min-width:60px;margin:0 12px 0 6px}
+#temps b{min-width:88px;text-align:right;font-size:12.5px;font-weight:490;white-space:nowrap;font-variant-numeric:tabular-nums}
+#temps i{flex:none;width:1px;height:21px;background:var(--border);margin:0 10px}
+#temps small{min-width:54px;margin-right:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:1080px){#temps{left:var(--pad);transform:none}}

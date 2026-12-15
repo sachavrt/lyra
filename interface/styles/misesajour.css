@@ -1,0 +1,4 @@
+/* Réglages → Mises à jour (2.0) */
+.maj ul{margin:0 0 14px;padding-left:20px;color:var(--muted,inherit);line-height:1.6}
+.maj h5{margin:22px 0 8px}
+.maj button[disabled]{opacity:.45;cursor:default}

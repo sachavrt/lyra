@@ -1,0 +1,86 @@
+{
+  "2.0.0": {
+    "fr": [
+      "Lyra se met à jour depuis le menu « Lyra → Rechercher une mise à jour… », sans rien retélécharger.",
+      "Tes notes sont sauvegardées automatiquement chaque jour et avant chaque mise à jour.",
+      "Retour possible à la version précédente, sans toucher aux notes."
+    ],
+    "en": [
+      "Lyra updates itself from the “Lyra → Check for Updates…” menu, without downloading the app again.",
+      "Your notes are backed up automatically every day and before every update.",
+      "You can go back to the previous version, without touching your notes."
+    ]
+  },
+  "2.1.0": {
+    "fr": [
+      "Sélectionne plusieurs notes comme dans le Finder (⌘ clic, ⇧ clic, ⌘ A) : une barre permet de les ranger, étiqueter, mettre en favori, verrouiller, exporter ou supprimer d'un coup.",
+      "Glisse des notes vers une collection, réordonne tes collections, dépose des fichiers .md ou .txt du Finder dans la fenêtre, ou une image dans une note.",
+      "⌘ Z annule la dernière mise à la corbeille ou le dernier déplacement."
+    ],
+    "en": [
+      "Select several notes like in the Finder (⌘-click, ⇧-click, ⌘A): a bar lets you file, tag, favorite, lock, export or delete them all at once.",
+      "Drag notes onto a collection, reorder your collections, drop .md or .txt files from the Finder onto the window, or an image into a note.",
+      "⌘Z undoes the last deletion or move."
+    ]
+  },
+  "2.2.0": {
+    "fr": [
+      "Import Notion complet : Réglages → Données → « Importer un export Notion ». Choisis le dossier ou le ZIP, vérifie l'aperçu, puis importe. Pages, sous-pages, tableaux et liens internes arrivent sans doublon.",
+      "Chaque tableau Notion devient une collection : une note par ligne avec ses propriétés en tête, et une note index avec le tableau complet. Les sous-pages gardent leur place.",
+      "Sélection multiple comme dans le Finder (⌘ clic, ⇧ clic, ⌘ A), barre d'actions groupées, ⌘ Z pour annuler une suppression ou un déplacement, glisser-déposer de notes, de collections et de fichiers.",
+      "Espace IA : bascule « Notes | IA » en haut de la barre latérale pour retrouver tes projets menés avec Claude, leurs notes et leurs comptes-rendus. Claude peut y déposer des notes sans jamais écraser les tiennes.",
+      "Onglet Structure d'un projet : ouvre et modifie ses vrais fichiers (instructions, skills, agents, mémoire), avec une copie de l'ancienne version à chaque enregistrement.",
+      "Hors IA : un interrupteur dans les options d'une note ou d'une collection la chiffre sur ce Mac. Lyra l'ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut la lire."
+    ],
+    "en": [
+      "Full Notion import: Settings → Data → “Import a Notion export”. Choose the folder or the ZIP, check the preview, then import. Pages, subpages, tables and internal links come in without duplicates.",
+      "Each Notion table becomes a collection: one note per row with its properties at the top, and an index note with the full table. Subpages keep their place.",
+      "Multiple selection like in the Finder (⌘-click, ⇧-click, ⌘A), a bar of group actions, ⌘Z to undo a deletion or a move, drag and drop for notes, collections and files.",
+      "AI space: the “Notes | AI” switch at the top of the sidebar brings up the projects you run with Claude, their notes and their reports. Claude can drop notes there without ever overwriting yours.",
+      "A project’s Structure tab: open and edit its real files (instructions, skills, agents, memory), with a copy of the previous version kept at every save.",
+      "Off AI: a switch in the options of a note or a collection encrypts it on this Mac. Lyra opens it as before, with no passcode; no other program, Claude included, can read it."
+    ]
+  },
+  "2.2.1": {
+    "fr": [
+      "Un bouton « Sélectionner » (double coche, à droite du tri) dans toutes les listes de notes : clique dessus, puis clique sur les notes à sélectionner. La barre d'actions apparaît dès la première note. Échap pour terminer."
+    ],
+    "en": [
+      "A “Select” button (double check mark, to the right of the sort menu) in every list of notes: click it, then click the notes you want to select. The action bar appears with the first note. Press Esc to finish."
+    ]
+  },
+  "2.2.2": {
+    "fr": [
+      "Mon univers référence maintenant toutes tes notes : celles de l'espace Notes et celles de l'espace IA. Les notes d'un projet forment leur propre groupe, à la couleur du projet, et le filtre en haut propose les projets après les collections."
+    ],
+    "en": [
+      "My universe now shows all your notes: those of the Notes space and those of the AI space. A project’s notes form their own group, in the project’s color, and the filter at the top lists projects after collections."
+    ]
+  },
+  "2.2.3": {
+    "fr": [
+      "Un bouton « Tout sélectionner » dans toutes les listes, à côté de « Sélectionner » : un clic coche toute la liste affichée. Pour vider la corbeille : Corbeille, « Tout sélectionner », puis « Supprimer définitivement »."
+    ],
+    "en": [
+      "A “Select all” button in every list, next to “Select”: one click checks the whole list on screen. To empty the Trash: Trash, “Select all”, then “Delete permanently”."
+    ]
+  },
+  "2.3.0": {
+    "fr": [
+      "L’Univers tourne dès l’arrivée, et sa vitesse se règle (toujours plus vite, jamais plus lentement)",
+      "Cinq nouvelles formes : Cerveau, Arbre, Archipel, Double hélice, Constellations",
+      "Explorer : filtres par période, étiquette, favoris et notes isolées, liens d’une note, remonter le temps",
+      "Personnaliser : éclat, taille des étoiles, écartement, liens, profondeur, préréglages, économie d’énergie",
+      "Lyra parle anglais et français : Réglages → Apparence → Langue (ton espace reste en français)",
+      "Espace IA : les dépôts acceptent des clés anglaises, l’outil de lecture aussi"
+    ],
+    "en": [
+      "The Universe spins as soon as you open it, and you can set its speed (faster only, never slower)",
+      "Five new shapes: Brain, Tree, Archipelago, Double helix, Constellations",
+      "Explore: filter by period, tag, favorites and isolated notes, see a note’s links, travel back in time",
+      "Customize: glow, star size, spacing, links, depth, presets, energy saver",
+      "Lyra speaks English and French: Settings → Appearance → Language",
+      "AI space: dropped files accept English keys, and so does the reader tool"
+    ]
+  }
+}

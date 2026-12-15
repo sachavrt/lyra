@@ -1,0 +1,9 @@
+/* « Hors IA » (2.0) : pastille, interrupteur, message après activation */
+/* La pastille reprend la forme des pastilles de l'espace IA (.mentionIA, .auteur), avec son icône. */
+.horsia{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;margin:0;padding:2px 7px 2px 5px;border:1px solid var(--border);border-radius:99px;font-size:10.5px;font-weight:560;letter-spacing:.02em;line-height:1;color:var(--muted);white-space:nowrap}
+.row .horsia{margin-top:0}
+.horsia-choix{gap:12px;cursor:pointer}
+.horsia-choix>svg{color:var(--muted)}
+.horsia-choix small{display:block;margin-top:3px}
+.modal .nav+.horsia-choix{margin-top:8px;padding:0 12px;border-top:1px solid var(--border)}
+.horsia-limites{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.6}

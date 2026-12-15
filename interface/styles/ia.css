@@ -1,0 +1,28 @@
+/* Espace IA (2.0) : sélecteur « Notes | IA », pastilles, écrans de projet. */
+.espaces{display:flex;gap:3px;padding:3px;margin:0 0 13px;border-radius:9px;background:var(--soft);border:1px solid var(--border);flex-shrink:0}
+.espaces button{flex:1;min-height:27px;font-size:12.5px;border-radius:7px;gap:6px}
+.espaces small{font-size:10.5px;font-weight:620;color:var(--accent)}
+.mentionIA,.auteur{flex-shrink:0;font-size:10.5px;font-weight:560;letter-spacing:.02em;line-height:1;padding:3px 7px;border-radius:99px;border:1px solid var(--border);color:var(--muted);white-space:nowrap;margin:0}
+.auteur.claude{color:var(--accent);border-color:transparent;background:var(--tint)}
+.nouveau{flex-shrink:0;font-size:11px;font-weight:560;color:var(--accent);white-space:nowrap;margin:0}
+.row .mentionIA,.row .auteur,.row .nouveau{margin-top:0}
+.nav .mentionIA{margin-left:auto}
+#projets{padding:0 var(--pad) 45px}
+.iaBloc{padding:0 var(--pad) 28px}.iaBloc h5{margin:0 0 6px}.iaBloc>.soft{margin-top:14px}
+.iaProjet .top small{overflow:hidden;text-overflow:ellipsis}
+.onglets{margin:0 var(--pad) 22px}.onglets button{flex:none;padding:0 14px}
+.iaLigne{display:flex;align-items:center;gap:10px;min-height:50px;padding:5px 5px 5px 12px;border-bottom:1px solid var(--border)}.iaLigne small{display:block;margin-top:4px}
+.iaVide{color:var(--muted);font-size:13.5px;line-height:1.6;margin:4px 0 14px}
+.modal.projet>input{margin-bottom:10px}.modal.projet>.swatches{margin:8px 0 12px}.modal.projet .pref{border:0;min-height:46px;margin-bottom:10px}
+/* Onglet Structure : liste des vrais fichiers, éditeur de texte, conflit, versions. */
+.iaFichiers h5{margin:22px 0 6px;min-height:26px}.iaFichiers h5:first-child{margin-top:0}.iaFichiers>.soft{margin-top:22px}.iaFichiers .empty .soft{margin-top:6px}
+.fichier h1{font-size:clamp(26px,2.8vw,34px);margin-bottom:8px;overflow-wrap:anywhere}
+.fichier>small{margin-bottom:20px;user-select:text;-webkit-user-select:text}
+.fichier textarea,textarea.apercu,.emplacement textarea{display:block;width:100%;font:13px/1.65 Menlo,ui-monospace,monospace;letter-spacing:0;tab-size:2;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+#iaTexte{min-height:calc(100vh - 290px);resize:vertical;padding:18px 20px;border-radius:12px;background:var(--panel)}
+.page.conflit{width:min(calc(100% - 86px),1180px)}
+.conflit>p{line-height:1.6;color:var(--muted);font-size:13.5px;margin:12px 0 24px}
+.versions{display:grid;grid-template-columns:1fr 1fr;gap:20px}.versions h5{margin:0 0 9px}
+.versions textarea{height:calc(100vh - 420px);min-height:220px;resize:none;padding:14px 16px;border-radius:12px;background:var(--panel);margin-bottom:14px}
+textarea.apercu{height:46vh;resize:none;padding:14px 16px}
+.emplacement{display:block;margin-bottom:11px}.emplacement span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.emplacement textarea{resize:vertical;padding:8px 11px}

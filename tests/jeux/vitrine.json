@@ -1,0 +1,3244 @@
+{
+ "version": 2,
+ "folders": [
+  {
+   "id": "911e638358faff41412fcab1",
+   "name": "Code",
+   "color": "#7c98ff"
+  },
+  {
+   "id": "b673473da1836880e0076223",
+   "name": "Writing",
+   "color": "#ffba70"
+  },
+  {
+   "id": "744ea3d274f28774810a913d",
+   "name": "Design",
+   "color": "#ff8eb9"
+  },
+  {
+   "id": "9c75521550d675e021789d14",
+   "name": "Ideas",
+   "color": "#ab8aff"
+  },
+  {
+   "id": "a7876499f9a3d3b7feec9be7",
+   "name": "Philosophy",
+   "color": "#5ec8ff"
+  },
+  {
+   "id": "e641b30d9a639c3853c02e6d",
+   "name": "Science",
+   "color": "#56dfbc"
+  },
+  {
+   "id": "1ea30fd26514579c382f4833",
+   "name": "Music",
+   "color": "#d5ec77"
+  },
+  {
+   "id": "2f61c53fe65d6026f2d4eb27",
+   "name": "Travels",
+   "color": "#ff8876"
+  },
+  {
+   "id": "8c5ef0c635d370d4989e49b7",
+   "name": "Kitchen",
+   "color": "#ab8aff"
+  }
+ ],
+ "notes": [
+  {
+   "id": "aef2de1b12eca869f845ffbe",
+   "title": "Engineering notebook",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>Lessons that I paid for, written down so that I do not pay twice.</p><h2>Read again before starting something</h2><ul><li><p>[[Make it work, make it right]]</p></li><li><p>[[Plain text outlives everything]]</p></li><li><p>[[Premature abstraction]]</p></li><li><p>[[Read the error message]]</p></li><li><p>[[Write the README first]]</p></li><li><p>[[Local-first software]]</p></li></ul>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1795458960000,
+   "created": 1766247540000
+  },
+  {
+   "id": "1e38029ce81f01ab318c38c1",
+   "title": "Make it work, make it right",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>Then, and only if it matters, make it fast. In that order. Most of my worst code came from doing step three first.</p><p>The ugly version that works teaches you what the right version needs to be. See [[Draft zero]] and [[Premature abstraction]].</p><p>Related: [[Engineering notebook]] · [[Write the README first]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1792744320000,
+   "created": 1768320960000
+  },
+  {
+   "id": "e0ca4a895efe8396afd0e638",
+   "title": "Rubber duck debugging",
+   "tags": [
+    "debugging"
+   ],
+   "body": "<p>Explain the problem out loud, line by line, to a rubber duck on the desk. Around line twelve you will hear yourself say something that is obviously not true.</p><p>The duck has a remarkable success rate. See [[Read the error message]] and [[Walking meetings with myself]].</p><p>Related: [[Off-by-one]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1779824700000,
+   "created": 1769953800000
+  },
+  {
+   "id": "06b07f4676c8f602a15d167d",
+   "title": "Plain text outlives everything",
+   "tags": [
+    "text",
+    "tools"
+   ],
+   "body": "<p>A text file from forty years ago still opens. Almost nothing else from that era does. No format is more portable, searchable, diffable, or more likely to exist in fifty years.</p><p>When in doubt, store it as text. See [[The ten-year notebook]] and [[Local-first software]].</p><p>Related: [[Regex I always forget]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1771663200000,
+   "created": 1771660620000
+  },
+  {
+   "id": "6a1ec2acdabb5de2ac1c7b17",
+   "title": "Naming things",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>If I cannot name a function, I do not yet understand what it does. A good name makes the comment unnecessary. A bad name makes the comment a lie waiting to happen.</p><p>Half an hour spent on a name is not wasted. See [[Untranslatable words]].</p><p>Related: [[The second system]] · [[Leave the campsite cleaner]] · [[Regex I always forget]] · [[Make it work, make it right]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1772612880000,
+   "created": 1772609340000
+  },
+  {
+   "id": "a5be555da7af9bcae927210c",
+   "title": "The second system",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>The first version is small because you were unsure. The second is bloated because you were confident and put in everything you had left out. The third one is usually good.</p><p>Beware the rewrite that fixes everything. See [[Chesterton’s fence]].</p><p>Related: [[Read the error message]] · [[Rubber duck debugging]] · [[Off-by-one]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1775298900000,
+   "created": 1775294040000
+  },
+  {
+   "id": "fd19b76aa2c1d72a8b5ab19b",
+   "title": "Read the error message",
+   "tags": [
+    "debugging"
+   ],
+   "body": "<p>All of it. Slowly. Including the line number. It is astonishing how often the message says exactly what is wrong, and how often I skim it and start guessing.</p><p>See [[Bisecting a bug]].</p><p>Related: [[Latency numbers worth knowing]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1789238280000,
+   "created": 1775981460000
+  },
+  {
+   "id": "bc897cb2e887f1769416a75d",
+   "title": "Small sharp tools",
+   "tags": [
+    "tools"
+   ],
+   "body": "<p>Programs that do one thing, read text in and write text out, and can be chained together. A handful of them replace whole applications.</p><p>The power is in the pipe, not in the tool. See [[Plain text outlives everything]] and [[Knife skills: the claw]].</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1794935340000,
+   "created": 1778321940000
+  },
+  {
+   "id": "ea0e940fc9e90783160b6437",
+   "title": "Off-by-one",
+   "tags": [
+    "debugging"
+   ],
+   "body": "<p>There are two hard problems in programming: naming things, cache invalidation, and off-by-one errors.</p><p>Fence posts: a fence ten meters long with a post every meter needs eleven posts. Count the posts, not the gaps. See [[Naming things]] and [[Cache invalidation]].</p><p>Related: [[Read the error message]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1779888060000,
+   "created": 1779886140000
+  },
+  {
+   "id": "86ca2ba9e25b07ddf9c9afbd",
+   "title": "Local-first software",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>The data lives on my device, in a file I can see. It works offline. Sync, if there is any, is a bonus and not a requirement. If the company disappears, my work does not.</p><p>You own what you can copy. See [[Slow software]].</p><p>Related: [[Plain text outlives everything]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1795086180000,
+   "created": 1780837980000
+  },
+  {
+   "id": "f71deb6570613e03bda19397",
+   "title": "A good commit message",
+   "tags": [
+    "tools"
+   ],
+   "body": "<p>First line: what changed, in under sixty characters, written as an instruction. Blank line. Then <em>why</em>, because the diff already shows how.</p><p>Written for the person who will be confused by this in a year. That person is me. See [[Write the README first]].</p><p>Related: [[Leave the campsite cleaner]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1790187060000,
+   "created": 1782547620000
+  },
+  {
+   "id": "0abd9b1089986bca4a645a24",
+   "title": "Premature abstraction",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>Three similar lines are better than the wrong abstraction. Wait until the third real case, then extract what they actually share, not what I guessed they would.</p><p>Duplication is cheaper than a bad idea with a nice name. See [[The boring solution]].</p><p>Related: [[Regex I always forget]] · [[Local-first software]] · [[Write the README first]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1784584380000,
+   "created": 1784582460000
+  },
+  {
+   "id": "1c0d624bde00cea7ace80657",
+   "title": "Cache invalidation",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>Keeping a copy is easy. Knowing when the copy has gone stale is the whole problem.</p><p>Before adding a cache, ask: what happens when it is wrong, and who will notice? See [[Latency numbers worth knowing]].</p><p>Related: [[Project idea: a tide clock]] · [[Dotfiles spring cleaning]] · [[Read the error message]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1797176940000,
+   "created": 1785943980000
+  },
+  {
+   "id": "8be8099fe33b67382893623f",
+   "title": "The bus factor",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>How many people would have to be hit by a bus before the project stops? If the answer is one, write things down this week.</p><p>Documentation is a kindness to strangers, including the future one who has my name. See [[Write the README first]].</p><p>Related: [[Regex I always forget]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1787581620000,
+   "created": 1787581080000
+  },
+  {
+   "id": "dc83b564aaa2a5d0d7b5b6f7",
+   "title": "Bisecting a bug",
+   "tags": [
+    "debugging"
+   ],
+   "body": "<p>It worked last month and it is broken now. Test the version in the middle. Whichever half is broken, test its middle. A thousand changes take ten steps.</p><p>Halving beats guessing, in code and elsewhere. See [[On changing my mind]].</p><p>Related: [[The bus factor]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1788437040000,
+   "created": 1788434100000
+  },
+  {
+   "id": "6e40d20da0b9e37c1dd32fce",
+   "title": "Idempotence, explained with light switches",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>A button marked \"on\" is idempotent: press it five times and the light is on. A toggle is not: press it five times and who knows.</p><p>Anything that may be retried should be a button, not a toggle. See [[The door that says push]].</p><p>Related: [[Small sharp tools]] · [[Naming things]] · [[A good commit message]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1789933620000,
+   "created": 1789929660000
+  },
+  {
+   "id": "971afda908565c4c1bb55197",
+   "title": "Regex I always forget",
+   "tags": [
+    "text"
+   ],
+   "body": "<ul><li><p>A whole line: start anchor, anything, end anchor.</p></li><li><p>Lazy match: add a question mark after the star.</p></li><li><p>A word boundary is written as backslash b.</p></li><li><p>Lookahead does not consume what it finds.</p></li></ul><p>If the pattern is longer than the line it matches, write a small parser instead.</p><p>Related: [[Make it work, make it right]] · [[Idempotence, explained with light switches]] · [[A good commit message]] · [[Small sharp tools]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1793290980000,
+   "created": 1791099660000
+  },
+  {
+   "id": "3bf20e88a20f98c776bd2553",
+   "title": "Leave the campsite cleaner",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>Every time I touch a file, leave it slightly better: a clearer name, a deleted dead branch, one more test. Never a big cleanup, always a small one.</p><p>It is the only strategy against decay that has ever worked for me. See [[Entropy, explained with a messy desk]].</p><p>Related: [[Read the error message]] · [[Latency numbers worth knowing]] · [[Idempotence, explained with light switches]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1791995220000,
+   "created": 1791990540000
+  },
+  {
+   "id": "fbb17b27889842fd8bf69122",
+   "title": "State machines everywhere",
+   "tags": [
+    "pattern"
+   ],
+   "body": "<p>A traffic light, a door, a checkout, a text field. List the states, list what moves you between them, and most of the impossible bugs become literally impossible.</p><p>If you cannot draw it, you have not designed it. See [[Murmurations]].</p><p>Related: [[Engineering notebook]] · [[Read the error message]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1797017160000,
+   "created": 1793257200000
+  },
+  {
+   "id": "f4f9740a384c31b18936ac88",
+   "title": "Latency numbers worth knowing",
+   "tags": [
+    "tools"
+   ],
+   "body": "<p>A memory lookup is a heartbeat. A disk read is a walk around the block. A request across an ocean is a holiday.</p><p>The exact figures change every year. The ratios do not. See [[Light takes eight minutes]].</p><p>Related: [[Regex I always forget]] · [[Read the error message]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1795719780000,
+   "created": 1794593640000
+  },
+  {
+   "id": "a745a51ee7c843234e17d166",
+   "title": "Write the README first",
+   "tags": [
+    "tools"
+   ],
+   "body": "<p>Before any code, write the page that explains what the thing does and how to use it. If the explanation is awkward, the design is.</p><p>It is the cheapest prototype there is. See [[The first sentence is a door]] and [[One-page projects]].</p><p>Related: [[Naming things]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1796143440000,
+   "created": 1795808580000
+  },
+  {
+   "id": "e0406d3d6c7bd5f3ead1bec8",
+   "title": "Dotfiles spring cleaning",
+   "tags": [
+    "tools"
+   ],
+   "body": "<ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Delete aliases I have not used in a year</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>One file per tool</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Write down how to set up a new machine</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Test it on a clean account</p></div></li></ul><p>See [[Leave the campsite cleaner]].</p><p>Related: [[Read the error message]] · [[Rubber duck debugging]] · [[Make it work, make it right]] · [[Bisecting a bug]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1796387520000,
+   "created": 1796382960000
+  },
+  {
+   "id": "046435aa03193f414d9a8fcd",
+   "title": "Project idea: a tide clock",
+   "tags": [
+    "tools"
+   ],
+   "body": "<p>A small program that draws today’s tide curve for one harbor, with a dot for now. No account, no network: the math fits in a few hundred lines.</p><p>This became a real project in the AI space. Background: [[The tide is a very long wave]] and [[A clock that shows daylight]].</p><p>Related: [[The second system]]</p>",
+   "folder": "911e638358faff41412fcab1",
+   "edited": 1797326700000,
+   "created": 1797175740000
+  },
+  {
+   "id": "7460f094d9afdb8606e66cf6",
+   "title": "Notes on writing",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>What I keep having to learn again, one draft at a time.</p><ul><li><p>Start badly, on purpose: [[Draft zero]]</p></li><li><p>Cut what you love: [[Kill your darlings, gently]]</p></li><li><p>Trust the ear: [[Read it out loud]]</p></li><li><p>Let the verbs carry it: [[Verbs do the work]]</p></li><li><p>Leave things under the surface: [[The iceberg]]</p></li><li><p>Before sending anything: [[Revision checklist]]</p></li></ul>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1795787040000,
+   "created": 1756750500000
+  },
+  {
+   "id": "780df0ce2ce79d36934e6c51",
+   "title": "Kill your darlings, gently",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>The sentence I am proudest of is usually the one that does not belong. It is there for me, not for the reader.</p><p>I do not delete it. I move it to a file called \"later\". Almost nothing ever comes back from that file, and that tells me everything. See [[Negative space is not empty]].</p><p>Related: [[Draft zero]] · [[An inventory of the kitchen drawer]] · [[Read it out loud]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1766832300000,
+   "created": 1758574620000
+  },
+  {
+   "id": "92f8e967af457dce6912ffd9",
+   "title": "The first sentence is a door",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>It does not have to be clever. It has to make the second sentence necessary.</p><p>Exercise: copy out ten first lines from the shelf and note what each one promises. See [[Endings that click]].</p><p>Related: [[Words I had to look up]] · [[A hundred bad ideas]] · [[An inventory of the kitchen drawer]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1760796060000,
+   "created": 1760791980000
+  },
+  {
+   "id": "ee732fdd1c59c304634f7e24",
+   "title": "Words I had to look up",
+   "tags": [
+    "words"
+   ],
+   "body": "<ul><li><p><strong>Apricity</strong>: the warmth of the sun in winter.</p></li><li><p><strong>Sonder</strong>: realizing that every passerby has a life as vivid as your own.</p></li><li><p><strong>Liminal</strong>: of a threshold, in between.</p></li><li><p><strong>Susurrus</strong>: a whispering or rustling sound.</p></li><li><p><strong>Crepuscular</strong>: active at twilight.</p></li></ul><p>See [[Untranslatable words]].</p><p>Related: [[Verbs do the work]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1776961920000,
+   "created": 1763036940000
+  },
+  {
+   "id": "b2178a86a8e053a90e31f2db",
+   "title": "Write like you talk, then edit",
+   "tags": [
+    "voice"
+   ],
+   "body": "<p>The first version should sound like me explaining it to a friend across a table. The second version removes the \"um\" and the detours, but keeps the friend.</p><p>See [[Read it out loud]].</p><p>Related: [[The first sentence is a door]] · [[Draft zero]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1766012520000,
+   "created": 1766008140000
+  },
+  {
+   "id": "a7dfaff7ca92de4555195e70",
+   "title": "The iceberg",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>If the writer knows enough, most of it can be left out, and the reader will feel it anyway. One eighth above water.</p><p>What makes the hidden part work is that it exists. You cannot leave out what you never knew. See [[Dialogue is not conversation]].</p><p>Related: [[Read it out loud]] · [[Words I had to look up]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1780661100000,
+   "created": 1767615900000
+  },
+  {
+   "id": "701dabac5b19bc27fb4c5a10",
+   "title": "Draft zero",
+   "tags": [
+    "draft"
+   ],
+   "body": "<p>The draft before the first draft. Nobody will ever see it, so it is allowed to be terrible. Its only job is to exist, so that I have something to fix.</p><p>You cannot edit a blank page. See [[A hundred bad ideas]] and [[Make it work, make it right]].</p><p>Related: [[Words I had to look up]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1770123900000,
+   "created": 1770121800000
+  },
+  {
+   "id": "845c42c55dfaa37ff5422d40",
+   "title": "Letters to no one",
+   "tags": [
+    "voice"
+   ],
+   "body": "<p>When an essay will not start, I write it as a letter to one specific person and delete the greeting afterward. The tone fixes itself.</p><p>Writing for \"everyone\" is writing for no one.</p><p>Related: [[Read it out loud]] · [[An inventory of the kitchen drawer]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1795084500000,
+   "created": 1772190000000
+  },
+  {
+   "id": "89194c4f6090e6311ba1e254",
+   "title": "Read it out loud",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>The ear catches what the eye forgives: the sentence that runs out of breath, the word used twice, the joke that is not one.</p><p>If I stumble, the reader will too. See [[Rubber duck debugging]] for the same trick with code.</p><p>Related: [[A hundred bad ideas]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1773938700000,
+   "created": 1773936900000
+  },
+  {
+   "id": "c73883d8783160f70c769303",
+   "title": "The comma that changed the meaning",
+   "tags": [
+    "words"
+   ],
+   "body": "<p>\"Let’s eat, Grandma\" and \"Let’s eat Grandma\" differ by one small mark and one grandmother.</p><p>Punctuation is stage direction. It tells the reader where to breathe. See [[Read it out loud]].</p><p>Related: [[What the weather is doing]] · [[A hundred bad ideas]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1775978700000,
+   "created": 1775977200000
+  },
+  {
+   "id": "59d3e22dc3bef7ee8b6020aa",
+   "title": "Six-word stories",
+   "tags": [
+    "draft"
+   ],
+   "body": "<ul><li><p>Moved the clocks forward. Lost you.</p></li><li><p>Lighthouse keeper retires. Ships send flowers.</p></li><li><p>She kept the map, burned the house.</p></li><li><p>First snow. He set two places.</p></li></ul><p>A whole story is mostly what the reader fills in. See [[The iceberg]].</p><p>Related: [[Story seed: a town that votes on the weather]] · [[Write like you talk, then edit]] · [[The comma that changed the meaning]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1789120800000,
+   "created": 1778517120000
+  },
+  {
+   "id": "9baca921d86f5694d4a4d61a",
+   "title": "Verbs do the work",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>\"She walked quickly\" is two words doing the job of one: hurried, strode, bolted. Each of those is also a different person.</p><p>Hunt the adverbs and see which verbs were hiding behind them. See [[Naming things]].</p><p>Related: [[Draft zero]] · [[Endings that click]] · [[Six-word stories]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1779990120000,
+   "created": 1779985260000
+  },
+  {
+   "id": "559c5de0783a07fafac423a0",
+   "title": "What the weather is doing",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>Weather in a story is never just weather. It is mood you do not have to name. But one precise detail beats a paragraph of sky.</p><blockquote><p>The rain had the decency to wait until the funeral was over.</p></blockquote><p>Related: [[Draft zero]] · [[Verbs do the work]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1782574380000,
+   "created": 1782573840000
+  },
+  {
+   "id": "b13a03ce8ee1221873bba211",
+   "title": "An inventory of the kitchen drawer",
+   "tags": [
+    "draft"
+   ],
+   "body": "<p>Exercise: describe a character only by listing what is in one drawer. Three rubber bands, a key to nothing, a birthday candle shaped like a four, takeaway menus from a town they left.</p><p>See [[The iceberg]].</p><p>Related: [[Letters to no one]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1790163900000,
+   "created": 1784140800000
+  },
+  {
+   "id": "352fc9506ce0aac0ffaa22e6",
+   "title": "Dialogue is not conversation",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>Real conversation is full of hello, how are you, anyway. Dialogue is what is left when everything polite is removed, and people answer the question that was not asked.</p><p>Good dialogue is two people each having a slightly different conversation.</p><p>Related: [[On keeping a commonplace book]] · [[Verbs do the work]] · [[The first sentence is a door]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1785885060000,
+   "created": 1785880080000
+  },
+  {
+   "id": "ee7613b2cb267abc7b50f2a1",
+   "title": "The paragraph as a unit of thought",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>One paragraph, one idea, and a reason for it to end where it ends. If I cannot say what a paragraph is for, it is two paragraphs or none.</p><p>See [[Notes on writing]].</p><p>Related: [[On keeping a commonplace book]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1787575560000,
+   "created": 1787572320000
+  },
+  {
+   "id": "07c7ee5c4032aa413eed695a",
+   "title": "Endings that click",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>A good ending feels both surprising and inevitable, like the last piece of a puzzle that was face down on the table the whole time.</p><p>Often the real ending is one paragraph before where I stopped. See [[The first sentence is a door]].</p><p>Related: [[Six-word stories]] · [[The paragraph as a unit of thought]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1789583100000,
+   "created": 1789581780000
+  },
+  {
+   "id": "854cbe44c5f5d092e7626f2a",
+   "title": "Story seed: the lighthouse keeper’s inbox",
+   "tags": [
+    "draft"
+   ],
+   "body": "<p>An automated lighthouse still receives letters addressed to the keeper, decades after the last one left. A technician on a routine visit starts answering them.</p><p>What do the ships want to know? See [[The tide is a very long wave]].</p><p>Related: [[Revision checklist]] · [[Read it out loud]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1791832020000,
+   "created": 1791063660000
+  },
+  {
+   "id": "1d5bf85534193abf00157dda",
+   "title": "Story seed: a town that votes on the weather",
+   "tags": [
+    "draft"
+   ],
+   "body": "<p>Every Sunday the town votes on next week’s weather. The farmers want rain, the cafe owners want sun, and the children have just been given the vote.</p><p>A story about fairness wearing a raincoat. See [[The veil of ignorance]].</p><p>Related: [[The comma that changed the meaning]] · [[The first sentence is a door]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1794427980000,
+   "created": 1792517940000
+  },
+  {
+   "id": "ee1a3a17c2c565ddaff40acb",
+   "title": "On keeping a commonplace book",
+   "tags": [
+    "words"
+   ],
+   "body": "<p>For centuries readers copied out the passages that struck them into a single book, sorted by theme. Not a diary: a personal anthology.</p><p>Copying by hand is slow enough that the sentence has time to sink in. This vault is the same habit with better search. See [[Words I had to look up]].</p><p>Related: [[A hundred bad ideas]] · [[The comma that changed the meaning]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1793958900000,
+   "created": 1793953680000
+  },
+  {
+   "id": "d4b9c7e647d3e4d39a771640",
+   "title": "Untranslatable words",
+   "tags": [
+    "words"
+   ],
+   "body": "<ul><li><p>A Japanese word for sunlight filtering through leaves.</p></li><li><p>A Portuguese word for the ache of missing something that may never return.</p></li><li><p>A German word for the feeling of being alone in the woods.</p></li><li><p>A Welsh word for a home you cannot go back to.</p></li></ul><p>Every language has names for things the others only feel. See [[Phrases worth learning first]] and [[Petrichor]].</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1795038240000,
+   "created": 1795037400000
+  },
+  {
+   "id": "574680105dcfd6d7a1337a2a",
+   "title": "Revision checklist",
+   "tags": [
+    "craft"
+   ],
+   "body": "<ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Read it out loud once</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Cut the first paragraph and see if anyone notices</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Replace three adverbs with better verbs</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Check every \"very\"</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Sleep on it</p></div></li></ul><p>See [[Verbs do the work]] and [[A good commit message]].</p><p>Related: [[Dialogue is not conversation]] · [[The paragraph as a unit of thought]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1796735940000,
+   "created": 1796481780000
+  },
+  {
+   "id": "2a87c266acbc0d6e98163c4e",
+   "title": "A hundred bad ideas",
+   "tags": [
+    "draft"
+   ],
+   "body": "<p>Set a timer for twenty minutes and write one hundred ideas. The first thirty are obvious. The next forty are desperate. Somewhere after seventy, when I have stopped trying, two good ones show up.</p><p>Quantity is how you get to quality. See [[Draft zero]].</p><p>Related: [[Endings that click]] · [[On keeping a commonplace book]]</p>",
+   "folder": "b673473da1836880e0076223",
+   "edited": 1797242400000,
+   "created": 1797167280000
+  },
+  {
+   "id": "c1643d297dc52d2b019d2bc4",
+   "title": "Design principles I trust",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>Not rules, more like the things I end up relearning on every project.</p><ul><li><p>Clear beats clever: [[The door that says push]]</p></li><li><p>Space is a material: [[Negative space is not empty]]</p></li><li><p>Decide for people: [[Good defaults are kindness]]</p></li><li><p>Check with your eyes, not the ruler: [[Optical alignment]]</p></li><li><p>Design for the worst day: [[Design for the tired user]]</p></li><li><p>Structure first: [[A grid is a promise]]</p></li></ul>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1795158600000,
+   "created": 1754143020000
+  },
+  {
+   "id": "4947c78cd848684e7666df1a",
+   "title": "Negative space is not empty",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>The white of the page is not what is left over. It is what lets everything else be seen. Crowding is what happens when nobody was willing to choose.</p><p>Same idea in other rooms: [[Silence is a note]] and [[The iceberg]].</p><p>Related: [[Paper prototypes]] · [[Maps of the underground]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1756819380000,
+   "created": 1756817400000
+  },
+  {
+   "id": "25016157934d0e607143fb47",
+   "title": "The door that says push",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>If a door needs a sign that says PUSH, the door is wrong. A flat plate says push. A handle says pull. The object should explain itself.</p><p>Every label I add to an interface is a small confession. See [[Icons are tiny poems]].</p><p>Related: [[Negative space is not empty]] · [[The 60-30-10 rule]] · [[Margins, learned from books]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1758920760000,
+   "created": 1758916860000
+  },
+  {
+   "id": "a479c4dc8969775f3d1ea209",
+   "title": "Type has a voice",
+   "tags": [
+    "typography"
+   ],
+   "body": "<p>Before anyone reads a word, the typeface has already said something: calm, loud, official, friendly, cheap, careful. Set the same sentence in five faces and it becomes five different people.</p><p>Choose it the way you would cast an actor. See [[Read it out loud]].</p><p>Related: [[Design for the tired user]] · [[Design principles I trust]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1761060000000,
+   "created": 1761056940000
+  },
+  {
+   "id": "a1bc5b86ba71ccdd0946f7ce",
+   "title": "The 60-30-10 rule",
+   "tags": [
+    "color"
+   ],
+   "body": "<p>Sixty percent a dominant color, thirty a secondary, ten an accent. It works for a room, an outfit and a screen, because it is really a rule about hierarchy.</p><p>The ten percent only works if it stays ten percent. See [[One accent color]].</p><p>Related: [[Optical alignment]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1781549280000,
+   "created": 1763306760000
+  },
+  {
+   "id": "0ef2b693d4be87305b5cbc24",
+   "title": "Wabi-sabi for interfaces",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>The beauty of things that are worn, uneven and unfinished. A bowl mended with gold. A wooden step hollowed by feet.</p><p>Software is rarely allowed to age well. What would a patina look like in an interface: the most-used button slowly warming in color? See [[Kyoto in the rain]].</p><p>Related: [[Maps of the underground]] · [[Negative space is not empty]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1765877400000,
+   "created": 1765875480000
+  },
+  {
+   "id": "fdf79a6d034da8c4a80d77e6",
+   "title": "Good defaults are kindness",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>Most people never open the settings. So the default is the design. Every option I add is a decision I am handing to someone who did not ask for it.</p><p>Decide well, then let them change it. See [[Kindness as a practice]].</p><p>Related: [[The squint test]] · [[The empty state]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1785963060000,
+   "created": 1768648620000
+  },
+  {
+   "id": "0943b9170c15391f1905f85c",
+   "title": "The squint test",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>Step back and squint until the details blur. Whatever still stands out is the real hierarchy of the page. If it is the wrong thing, no amount of polish will fix it.</p><p>Works on posters, slides, paintings and dinner plates.</p><p>Related: [[Paper prototypes]] · [[Design for the tired user]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1770475920000,
+   "created": 1770475620000
+  },
+  {
+   "id": "8c8bfdd24a5cdffe4814b771",
+   "title": "A grid is a promise",
+   "tags": [
+    "typography"
+   ],
+   "body": "<p>A grid tells the reader: things that line up belong together, and it will be like this on every page. Breaking it should mean something.</p><p>See [[Margins, learned from books]] and [[Optical alignment]].</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1772623680000,
+   "created": 1772619720000
+  },
+  {
+   "id": "4042a2533142349fdbe0294e",
+   "title": "Maps of the underground",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>The classic transit map throws away geography. Stations are evenly spaced, lines run at tidy angles, the river is a suggestion. It is wrong about distance and right about what a passenger needs.</p><p>The best simplification I know. See [[The map is not the territory]] and [[Why road signs work]].</p><p>Related: [[Optical alignment]] · [[Wabi-sabi for interfaces]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1775039220000,
+   "created": 1775033760000
+  },
+  {
+   "id": "1e244c1e55fb4c730bdf7385",
+   "title": "Why road signs work",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>Few shapes, few colors, one meaning each, readable in half a second at speed and in rain. Nobody admires them. Everyone understands them.</p><p>Being invisible is the compliment. See [[Design for the tired user]].</p><p>Related: [[Negative space is not empty]] · [[Friction on purpose]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1784308260000,
+   "created": 1777141920000
+  },
+  {
+   "id": "5c915eca03bbdc25600ea81b",
+   "title": "One accent color",
+   "tags": [
+    "color"
+   ],
+   "body": "<p>Pick one color to mean \"this matters\" and spend it carefully. The moment a second accent appears, both of them get quieter.</p><p>See [[The 60-30-10 rule]] and [[The loudness war]] for the same mistake in sound.</p><p>Related: [[Paper prototypes]] · [[Dark mode is not inverted]] · [[Friction on purpose]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1779290280000,
+   "created": 1779285120000
+  },
+  {
+   "id": "607733d85a7925618fdec765",
+   "title": "Friction on purpose",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>Not all friction is bad. A confirmation before deleting, a pause before sending, a heavy door on a quiet room. The art is putting the speed bump exactly where a mistake would be expensive.</p><p>See [[Attention is a moral act]].</p><p>Related: [[The chair test]] · [[Paper prototypes]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1791630000000,
+   "created": 1780831800000
+  },
+  {
+   "id": "0334a812cf0e4fbe7664f5ec",
+   "title": "The empty state",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>The first screen a new person sees usually has nothing in it. It is the most important screen, and the least designed. It should say what this place is for and offer one obvious first step.</p><p>See [[Write the README first]].</p><p>Related: [[The door that says push]] · [[A grid is a promise]] · [[Optical alignment]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1782668040000,
+   "created": 1782667380000
+  },
+  {
+   "id": "ef34b61b053af330f6d7a4f0",
+   "title": "Optical alignment",
+   "tags": [
+    "typography",
+    "craft"
+   ],
+   "body": "<p>A circle has to be slightly larger than a square to look the same size. A play triangle has to sit right of center to look centered. The ruler says one thing, the eye says another, and the eye wins.</p><p>See [[The squint test]].</p><p>Related: [[The door that says push]] · [[Friction on purpose]] · [[Design principles I trust]] · [[Dark mode is not inverted]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1784886900000,
+   "created": 1784884080000
+  },
+  {
+   "id": "c31ae28ecdcdce81ad8b41d3",
+   "title": "Paper prototypes",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>Ten minutes with paper and a marker teaches more than a day of pixel pushing, mostly because nobody is afraid to criticize a drawing.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Sketch the three main screens</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Test with two people who have never seen it</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Throw the sketches away</p></div></li></ul><p>Related: [[The chair test]] · [[Type has a voice]] · [[The door that says push]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1795609800000,
+   "created": 1786696680000
+  },
+  {
+   "id": "a73b5f1a83db5b69fe41c08b",
+   "title": "Design for the tired user",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>Imagine the person at eleven at night, phone at twelve percent, a child calling from another room. If it works for them, it works for everyone on a good day.</p><p>See [[Good defaults are kindness]].</p><p>Related: [[The 60-30-10 rule]] · [[Design principles I trust]] · [[Icons are tiny poems]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1789128480000,
+   "created": 1789127340000
+  },
+  {
+   "id": "a393c682e6f7c11a092a4d95",
+   "title": "Light comes from above",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>Our eyes assume the sun is overhead. A highlight on top and a shadow below read as a raised button. Flip them and the same shape becomes a dent.</p><p>A million years of daylight, quietly running every interface.</p><p>Related: [[The squint test]] · [[Design principles I trust]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1790499960000,
+   "created": 1790496120000
+  },
+  {
+   "id": "ff191a44dc8d05c30b344397",
+   "title": "The chair test",
+   "tags": [
+    "craft"
+   ],
+   "body": "<p>A chair can be judged in one second by sitting on it. Most designed things deserve the same test: use it for its actual purpose, for a normal amount of time, and notice what hurts.</p><p>See [[Paper prototypes]].</p><p>Related: [[The door that says push]] · [[The 60-30-10 rule]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1792339800000,
+   "created": 1792335720000
+  },
+  {
+   "id": "2af790d4fa57233705af9c76",
+   "title": "Margins, learned from books",
+   "tags": [
+    "typography"
+   ],
+   "body": "<p>Old books have a narrow inner margin, a wider outer one, and the widest at the bottom, where thumbs go. Five centuries of readers shaped that page.</p><p>A comfortable line holds about sixty-five characters. See [[A grid is a promise]] and [[On keeping a commonplace book]].</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1797093480000,
+   "created": 1794082800000
+  },
+  {
+   "id": "2a4450e411a02020aa2aef85",
+   "title": "Motion should explain",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>An animation earns its place if it answers a question: where did that come from, where did it go, what just changed. Everything else is decoration that costs time on every use.</p><p>See [[Friction on purpose]].</p><p>Related: [[Wabi-sabi for interfaces]] · [[Dark mode is not inverted]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1795438260000,
+   "created": 1794941760000
+  },
+  {
+   "id": "5bd3e689a873b1de39fdc641",
+   "title": "Icons are tiny poems",
+   "tags": [
+    "interface"
+   ],
+   "body": "<p>A whole idea in a few strokes. The floppy disk still means save for people who have never held one. Good icons are learned once, then never read again.</p><p>When in doubt, add the word. See [[The door that says push]].</p><p>Related: [[The chair test]]</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1796635080000,
+   "created": 1796632200000
+  },
+  {
+   "id": "33961adc324e48e7613e0254",
+   "title": "Dark mode is not inverted",
+   "tags": [
+    "color"
+   ],
+   "body": "<p>Pure white on pure black vibrates. Good dark themes use deep grays with a hint of color, lower the saturation, and let elevation be shown with lightness instead of shadow.</p><p>See [[Light comes from above]] and [[The 60-30-10 rule]].</p>",
+   "folder": "744ea3d274f28774810a913d",
+   "edited": 1797233340000,
+   "created": 1797172140000
+  },
+  {
+   "id": "ae283526d1b872bba90c2a3d",
+   "title": "Idea ledger",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>Everything half-formed goes here first. Most of it will stay half-formed, and that is fine: the point is to have somewhere to look when I am stuck.</p><h2>Worth another look</h2><ul><li><p>[[The map is not the territory]]</p></li><li><p>[[Borrowed brains]]</p></li><li><p>[[Slow software]]</p></li><li><p>[[A library of smells]]</p></li><li><p>[[One-page projects]]</p></li><li><p>[[Questions I can’t answer yet]]</p></li></ul>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1795799220000,
+   "created": 1750663620000
+  },
+  {
+   "id": "4589d24e8aa43f8b3056bab7",
+   "title": "The map is not the territory",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>Every model leaves something out, and that is what makes it useful. The trouble starts when I forget which parts were left out.</p><p>A recipe is a map of a dinner. A calendar is a map of a week. Both leave most out. Neither one is the thing itself. See [[Maps of the underground]] for a map that lies on purpose, and [[The cave]] for the oldest version of this idea.</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1777830420000,
+   "created": 1753171620000,
+   "fav": true
+  },
+  {
+   "id": "01508e2fe01fc79695931955",
+   "title": "A library of smells",
+   "tags": [
+    "someday"
+   ],
+   "body": "<p>A cabinet of small jars: cut grass, a struck match, the inside of an old book, rain on warm pavement. Borrow one for a week, return it with a memory written on the card.</p><p>Smell goes straight to memory without asking permission. Start with [[Petrichor]].</p><p>Related: [[Chesterton’s fence]] · [[The anti-library]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1755508800000,
+   "created": 1755504300000
+  },
+  {
+   "id": "564b4f12ba904456ec3709e0",
+   "title": "Borrowed brains",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>A notebook is a second brain only if I can ask it questions. Filing is not thinking. Linking is.</p><p>Rule for this vault: every new note has to point at an older one, like a new neighbor introducing themselves. Related: [[The anti-library]] and [[Sleep is when memory gets filed]].</p><p>Related: [[The ten-year notebook]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1758184980000,
+   "created": 1758180600000
+  },
+  {
+   "id": "3cd37a7441b2549debd203fa",
+   "title": "The ten-year notebook",
+   "tags": [
+    "someday"
+   ],
+   "body": "<p>One page per day of the year, ten short lines per page, one line per year. In year four you start reading what you were doing on this exact day, three times over.</p><p>It turns a diary into a slow conversation with yourself. See [[Postcards to my future self]] and [[On keeping a commonplace book]].</p><p>Related: [[The neighborhood almanac]] · [[A museum of small mistakes]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1760817960000,
+   "created": 1760814360000
+  },
+  {
+   "id": "1dc52c9f9f1500117b23757d",
+   "title": "Slow software",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>Tools that do less, on purpose. No feed, no streak, no badge. They open instantly, save to a file I own, and are still there in ten years.</p><p>The test: would I be happy to use it on a train with no signal? See [[Local-first software]] and [[Plain text outlives everything]].</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1771153560000,
+   "created": 1763632320000
+  },
+  {
+   "id": "eb3807e71b254551afdcd95c",
+   "title": "A museum of small mistakes",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>An exhibition of things that almost worked: the bridge that hummed, the font nobody could read, the cake with salt instead of sugar. Each label says what was learned.</p><p>Failure is more instructive when it is small and well lit.</p><p>Related: [[Chesterton’s fence]] · [[Inversion: how would I ruin this?]] · [[Questions I can’t answer yet]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1796288220000,
+   "created": 1765890420000
+  },
+  {
+   "id": "74bb5a58d225436f554095c1",
+   "title": "Questions I can’t answer yet",
+   "tags": [
+    "question"
+   ],
+   "body": "<ul><li><p>Why do some places feel like home after one hour?</p></li><li><p>Is boredom a signal or a skill?</p></li><li><p>What would I work on if nobody ever saw it?</p></li><li><p>How much of taste is just memory?</p></li></ul><p>I reread this list on the first of every month. Answers are optional, new questions are not.</p><p>Related: [[A repair evening for the building]] · [[Walking meetings with myself]] · [[Constraints as a gift]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1768497240000,
+   "created": 1768496580000
+  },
+  {
+   "id": "f97dd34cd2940a4915a926a2",
+   "title": "Postcards to my future self",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>Write a postcard today, address it to myself, and hand it to a friend with a date one year out. The handwriting will be the surprising part.</p><p>A cheaper version of [[The ten-year notebook]].</p><p>Related: [[A repair evening for the building]] · [[The anti-library]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1770832200000,
+   "created": 1770831720000
+  },
+  {
+   "id": "ba0e633607cda89259338252",
+   "title": "The neighborhood almanac",
+   "tags": [
+    "someday"
+   ],
+   "body": "<p>A yearly booklet for one street: when the linden trees flower, which window has the best cat, what time the bakery sells out, where the swifts nest.</p><p>Local knowledge is real knowledge. It only looks small from far away. Goes with [[A field guide to my street]].</p><p>Related: [[Constraints as a gift]] · [[The anti-library]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1772735220000,
+   "created": 1772733780000
+  },
+  {
+   "id": "50a6bec667130fe2b2cb2555",
+   "title": "Ideas are cheap, attention isn’t",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>I have never run out of ideas. I run out of evenings. So the real question about any idea is not whether it is good, but what it would replace.</p><p>One in, one out.</p><p>Related: [[Postcards to my future self]] · [[The anti-library]] · [[The boring solution]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1775908680000,
+   "created": 1775906280000
+  },
+  {
+   "id": "858eb71f4ca731a24ffff2b7",
+   "title": "A clock that shows daylight",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>A wall clock with no hands: a disc that is light where the sun is up and dark where it is not, for where I live, today. In June it is nearly all light.</p><p>It would make the seasons visible in the hallway. See [[Light takes eight minutes]] and [[Project idea: a tide clock]].</p><p>Related: [[One-page projects]] · [[Chesterton’s fence]] · [[Inversion: how would I ruin this?]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1777554780000,
+   "created": 1777551120000
+  },
+  {
+   "id": "4507083ad0b5415a5f9f6efd",
+   "title": "Chesterton’s fence",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>Before removing a fence, find out why someone built it. If you cannot find out, you do not yet know enough to remove it.</p><p>It applies to old code, old habits and old rules in equal measure. See [[The second system]].</p><p>Related: [[The map is not the territory]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1779903780000,
+   "created": 1779898500000
+  },
+  {
+   "id": "c047a11237afe0588adf34fa",
+   "title": "Walking meetings with myself",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>Forty minutes, no headphones, one question written on a card in my pocket. I am not allowed to look at the card until the halfway point.</p><p>Most problems loosen at walking speed. See [[Second-order effects]] for the kind of question that works best.</p><p>Related: [[A field guide to my street]] · [[Slow software]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1790712360000,
+   "created": 1781508540000
+  },
+  {
+   "id": "953569e2a1bc55f4628ded35",
+   "title": "The boring solution",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>When two solutions work, pick the one that is duller to explain. Boring things have fewer ways to surprise you at three in the morning.</p><p>Clever is a cost. See [[Premature abstraction]].</p><p>Related: [[Second-order effects]] · [[A field guide to my street]] · [[Borrowed brains]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1783885200000,
+   "created": 1783881960000
+  },
+  {
+   "id": "a91851017106d334ac27c8a6",
+   "title": "A field guide to my street",
+   "tags": [
+    "someday"
+   ],
+   "body": "<p>Draw it like a bird book: the species of door, the common fence, the rare original shop sign. Note the season and the time of day for each sighting.</p><p>Looking closely is free. See [[The neighborhood almanac]].</p><p>Related: [[A clock that shows daylight]] · [[Slow software]] · [[The boring solution]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1786023420000,
+   "created": 1786017900000
+  },
+  {
+   "id": "2be5a7cd4cf412ebccbc7677",
+   "title": "Second-order effects",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>Ask \"and then what?\" at least twice. The first answer is what everyone sees. The second is where the interesting consequences live.</p><p>A faster road brings more cars. A longer battery brings a brighter screen.</p><p>Related: [[A clock that shows daylight]] · [[Constraints as a gift]] · [[The neighborhood almanac]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1792141320000,
+   "created": 1787857140000
+  },
+  {
+   "id": "92b8029f2ee4a69022dc6f68",
+   "title": "Inversion: how would I ruin this?",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>Instead of asking how to make a good dinner party, list everything that would guarantee a terrible one. Then avoid that list.</p><p>It is easier to spot stupidity than to design brilliance. Pairs well with [[A museum of small mistakes]].</p><p>Related: [[Slow software]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1789831020000,
+   "created": 1789829040000
+  },
+  {
+   "id": "8af63f01d33cc222024f289a",
+   "title": "A repair evening for the building",
+   "tags": [
+    "someday"
+   ],
+   "body": "<p>First Thursday of the month, in the bike room. Bring a broken lamp, a sweater with a hole, a wobbly chair. Someone in the building knows how to fix it.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Ask the neighbors on the second floor</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Find a folding table</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Borrow a soldering iron</p></div></li></ul><p>Related: [[Second-order effects]] · [[Idea ledger]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1796371320000,
+   "created": 1791994260000
+  },
+  {
+   "id": "ad2f9ec9a9291711fe386398",
+   "title": "One-page projects",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>If the plan does not fit on one page, the project is still too vague or too big. One page: why, what done looks like, the first three steps, what I am deliberately not doing.</p><p>The last line is the one that matters most. See [[Constraints as a gift]].</p><p>Related: [[The anti-library]] · [[A repair evening for the building]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1796232840000,
+   "created": 1793181180000
+  },
+  {
+   "id": "81ffa5746e907087e5184528",
+   "title": "Constraints as a gift",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>A blank page is the hardest brief. Give me fourteen lines, three chords or one color and I will start within the minute.</p><p>See [[Six-word stories]] and [[Twelve bars]].</p><p>Related: [[The boring solution]] · [[The map is not the territory]] · [[One-page projects]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1794916260000,
+   "created": 1794914040000
+  },
+  {
+   "id": "065c325ea4352cd5646a19df",
+   "title": "The anti-library",
+   "tags": [
+    "mental-model"
+   ],
+   "body": "<p>The unread books on the shelf are not a failure. They are a map of what I do not know yet, kept at eye level.</p><p>A good library grows faster than its owner can read. So does a good list of questions: [[Questions I can’t answer yet]].</p><p>Related: [[A museum of small mistakes]] · [[Ideas are cheap, attention isn’t]] · [[The neighborhood almanac]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1796739060000,
+   "created": 1796736000000
+  },
+  {
+   "id": "cb520dc77dd29582d51e0be1",
+   "title": "Sound map of the commute",
+   "tags": [
+    "idea"
+   ],
+   "body": "<p>Record thirty seconds at every stop for a month. Layer them into one track: doors, announcements, rain on the shelter, the one busker who knows three songs.</p><p>See [[Field recordings from the balcony]].</p><p>Related: [[Slow software]] · [[Chesterton’s fence]]</p>",
+   "folder": "9c75521550d675e021789d14",
+   "edited": 1797167280000,
+   "created": 1797165000000
+  },
+  {
+   "id": "b36eadc366fc99689a038305",
+   "title": "Questions worth carrying",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>I am not trying to settle these. I am trying to carry them better.</p><ul><li><p>What stays the same when everything changes? [[The ship of Theseus]]</p></li><li><p>What is in my hands? [[Dichotomy of control]]</p></li><li><p>How should I treat people I will never meet? [[What we owe to strangers]]</p></li><li><p>What is a good day? [[Enough]]</p></li><li><p>How do I know what I know? [[The cave]]</p></li><li><p>What deserves my attention? [[Attention is a moral act]]</p></li></ul>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1795206540000,
+   "created": 1771433640000
+  },
+  {
+   "id": "d6bf3055ab64366de67c552e",
+   "title": "The ship of Theseus",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>A ship is repaired plank by plank until no original wood remains. Is it the same ship? And if someone rebuilds the old planks into a second ship, which one is it?</p><p>Every cell in my body has been replaced, more than once. Whatever \"the same\" means, it is not about the material. See [[You can’t step in the same river twice]] and [[The ten-year notebook]].</p><p>Related: [[The view from above]] · [[Hedgehogs and foxes]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1772527560000,
+   "created": 1772522400000
+  },
+  {
+   "id": "764dd763263ab574a1731df1",
+   "title": "You can’t step in the same river twice",
+   "tags": [
+    "time"
+   ],
+   "body": "<p>The water has moved on. And so have you.</p><p>I used to read this as sad. Now I read it as permission: the person who made that mistake is not quite the person reading this. See [[On changing my mind]].</p><p>Related: [[Hedgehogs and foxes]] · [[Memento mori, kindly]] · [[Enough]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1792010880000,
+   "created": 1774079640000
+  },
+  {
+   "id": "3558ab79daddda08784070da",
+   "title": "What we owe to strangers",
+   "tags": [
+    "ethics"
+   ],
+   "body": "<p>A child drowning in a pond in front of me is an emergency. A child in danger far away is a statistic. The moral difference between the two is hard to find. The psychological difference is enormous.</p><p>I do not have a tidy answer. I do have a standing donation. See [[The veil of ignorance]].</p><p>Related: [[Sisyphus, smiling]] · [[Other minds]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1775645460000,
+   "created": 1775640660000
+  },
+  {
+   "id": "cc01396aef947ba2828ac14d",
+   "title": "The view from above",
+   "tags": [
+    "stoicism"
+   ],
+   "body": "<p>An old exercise: imagine rising above your street, your city, the continent, until the planet is a dot. Then look for today’s problem.</p><p>It does not make the problem unreal. It makes it the right size. See [[The overview effect]].</p><p>Related: [[Dichotomy of control]] · [[The veil of ignorance]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1776880020000,
+   "created": 1776876120000
+  },
+  {
+   "id": "ff8bf246086ac2a47401a9b3",
+   "title": "Amor fati",
+   "tags": [
+    "stoicism"
+   ],
+   "body": "<p>Not just putting up with what happens, but wanting it to be exactly as it is, because it is the material I have to work with.</p><p>The hardest version: applying it to my own past. See [[Dichotomy of control]] and [[Sisyphus, smiling]].</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1778850840000,
+   "created": 1778847780000
+  },
+  {
+   "id": "090f0811771c04bce30cdc63",
+   "title": "A tree falls in a forest",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>It makes pressure waves either way. Whether it makes a <em>sound</em> depends on whether sound means the waves or the hearing of them.</p><p>Many old puzzles turn out to be one word doing two jobs. See [[Other minds]].</p><p>Related: [[On changing my mind]] · [[The veil of ignorance]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1789656240000,
+   "created": 1780063380000
+  },
+  {
+   "id": "cc3a6deb195574680e27a991",
+   "title": "The veil of ignorance",
+   "tags": [
+    "ethics"
+   ],
+   "body": "<p>Design the rules of a society without knowing who you will be in it: rich or poor, healthy or sick, born here or elsewhere. What would you choose?</p><p>The most useful single question about fairness that I know. See [[Story seed: a town that votes on the weather]].</p><p>Related: [[On changing my mind]] · [[Memento mori, kindly]] · [[A tree falls in a forest]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1780916280000,
+   "created": 1780912800000
+  },
+  {
+   "id": "b24038b1968c0db849f02363",
+   "title": "Memento mori, kindly",
+   "tags": [
+    "stoicism",
+    "time"
+   ],
+   "body": "<p>Remember that you will die. Not as a threat, but as a way of sorting the inbox.</p><p>About four thousand weeks, if things go well. This note is here to make the next one count, not to make it heavy. See [[Enough]].</p><p>Related: [[A tree falls in a forest]] · [[The trolley problem is not about trolleys]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1792523340000,
+   "created": 1782837360000
+  },
+  {
+   "id": "d11f16b52c08414f5c0a1433",
+   "title": "The examined life",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>The claim is that an unexamined life is not worth living. I would settle for a softer version: an examined life is easier to steer.</p><p>Ten minutes each evening: what went well, what would I do differently, what am I avoiding. See [[On changing my mind]].</p><p>Related: [[Dichotomy of control]] · [[The ship of Theseus]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1784231640000,
+   "created": 1784228340000
+  },
+  {
+   "id": "338f3b858d7510c8b411df76",
+   "title": "Attention is a moral act",
+   "tags": [
+    "ethics"
+   ],
+   "body": "<p>What I pay attention to is what I am saying matters. Really listening to someone is rare enough to count as a form of generosity.</p><p>My attention is the only thing I truly have to give, and I mostly give it away by accident. See [[Ideas are cheap, attention isn’t]].</p><p>Related: [[Memento mori, kindly]] · [[A tree falls in a forest]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1785615840000,
+   "created": 1785611820000
+  },
+  {
+   "id": "378dc836c415147faedaaa10",
+   "title": "Zeno’s arrow",
+   "tags": [
+    "time"
+   ],
+   "body": "<p>At any single instant the arrow is not moving. Time is made of instants. So when does it move?</p><p>It took two thousand years and the invention of calculus to give a proper answer, and people still argue about whether that answer is the end of it. See [[Off-by-one]].</p><p>Related: [[Free will, on a Tuesday]] · [[Questions worth carrying]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1786278360000,
+   "created": 1786275600000
+  },
+  {
+   "id": "ab9d9f48d193a1270eabaa7e",
+   "title": "Enough",
+   "tags": [
+    "ethics"
+   ],
+   "body": "<p>The opposite of \"more\" is not \"less\". It is \"enough\": a quantity you can only know from the inside.</p><p>A walk, a meal I cooked, one real conversation, an hour of making something. That is a good day, and none of it is expensive. See [[The hut above the tree line]] and [[One-page projects]].</p><p>Related: [[Other minds]] · [[The trolley problem is not about trolleys]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1787822220000,
+   "created": 1787817540000
+  },
+  {
+   "id": "bd5624bf6aa672df6ef38cc6",
+   "title": "The trolley problem is not about trolleys",
+   "tags": [
+    "ethics"
+   ],
+   "body": "<p>It is a tool for finding out whether I think results are all that matter, or whether some acts are off limits whatever the results. Most people, when pressed, believe both.</p><p>The discomfort is the finding. See [[What we owe to strangers]].</p><p>Related: [[You can’t step in the same river twice]] · [[Kindness as a practice]] · [[Hedgehogs and foxes]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1788421860000,
+   "created": 1788419820000
+  },
+  {
+   "id": "732b9286f8ea574a85379464",
+   "title": "On changing my mind",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>I keep a list of things I used to believe. It is the best evidence I have that I am probably wrong about something right now.</p><p>The goal is not to be right. It is to become less wrong, without too much drama. See [[Bisecting a bug]].</p><p>Related: [[Other minds]] · [[Free will, on a Tuesday]] · [[Questions worth carrying]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1795694700000,
+   "created": 1790354400000
+  },
+  {
+   "id": "53782abab6163b4a10b1d789",
+   "title": "Free will, on a Tuesday",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>Whatever the physics turns out to be, on a Tuesday morning I still have to decide what to have for breakfast, and it feels exactly like choosing.</p><p>Maybe the useful question is not \"am I free?\" but \"what makes me freer?\" Sleep, for one. See [[Dichotomy of control]].</p><p>Related: [[A tree falls in a forest]] · [[Enough]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1791971220000,
+   "created": 1791148920000
+  },
+  {
+   "id": "f61566b21a3a889fd2504be4",
+   "title": "The cave",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>Prisoners watch shadows on a wall and take them for the world. One gets out, sees the sun, and comes back to tell the others. Nobody thanks him.</p><p>Every screen is a wall of shadows. The practical lesson: go and look at the thing itself. See [[The map is not the territory]].</p><p>Related: [[Time as a river, time as a block]] · [[Other minds]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1795710780000,
+   "created": 1791717240000
+  },
+  {
+   "id": "5d5a2ec5a3968002766fe0be",
+   "title": "Dichotomy of control",
+   "tags": [
+    "stoicism"
+   ],
+   "body": "<p>Some things are up to me: my judgments, my effort, what I do next. Most things are not: the weather, the past, other people.</p><p>Nearly all my wasted energy goes into the second list. See [[Amor fati]] and [[Bread failures, catalogued]].</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1796915700000,
+   "created": 1793192460000
+  },
+  {
+   "id": "4372d7d291d4fb5531cadc20",
+   "title": "Other minds",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>I only ever have access to one mind from the inside. For everyone else, and for every animal, I am guessing from the outside.</p><p>The guess is very good for people, decent for dogs, and close to hopeless for an octopus. See [[Why octopuses dream]].</p><p>Related: [[The veil of ignorance]] · [[On changing my mind]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1793907840000,
+   "created": 1793903580000
+  },
+  {
+   "id": "80d32c57c6d0926f967488e9",
+   "title": "Time as a river, time as a block",
+   "tags": [
+    "time"
+   ],
+   "body": "<p>In one picture, time flows and only the present is real. In the other, past, present and future all exist, like the frames of a film strip, and \"now\" is just where I happen to be standing.</p><p>Physics leans toward the second. Breakfast leans toward the first. See [[Zeno’s arrow]].</p><p>Related: [[Enough]] · [[What we owe to strangers]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1796199060000,
+   "created": 1794935100000
+  },
+  {
+   "id": "8d4373701dedda1a0fdaea9c",
+   "title": "Hedgehogs and foxes",
+   "tags": [
+    "mind"
+   ],
+   "body": "<p>The fox knows many things. The hedgehog knows one big thing. Hedgehogs make better stories. Foxes make better forecasts.</p><p>This vault is a fox’s den. See [[Borrowed brains]].</p><p>Related: [[Time as a river, time as a block]] · [[Enough]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1796557860000,
+   "created": 1795976220000
+  },
+  {
+   "id": "96f42a92cf39c329a1f52ddd",
+   "title": "Kindness as a practice",
+   "tags": [
+    "ethics"
+   ],
+   "body": "<p>Not a feeling to wait for, but a thing to do, like stretching. Hold the door, reply to the message, assume the other driver is having a hard day.</p><p>It gets easier with repetition, which is what a practice is. See [[Good defaults are kindness]].</p><p>Related: [[Memento mori, kindly]] · [[Amor fati]] · [[The trolley problem is not about trolleys]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1796294520000,
+   "created": 1796293020000
+  },
+  {
+   "id": "434c3cda411468e18ca7732c",
+   "title": "Sisyphus, smiling",
+   "tags": [
+    "stoicism"
+   ],
+   "body": "<p>He pushes the rock up, it rolls back down, forever. The proposal is to imagine him happy: the rock is his, and so is the walk back down.</p><p>Dishes, inbox, scales, laundry. Most of life is a rock, and it is possible to like the rock. See [[Practice slow to play fast]].</p><p>Related: [[On changing my mind]] · [[Kindness as a practice]]</p>",
+   "folder": "a7876499f9a3d3b7feec9be7",
+   "edited": 1797011760000,
+   "created": 1797010740000
+  },
+  {
+   "id": "4cd043cb028d9e8a3908337e",
+   "title": "Cabinet of wonders",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>Facts that made me stop walking. I try to write each one so that I could explain it to a curious ten-year-old.</p><h2>Favorites</h2><ul><li><p>[[Why octopuses dream]]</p></li><li><p>[[The wood wide web]]</p></li><li><p>[[A teaspoon of neutron star]]</p></li><li><p>[[Slime molds solve mazes]]</p></li><li><p>[[The Moon is slowly leaving]]</p></li><li><p>[[Murmurations]]</p></li></ul>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1795270920000,
+   "created": 1752403500000
+  },
+  {
+   "id": "7e122923857a30513505759d",
+   "title": "Why octopuses dream",
+   "tags": [
+    "biology",
+    "brain"
+   ],
+   "body": "<p>A sleeping octopus changes color in waves, as if it were replaying the day on its own skin. It has two sleep stages, just like we do, although our last common ancestor was a small worm half a billion years ago.</p><p>So dreaming, or something like it, evolved twice. Two very different brains arrived at the same trick, which suggests that the trick is useful. Probably for memory: see [[Sleep is when memory gets filed]].</p><p>What does a mind spread across eight arms experience? See [[Other minds]].</p><p>Related: [[Lichens are a partnership]] · [[Crows hold grudges]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1754753040000,
+   "created": 1754747700000,
+   "fav": true
+  },
+  {
+   "id": "26c0d7d339a2d8fe33d47b28",
+   "title": "Tardigrades survive almost anything",
+   "tags": [
+    "biology"
+   ],
+   "body": "<p>Half a millimeter long, eight stubby legs. They dry out into a glassy speck and wait: for years, through boiling, freezing, vacuum and radiation. Add water and they walk off.</p><p>They are not tough because they fight. They are tough because they can pause.</p><p>Related: [[The Moon is slowly leaving]] · [[Entropy, explained with a messy desk]] · [[Petrichor]] · [[Why the night sky is dark]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1757011140000,
+   "created": 1757009280000
+  },
+  {
+   "id": "98f8bd4d7eec6969aaa837c6",
+   "title": "Why the night sky is dark",
+   "tags": [
+    "astronomy"
+   ],
+   "body": "<p>If the universe were infinite, eternal and full of stars, every line of sight would end on a star and the night sky would blaze. It does not.</p><p>The darkness is evidence: the universe has an age, and light from the farthest places has not had time to arrive. See [[Light takes eight minutes]].</p><p>Related: [[The wood wide web]] · [[A teaspoon of neutron star]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1769855640000,
+   "created": 1760253900000
+  },
+  {
+   "id": "e655a8332121288c37b6ebd2",
+   "title": "The wood wide web",
+   "tags": [
+    "biology",
+    "earth"
+   ],
+   "body": "<p>Under a forest, fungal threads connect the roots of different trees. Sugar goes one way, minerals and water come back. Old trees feed seedlings growing in their shade.</p><p>A forest is less a crowd of individuals than one slow, shared economy. See [[Lichens are a partnership]].</p><p>Related: [[Why the night sky is dark]] · [[Tardigrades survive almost anything]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1762620840000,
+   "created": 1762619340000
+  },
+  {
+   "id": "7b5bb4d0a8f72351c03ce813",
+   "title": "A teaspoon of neutron star",
+   "tags": [
+    "astronomy",
+    "physics"
+   ],
+   "body": "<p>Would weigh about as much as a mountain. A star heavier than the Sun, crushed into a ball the size of a city, spinning several hundred times a second.</p><p>The gold in a wedding ring was most likely forged when two of them collided.</p><p>Related: [[Sleep is when memory gets filed]] · [[Why octopuses dream]] · [[Crows hold grudges]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1764853860000,
+   "created": 1764851940000
+  },
+  {
+   "id": "83e5d221eab168cd2eb87284",
+   "title": "How birds see magnetic fields",
+   "tags": [
+    "biology",
+    "physics"
+   ],
+   "body": "<p>A robin may literally see the planet’s magnetic field as a faint pattern laid over the landscape. The leading idea involves a light-sensitive molecule in the eye whose chemistry depends on a quantum effect.</p><p>A compass built into vision. I cannot imagine what that looks like, which is the point.</p><p>Related: [[The overview effect]] · [[Light takes eight minutes]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1767294540000,
+   "created": 1767289380000
+  },
+  {
+   "id": "a9908f51186dbdd30f68b2da",
+   "title": "Fermentation is controlled rot",
+   "tags": [
+    "biology"
+   ],
+   "body": "<p>Bread, cheese, yogurt, pickles, soy sauce, chocolate, coffee. All of them are food that we let microbes eat first, under rules we set: salt, temperature, time, no air.</p><p>We choose which microbes win. See [[Lichens are a partnership]] for another alliance, and [[Sourdough, day 12]] for the practical side.</p><p>Related: [[Crows hold grudges]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1777647540000,
+   "created": 1769859420000
+  },
+  {
+   "id": "02493bed49acb46bb24ca8ff",
+   "title": "The Moon is slowly leaving",
+   "tags": [
+    "astronomy"
+   ],
+   "body": "<p>About four centimeters a year, roughly the speed fingernails grow. The tides it raises act as a brake on the Earth’s spin and push the Moon outward.</p><p>Days were shorter for the dinosaurs. Total solar eclipses are a lucky coincidence of this particular era. See [[The tide is a very long wave]].</p><p>Related: [[Light takes eight minutes]] · [[Eels and the Sargasso mystery]] · [[How birds see magnetic fields]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1771526280000,
+   "created": 1771525200000
+  },
+  {
+   "id": "cc0a31a611518bf24516eed0",
+   "title": "Slime molds solve mazes",
+   "tags": [
+    "biology",
+    "brain"
+   ],
+   "body": "<p>A single giant cell with no neurons finds the shortest path between two oat flakes. Set out food in the pattern of cities around a capital and it grows a network that resembles the real rail map.</p><p>Intelligence without a brain: just a body that reinforces what works and withdraws from what does not. See [[Murmurations]].</p><p>Related: [[Cabinet of wonders]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1774195620000,
+   "created": 1774194420000
+  },
+  {
+   "id": "170c3f030632ddf72b67ac19",
+   "title": "Sleep is when memory gets filed",
+   "tags": [
+    "brain"
+   ],
+   "body": "<p>During deep sleep the brain replays the day, fast, and moves what matters into long-term storage. Skipping sleep after learning is like writing a page and not saving it.</p><p>The practical version: review before bed, sleep, review again in the morning.</p><p>Related: [[A teaspoon of neutron star]] · [[Deep time on a paper roll]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1782738420000,
+   "created": 1776548160000
+  },
+  {
+   "id": "e98f94c429d2155e3b526362",
+   "title": "Lichens are a partnership",
+   "tags": [
+    "biology"
+   ],
+   "body": "<p>Not one organism but at least two: a fungus that builds the house and an alga that makes the food. Together they live on bare rock where neither could survive alone.</p><p>Some grow a millimeter a year and are older than the cathedral they are growing on.</p><p>Related: [[Petrichor]] · [[The tide is a very long wave]] · [[Why the night sky is dark]] · [[The wood wide web]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1778521920000,
+   "created": 1778517180000
+  },
+  {
+   "id": "66e5c9f4d1ed35af7d84f356",
+   "title": "Entropy, explained with a messy desk",
+   "tags": [
+    "physics"
+   ],
+   "body": "<p>There are a handful of ways for my desk to be tidy and millions of ways for it to be a mess. Left alone, it drifts toward the larger group. No force is pushing it. It is just counting.</p><p>Staying tidy costs energy, forever. See [[Leave the campsite cleaner]].</p><p>Related: [[Slime molds solve mazes]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1780757040000,
+   "created": 1780752420000
+  },
+  {
+   "id": "becdebf7cccfb1f5d0cbc5e8",
+   "title": "Why ice floats",
+   "tags": [
+    "physics",
+    "earth"
+   ],
+   "body": "<p>Almost everything gets denser when it freezes. Water does the opposite: its molecules lock into an open lattice that takes up more room.</p><p>If ice sank, lakes would freeze from the bottom up and stay frozen. A small quirk of geometry, and fish get to survive the winter.</p><p>Related: [[The Moon is slowly leaving]] · [[Deep time on a paper roll]] · [[Crows hold grudges]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1782922020000,
+   "created": 1782918240000
+  },
+  {
+   "id": "ee1ed611c154da46b990a4eb",
+   "title": "The overview effect",
+   "tags": [
+    "astronomy",
+    "brain"
+   ],
+   "body": "<p>People who see the Earth from orbit often describe the same shift: borders vanish, the atmosphere is a thin blue line, and everything they have ever cared about fits behind a thumb.</p><p>A change of distance as a change of mind. See [[The view from above]].</p><p>Related: [[Eels and the Sargasso mystery]] · [[The Moon is slowly leaving]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1784665260000,
+   "created": 1784660820000
+  },
+  {
+   "id": "7a6f4c6b1eed9e397c65cc82",
+   "title": "Crows hold grudges",
+   "tags": [
+    "biology",
+    "brain"
+   ],
+   "body": "<p>Crows remember the face of a person who trapped them, for years, and teach their young to scold that face too. Researchers have to wear masks.</p><p>They also leave gifts for people who feed them. Fair is fair.</p><p>Related: [[Why ice floats]] · [[Tardigrades survive almost anything]] · [[The overview effect]] · [[Petrichor]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1786808940000,
+   "created": 1786808400000
+  },
+  {
+   "id": "a144afddbb4bb67705d4d593",
+   "title": "Deep time on a paper roll",
+   "tags": [
+    "earth"
+   ],
+   "body": "<p>Unroll a strip of paper down a long corridor: one meter per hundred million years. Life is single cells for most of the hallway. Dinosaurs appear near the end. All of written history is thinner than the last pencil line.</p><p>The only way I have found to feel a number that large. See [[Memento mori, kindly]].</p><p>Related: [[Light takes eight minutes]] · [[Petrichor]] · [[Why octopuses dream]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1788093060000,
+   "created": 1788087900000
+  },
+  {
+   "id": "f7f60087f67a97ac537ffedc",
+   "title": "Petrichor",
+   "tags": [
+    "earth"
+   ],
+   "body": "<p>The smell of rain on dry ground has a name. Part of it comes from oils that plants release during dry spells, part from a compound made by soil bacteria, flung into the air by the first drops.</p><p>We can detect it at a few parts per trillion. Our noses are tuned to find water.</p><p>Related: [[How birds see magnetic fields]] · [[Why octopuses dream]] · [[The overview effect]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1793559540000,
+   "created": 1790342940000
+  },
+  {
+   "id": "56e2de9aa6ad02139e5ded2b",
+   "title": "Light takes eight minutes",
+   "tags": [
+    "astronomy",
+    "physics"
+   ],
+   "body": "<p>The Sun I see is the Sun of eight minutes ago. The nearest other star, four years ago. Looking up at night is looking at a collage of different pasts.</p><p>There is no \"now\" that the whole sky shares. See [[Why the night sky is dark]].</p><p>Related: [[The tide is a very long wave]] · [[Why ice floats]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1795714680000,
+   "created": 1792171500000
+  },
+  {
+   "id": "0b73cf18d98a86e69d519731",
+   "title": "The tide is a very long wave",
+   "tags": [
+    "earth",
+    "physics"
+   ],
+   "body": "<p>A tide is a wave with a crest thousands of kilometers long, chasing the Moon around the planet. The shape of each coast bends it, so two harbors an hour apart can have completely different tides.</p><p>That is why tide tables are local, and why predicting them took centuries. See [[The Moon is slowly leaving]] and [[Project idea: a tide clock]].</p><p>Related: [[Tardigrades survive almost anything]] · [[Crows hold grudges]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1794562260000,
+   "created": 1793802120000
+  },
+  {
+   "id": "430c250c8a1dcc1383973582",
+   "title": "Murmurations",
+   "tags": [
+    "biology"
+   ],
+   "body": "<p>Thousands of starlings turn as one shape, with no leader. Each bird only watches its six or seven nearest neighbors and matches them.</p><p>Three simple rules, repeated by everyone, make something that looks choreographed. See [[State machines everywhere]].</p><p>Related: [[The wood wide web]] · [[Tardigrades survive almost anything]] · [[Sleep is when memory gets filed]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1794783060000,
+   "created": 1794779220000
+  },
+  {
+   "id": "defe663208fcbbeae4b38b0f",
+   "title": "Eels and the Sargasso mystery",
+   "tags": [
+    "biology",
+    "earth"
+   ],
+   "body": "<p>European eels are born somewhere in the Sargasso Sea, drift for a year or more to reach our rivers, live there for decades, then swim thousands of kilometers back to spawn once and die.</p><p>Nobody has ever watched them spawn in the wild. One of the most common fish in old ponds, and its life still has a missing chapter.</p><p>Related: [[Why ice floats]] · [[Deep time on a paper roll]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1796306280000,
+   "created": 1796304060000
+  },
+  {
+   "id": "db38732576951538721b4a7a",
+   "title": "The color magenta doesn’t exist",
+   "tags": [
+    "physics",
+    "brain"
+   ],
+   "body": "<p>There is no magenta wavelength. The rainbow runs from red to violet and stops. Magenta is what the brain invents when red and blue arrive together with no green in between.</p><p>A color that lives only in the head, and yet it is right there on the screen. See [[One accent color]].</p><p>Related: [[Why ice floats]]</p>",
+   "folder": "e641b30d9a639c3853c02e6d",
+   "edited": 1797238380000,
+   "created": 1797153480000
+  },
+  {
+   "id": "c244660376b656ea1092163f",
+   "title": "Listening log",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>What I am listening to, what I am practicing, and the bits of theory that finally made sense.</p><h2>Start with</h2><ul><li><p>[[Silence is a note]]</p></li><li><p>[[The circle of fifths, finally]]</p></li><li><p>[[Why minor sounds sad]]</p></li><li><p>[[Practice slow to play fast]]</p></li><li><p>[[One record a week]]</p></li><li><p>[[How a fugue works]]</p></li></ul>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1795420320000,
+   "created": 1759320420000
+  },
+  {
+   "id": "4a05192c707e5a4efc978528",
+   "title": "Silence is a note",
+   "tags": [
+    "theory",
+    "listening"
+   ],
+   "body": "<p>A rest is not the absence of music. It is the part where the listener leans in. The pause before the last chord does more than the chord.</p><p>The players I admire most are the ones who leave things out. See [[Desert silence]] and [[The drone underneath]].</p><p>Related: [[Polyrhythm: three against two]] · [[The loudness war]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1761423360000,
+   "created": 1761418440000
+  },
+  {
+   "id": "4dbbf9e6cde6462a2dc2c25c",
+   "title": "The circle of fifths, finally",
+   "tags": [
+    "theory"
+   ],
+   "body": "<p>Twelve keys arranged like a clock. Each step clockwise adds one sharp, each step back adds one flat. Neighbors on the circle share almost all their notes, which is why moving between them sounds smooth.</p><p>It took a paper cutout and a pin through the middle for this to click. See [[Tuning is a compromise]].</p><p>Related: [[Silence is a note]] · [[Music for washing dishes]] · [[Polyrhythm: three against two]] · [[Field recordings from the balcony]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1763456880000,
+   "created": 1763455680000
+  },
+  {
+   "id": "57b225e216480b42068c6bbc",
+   "title": "Why minor sounds sad",
+   "tags": [
+    "theory"
+   ],
+   "body": "<p>One note moves down by a half step and the whole chord changes its weather. Part of it is learned: not every culture hears minor as sad.</p><p>Part of it may be speech. Sad voices tend to fall by smaller intervals. See [[The blue note]].</p><p>Related: [[Polyrhythm: three against two]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1766068800000,
+   "created": 1766063340000
+  },
+  {
+   "id": "bc30c74de1b40c4887044a0e",
+   "title": "Practice slow to play fast",
+   "tags": [
+    "practice",
+    "piano"
+   ],
+   "body": "<p>Speed is a side effect of accuracy. Play it so slowly that a mistake is impossible, then let the tempo creep up without telling your hands.</p><p>Ten correct repetitions beat fifty hopeful ones. See [[The metronome is not the enemy]] and [[Knife skills: the claw]].</p><p>Related: [[Polyrhythm: three against two]] · [[Silence is a note]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1794660840000,
+   "created": 1767542520000
+  },
+  {
+   "id": "30678c2a397dd6f29304d965",
+   "title": "Songs that sound like rain",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>A running list: slow piano with the pedal held down, brushed drums, anything recorded in a room with a window open.</p><p>Best played quietly, from another room. See [[Kyoto in the rain]] and [[Petrichor]].</p><p>Related: [[How a fugue works]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1769259960000,
+   "created": 1769256000000
+  },
+  {
+   "id": "4dfaa2f7b9194d683207d35a",
+   "title": "The blue note",
+   "tags": [
+    "theory"
+   ],
+   "body": "<p>A note that lives between the keys of the piano, a little flat of where it is supposed to be. Singers and guitarists bend into it. Pianists fake it by crushing two neighbors together.</p><p>The most human sound in the scale is the one the system has no name for. See [[Twelve bars]].</p><p>Related: [[Why vinyl crackle feels warm]] · [[How a fugue works]] · [[One record a week]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1771346880000,
+   "created": 1771344720000
+  },
+  {
+   "id": "36437aa29b8927bcf81379c6",
+   "title": "Polyrhythm: three against two",
+   "tags": [
+    "practice",
+    "theory"
+   ],
+   "body": "<p>Left hand taps two, right hand taps three, both land together on one. The phrase \"nice cup of tea\" has exactly this rhythm.</p><p>At first it feels like patting your head and rubbing your stomach. Then one day it is just a single shape.</p><p>Related: [[Music for washing dishes]] · [[Why minor sounds sad]] · [[Call and response]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1773829260000,
+   "created": 1773825300000
+  },
+  {
+   "id": "42fc6ab81732662d45c88ad0",
+   "title": "Tuning is a compromise",
+   "tags": [
+    "theory"
+   ],
+   "body": "<p>Pure fifths, stacked twelve times, do not quite land back on the starting note. So every piano is tuned slightly wrong everywhere, on purpose, so that it can be acceptable in every key.</p><p>Nothing is perfect, and that is what makes everything playable. See [[The circle of fifths, finally]].</p><p>Related: [[The drone underneath]] · [[Twelve bars]] · [[Why vinyl crackle feels warm]] · [[Earworms]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1785231300000,
+   "created": 1775570340000
+  },
+  {
+   "id": "0c35bb5b0d0f9b8cebdde942",
+   "title": "One record a week",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>One album, start to finish, in order, at least three times in the week. No skipping. Write five lines about it on Sunday.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Week 1: solo piano</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Week 2: a film score</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Week 3: something sung in a language I do not speak</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Week 4: ask a friend</p></div></li></ul><p>Related: [[Call and response]] · [[Practice slow to play fast]] · [[Songs that sound like rain]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1777493340000,
+   "created": 1777491960000,
+   "fav": true
+  },
+  {
+   "id": "0f681162b647f92dbc2861b5",
+   "title": "The drone underneath",
+   "tags": [
+    "theory",
+    "listening"
+   ],
+   "body": "<p>A single held note under everything else. Bagpipes, the tanpura, a hurdy-gurdy, the hum of a fridge in an empty kitchen. It gives every other note something to lean against.</p><p>See [[Silence is a note]].</p><p>Related: [[Call and response]] · [[Lullabies around the world]] · [[Songs that sound like rain]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1779448200000,
+   "created": 1779445080000
+  },
+  {
+   "id": "9a1ebbc48e5ab604bd831739",
+   "title": "Field recordings from the balcony",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>Five minutes at dawn, five at dusk. Swifts in June, a neighbor’s radio, bottles into the recycling, the tram at the end of the street.</p><p>Listening back a season later is like opening a window onto a different month. See [[Sound map of the commute]].</p><p>Related: [[Call and response]] · [[Why minor sounds sad]] · [[Left hand alone]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1784534340000,
+   "created": 1781259960000
+  },
+  {
+   "id": "5079750a414c3d79e9b5de72",
+   "title": "Bach on a bad day",
+   "tags": [
+    "listening",
+    "piano"
+   ],
+   "body": "<p>When nothing makes sense I play the first prelude, the simple one that is only broken chords. It asks for nothing and it is never wrong.</p><p>Order is a comfort. See [[How a fugue works]].</p><p>Related: [[Earworms]] · [[Polyrhythm: three against two]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1791038460000,
+   "created": 1782986400000
+  },
+  {
+   "id": "2ccdb2fc8252d9b2cc0f2fcd",
+   "title": "Earworms",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>A tune gets stuck when it is simple, has one odd interval, and was interrupted before it finished. The brain keeps trying to complete the loop.</p><p>The cure is to listen to the whole song, on purpose, to the end.</p><p>Related: [[Bach on a bad day]] · [[Call and response]] · [[Lullabies around the world]] · [[Left hand alone]] · [[The loudness war]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1785163380000,
+   "created": 1785162720000
+  },
+  {
+   "id": "2cd274bbb5e17f64b88f61e6",
+   "title": "How a fugue works",
+   "tags": [
+    "theory"
+   ],
+   "body": "<p>One voice states a theme alone. A second enters with the same theme while the first keeps going underneath. Then a third. Each voice is a melody, and together they are harmony.</p><p>A conversation in which everyone says the same thing at different times, and it works. See [[Call and response]] and [[The paragraph as a unit of thought]].</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1788536700000,
+   "created": 1787066520000
+  },
+  {
+   "id": "a8664888286b431e18bea6a7",
+   "title": "Left hand alone",
+   "tags": [
+    "practice",
+    "piano"
+   ],
+   "body": "<p>Fifteen minutes a day, left hand only. It is the hand that gets ignored, so it is the hand that sets the ceiling.</p><p>See [[Practice slow to play fast]].</p><p>Related: [[Polyrhythm: three against two]] · [[Listening log]] · [[Bach on a bad day]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1788172740000,
+   "created": 1788169440000
+  },
+  {
+   "id": "142a8c2e61198d8b4618553c",
+   "title": "The loudness war",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>For years records were mastered louder and louder so that they would stand out, until there was no quiet left for the loud parts to be louder than.</p><p>When everything shouts, nothing does. See [[One accent color]] and [[Silence is a note]].</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1795464660000,
+   "created": 1789566720000
+  },
+  {
+   "id": "4f3c895a25f9c524ebbb838f",
+   "title": "Call and response",
+   "tags": [
+    "theory"
+   ],
+   "body": "<p>One voice asks, another answers. It is in work songs, gospel, the blues, a jazz trio trading fours, and two birds on opposite roofs.</p><p>Music as conversation. See [[Twelve bars]].</p><p>Related: [[Field recordings from the balcony]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1794586800000,
+   "created": 1790932080000
+  },
+  {
+   "id": "8a2207bafffe483c69ad4538",
+   "title": "Music for washing dishes",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>Needs a beat you can scrub to, no lyrics that demand attention, and a length of about one sink. Old soul instrumentals are ideal.</p><p>See [[Dinner for eight, no stress]].</p><p>Related: [[Practice slow to play fast]] · [[Twelve bars]] · [[Lullabies around the world]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1794426240000,
+   "created": 1793125980000
+  },
+  {
+   "id": "eb86684f40c30a74f716b3b5",
+   "title": "Why vinyl crackle feels warm",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>It is noise, technically a flaw. But it tells you that a physical object is turning in the room, and that the music is happening now.</p><p>Imperfection as proof of presence. See [[Wabi-sabi for interfaces]].</p><p>Related: [[Polyrhythm: three against two]] · [[The circle of fifths, finally]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1794140760000,
+   "created": 1794137880000
+  },
+  {
+   "id": "6e682ca21ba7926aeccf6971",
+   "title": "Twelve bars",
+   "tags": [
+    "theory",
+    "practice"
+   ],
+   "body": "<p>Three chords, twelve measures, repeated forever. The most generous form in music: simple enough to learn in an afternoon, deep enough to spend a life inside.</p><p>See [[The blue note]] and [[Constraints as a gift]].</p><p>Related: [[How a fugue works]] · [[The metronome is not the enemy]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1795901040000,
+   "created": 1795091460000
+  },
+  {
+   "id": "50c36b3afdb3bbba86b14dde",
+   "title": "The metronome is not the enemy",
+   "tags": [
+    "practice"
+   ],
+   "body": "<p>It does not judge. It only shows where I rush, which is always the easy part, and where I drag, which is always the hard part.</p><p>Set it to click only on beats two and four. Suddenly it swings. See [[Polyrhythm: three against two]].</p><p>Related: [[Silence is a note]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1797185160000,
+   "created": 1796897520000
+  },
+  {
+   "id": "dbf679525c2107ebcb7ad645",
+   "title": "Lullabies around the world",
+   "tags": [
+    "listening"
+   ],
+   "body": "<p>Nearly all of them are slow, falling, and built on a rocking rhythm, whatever the language. Many have surprisingly dark words: the tune is for the baby, the lyrics are for the tired parent.</p><p>See [[Phrases worth learning first]].</p><p>Related: [[Call and response]] · [[Bach on a bad day]]</p>",
+   "folder": "1ea30fd26514579c382f4833",
+   "edited": 1796845860000,
+   "created": 1796841660000
+  },
+  {
+   "id": "689d7f84c1309f13715df26a",
+   "title": "Places and routes",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>Trips taken, trips planned, and what I have learned about moving through the world slowly.</p><h2>Best of</h2><ul><li><p>[[The night train north]]</p></li><li><p>[[Kyoto in the rain]]</p></li><li><p>[[Islands without cars]]</p></li><li><p>[[A week in the Faroes]]</p></li><li><p>[[Lost in Venice on purpose]]</p></li><li><p>[[Places I would return to]]</p></li></ul>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1794938640000,
+   "created": 1761932640000
+  },
+  {
+   "id": "17df3a0b33818e31f67863bd",
+   "title": "The night train north",
+   "tags": [
+    "train",
+    "trip"
+   ],
+   "body": "<p>You fall asleep in one country and wake up in another, with snow on the window and coffee in a paper cup. It is the only form of travel in which the distance is felt and not just skipped.</p><p>Top bunk, always. See [[Ferries are the best transport]].</p><p>Related: [[Desert silence]] · [[Lisbon by tram]] · [[A week in the Faroes]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1763671320000,
+   "created": 1763666940000
+  },
+  {
+   "id": "60f2f9d3520f75b848d5fa7e",
+   "title": "Kyoto in the rain",
+   "tags": [
+    "city",
+    "trip"
+   ],
+   "body": "<p>The moss gardens are at their best when it rains: every green turns up a notch and the crowds go indoors. I sat for an hour under a temple roof and watched water run off the eaves.</p><p>A cup of tea, a wet garden, nothing to do. I have rarely been so content. See [[Tea temperatures]].</p><p>Related: [[A city is its bakeries]] · [[Markets before museums]] · [[A week in the Faroes]] · [[The pilgrim path, stage one]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1771338240000,
+   "created": 1766230140000
+  },
+  {
+   "id": "7ab79f7d43ad7e220d4defef",
+   "title": "Islands without cars",
+   "tags": [
+    "trip"
+   ],
+   "body": "<p>A list I keep adding to. Places where the loudest sound is a bicycle bell or a handcart, and where children walk to school alone.</p><p>The quiet changes how far away things feel. See [[Ferries are the best transport]] and [[The slow coast road]].</p><p>Related: [[How to arrive in a new city]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1785227460000,
+   "created": 1767545880000
+  },
+  {
+   "id": "4bcf04d44141b2639a9ae3af",
+   "title": "The slow coast road",
+   "tags": [
+    "trip"
+   ],
+   "body": "<p>The highway takes two hours. The old road along the cliffs takes six, with a stop at every cove. We arrived late, sunburned and entirely happy.</p><p>The detour was the trip. See [[Lost in Venice on purpose]].</p><p>Related: [[Places and routes]] · [[Islands without cars]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1782678000000,
+   "created": 1769343480000
+  },
+  {
+   "id": "a5ccd689652218b6aa1babd0",
+   "title": "How to arrive in a new city",
+   "tags": [
+    "city"
+   ],
+   "body": "<p>Drop the bag, then walk for an hour with no map. Find the river or the highest point. Buy fruit at a market. Only then look up what you are supposed to see.</p><p>The first hour decides how a place feels. See [[Markets before museums]] and [[A field guide to my street]].</p><p>Related: [[The hut above the tree line]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1772034720000,
+   "created": 1772031660000
+  },
+  {
+   "id": "904729a96924dd15513c954e",
+   "title": "A week in the Faroes",
+   "tags": [
+    "trip",
+    "walk"
+   ],
+   "body": "<p>Eighteen islands of green cliffs and sideways rain. Sheep outnumber people. The weather changes every ten minutes, so there is no such thing as a ruined day, only a different one.</p><p>Walked to a lake that appears to hang above the ocean. Photos do not do it. See [[Northern lights, finally]].</p><p>Related: [[The night train north]] · [[Sketching instead of photographing]] · [[Lost in Venice on purpose]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1773650940000,
+   "created": 1773648060000
+  },
+  {
+   "id": "01a621746de488da8fa0d758",
+   "title": "Markets before museums",
+   "tags": [
+    "city"
+   ],
+   "body": "<p>A market shows what people eat, how they talk to each other and what a normal morning costs. A museum shows what they are proud of. Go to the market first.</p><p>See [[A city is its bakeries]] and [[Tomatoes in August]].</p><p>Related: [[Phrases worth learning first]] · [[Sketching instead of photographing]] · [[Islands without cars]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1778255100000,
+   "created": 1775849760000
+  },
+  {
+   "id": "d220e667638adf8e45d9c708",
+   "title": "Packing list, one bag",
+   "tags": [
+    "trip"
+   ],
+   "body": "<ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Three shirts, two trousers, one warm layer</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Rain jacket, always</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Notebook and two pens</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>One paper book</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Earplugs</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>An empty tote bag for the market</p></div></li></ul><p>Whatever I am unsure about stays home. I have never once missed it.</p><p>Related: [[A week in the Faroes]] · [[The hut above the tree line]] · [[Places and routes]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1777373820000,
+   "created": 1777369200000
+  },
+  {
+   "id": "627aa11c967b54f116f23cb3",
+   "title": "Lost in Venice on purpose",
+   "tags": [
+    "city",
+    "walk"
+   ],
+   "body": "<p>Put the map away and turn left whenever a street looks empty. Within ten minutes the crowds are gone and there is laundry overhead and a cat on a wellhead.</p><p>You cannot stay lost: it is an island. See [[How to arrive in a new city]].</p><p>Related: [[Lisbon by tram]] · [[Kyoto in the rain]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1792870500000,
+   "created": 1779095040000
+  },
+  {
+   "id": "dd65baf167beef1b22643886",
+   "title": "The hut above the tree line",
+   "tags": [
+    "walk"
+   ],
+   "body": "<p>Five hours up, a bunk, a bowl of soup, and no signal. At night the stars looked close enough to be noisy.</p><p>Everything I needed for two days fit in one backpack, which raises an awkward question about everything else I own. See [[Enough]].</p><p>Related: [[A city is its bakeries]] · [[Northern lights, finally]] · [[Kyoto in the rain]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1793300880000,
+   "created": 1780938240000
+  },
+  {
+   "id": "67910cc609f0d11a3a7362a5",
+   "title": "Ferries are the best transport",
+   "tags": [
+    "trip"
+   ],
+   "body": "<p>You can walk around. There is a deck, a horizon, and a cup of bad coffee that tastes wonderful because of where you are drinking it.</p><p>Arriving by sea is how most cities were meant to be seen. See [[The tide is a very long wave]].</p><p>Related: [[Travel journal template]] · [[Lost in Venice on purpose]] · [[Next trip: the Hebrides]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1782130140000,
+   "created": 1782126060000
+  },
+  {
+   "id": "c48f2cff34ba65804a1236fb",
+   "title": "Sketching instead of photographing",
+   "tags": [
+    "walk"
+   ],
+   "body": "<p>A photo takes a second and I never look at it again. A ten-minute sketch is terrible, and I remember everything about the moment: the light, the bench, the smell of the bakery.</p><p>Drawing is a way of looking. See [[The squint test]] and [[Travel journal template]].</p><p>Related: [[A week in the Faroes]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1784453160000,
+   "created": 1784450940000
+  },
+  {
+   "id": "336a3122c6dc0c6abff3da17",
+   "title": "Desert silence",
+   "tags": [
+    "trip"
+   ],
+   "body": "<p>No wind, no insects, no distant road. After a while I could hear my own pulse. Real silence is not peaceful at first. It takes about a day to stop filling it.</p><p>See [[Silence is a note]] and [[The overview effect]].</p><p>Related: [[The night train north]] · [[Places and routes]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1792668240000,
+   "created": 1785964680000
+  },
+  {
+   "id": "eefb444df2905d5ce5cca35b",
+   "title": "Lisbon by tram",
+   "tags": [
+    "city"
+   ],
+   "body": "<p>The old yellow trams climb streets that seem too steep and too narrow for them. Sit at the back, get off wherever it smells like grilled fish.</p><p>The city is built on seven hills, so every walk ends in a view. See [[A city is its bakeries]].</p><p>Related: [[Travel journal template]] · [[Next trip: the Hebrides]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1790959800000,
+   "created": 1787671380000
+  },
+  {
+   "id": "f388db4929ed49f5522d3463",
+   "title": "Phrases worth learning first",
+   "tags": [
+    "city"
+   ],
+   "body": "<ul><li><p>Hello, please, thank you.</p></li><li><p>\"What do you recommend?\"</p></li><li><p>\"That was delicious.\"</p></li><li><p>\"I’m sorry, I’m still learning.\"</p></li></ul><p>The fourth one opens every door. See [[Untranslatable words]].</p><p>Related: [[Lost in Venice on purpose]] · [[Borders you can walk across]] · [[Markets before museums]] · [[A week in the Faroes]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1789217160000,
+   "created": 1789216560000
+  },
+  {
+   "id": "15fef179d1935547474ab7a8",
+   "title": "The pilgrim path, stage one",
+   "tags": [
+    "walk"
+   ],
+   "body": "<p>Twenty-four kilometers on the first day, which was too many. Blisters by noon. But walking toward one place for weeks, with everything on your back, makes the days very simple.</p><p>Wake, walk, eat, sleep. See [[The hut above the tree line]].</p><p>Related: [[Islands without cars]] · [[Places and routes]] · [[The slow coast road]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1790789100000,
+   "created": 1790784360000
+  },
+  {
+   "id": "3bf21699b80005aed3682207",
+   "title": "Northern lights, finally",
+   "tags": [
+    "trip"
+   ],
+   "body": "<p>Third night of trying. A pale green arc that I took for a cloud, until it started to move. Then curtains of it, rippling, right overhead, in total silence.</p><p>Charged particles from the Sun, steered by the planet’s magnetic field. Knowing that made it better. See [[How birds see magnetic fields]].</p><p>Related: [[Markets before museums]] · [[Sketching instead of photographing]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1791719640000,
+   "created": 1791717600000
+  },
+  {
+   "id": "fb6d2b2435eb2a3db3fdfb15",
+   "title": "A city is its bakeries",
+   "tags": [
+    "city"
+   ],
+   "body": "<p>What is in the window at seven in the morning says more than any guidebook. Dark rye, custard tarts, sesame rings, flatbread straight from the wall of an oven.</p><p>I plan walking routes around them. See [[Sourdough, day 12]].</p><p>Related: [[The pilgrim path, stage one]] · [[The hut above the tree line]] · [[Desert silence]] · [[Northern lights, finally]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1792957740000,
+   "created": 1792953300000
+  },
+  {
+   "id": "f52260d9d5b849c5311b2a6a",
+   "title": "Borders you can walk across",
+   "tags": [
+    "walk"
+   ],
+   "body": "<p>A stone marker in a forest. A line painted across a village cafe terrace. A bridge with a different language at each end.</p><p>From close up, most borders are surprisingly small.</p><p>Related: [[Desert silence]] · [[Islands without cars]] · [[Sketching instead of photographing]] · [[The night train north]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1797326700000,
+   "created": 1794311880000
+  },
+  {
+   "id": "cc52ae66872d0cda7b51321e",
+   "title": "Travel journal template",
+   "tags": [
+    "trip"
+   ],
+   "body": "<h2>Today</h2><p>Where I woke up, where I fell asleep.</p><h2>Three details</h2><p>One thing I saw, one I ate, one I overheard.</p><h2>Sketch</h2><p>Ten minutes, no erasing. See [[Sketching instead of photographing]].</p><p>Related: [[The night train north]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1795795800000,
+   "created": 1795793340000
+  },
+  {
+   "id": "c34f761c1dad632024907327",
+   "title": "Places I would return to",
+   "tags": [
+    "trip"
+   ],
+   "body": "<ul><li><p>The temple garden in [[Kyoto in the rain]]</p></li><li><p>The lake above the sea, from [[A week in the Faroes]]</p></li><li><p>A particular bench in [[Lisbon by tram]]</p></li><li><p>The top bunk of [[The night train north]]</p></li></ul><p>A short list, on purpose. Going back is a different pleasure from going.</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1796628660000,
+   "created": 1796287860000
+  },
+  {
+   "id": "da9e87f126e11d98688b3dba",
+   "title": "Next trip: the Hebrides",
+   "tags": [
+    "trip"
+   ],
+   "body": "<p>Late May, before the midges. Ferry out, bicycles on the islands, white beaches that will look tropical and feel arctic.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Check the ferry timetable</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Book the first two nights only</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Borrow panniers</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Find the tide times for the causeway</p></div></li></ul><p>See [[Islands without cars]] and [[Packing list, one bag]].</p><p>Related: [[Lost in Venice on purpose]]</p>",
+   "folder": "2f61c53fe65d6026f2d4eb27",
+   "edited": 1797179640000,
+   "created": 1797156180000
+  },
+  {
+   "id": "11be30f324429c7d76e8a065",
+   "title": "Kitchen notebook",
+   "tags": [
+    "index"
+   ],
+   "body": "<p>Things that worked, things that did not, and the ratios worth memorizing.</p><h2>Most used</h2><ul><li><p>[[Sourdough, day 12]]</p></li><li><p>[[Salt early, acid late]]</p></li><li><p>[[Beans from scratch]]</p></li><li><p>[[Stock from scraps]]</p></li><li><p>[[Eggs, six minutes thirty]]</p></li><li><p>[[Granola ratio]]</p></li></ul>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1796821380000,
+   "created": 1749999480000
+  },
+  {
+   "id": "456aba5d0e87c8b7207f73f7",
+   "title": "Sourdough, day 12",
+   "tags": [
+    "bread"
+   ],
+   "body": "<p>The starter finally doubled in four hours. It smells like green apples and yogurt instead of nail polish, which I am told is the sign that the right microbes have won.</p><h2>What I changed</h2><ul><li><p>Switched to half whole-wheat flour for feeding</p></li><li><p>Moved the jar on top of the fridge, where it is warmer</p></li><li><p>Feeding at the same time every evening</p></li></ul><h2>First loaf</h2><p>Dense at the bottom, good crust, an honest sour. I cut it too early, of course. Notes on the others are in [[Bread failures, catalogued]].</p><h2>Next bake</h2><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Feed the starter the night before</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Autolyse for one hour</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Four folds, thirty minutes apart</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Proof overnight in the fridge</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Wait a full hour before cutting</p></div></li></ul><p>The science is in [[Fermentation is controlled rot]]. The seasoning rule still applies: [[Salt early, acid late]].</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1752251100000,
+   "created": 1752249180000,
+   "fav": true
+  },
+  {
+   "id": "a4cffaaf49b1dff7042dcc5a",
+   "title": "Salt early, acid late",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Salt needs time to travel into food, so it goes in at the start. Acid fades with heat, so lemon and vinegar go in at the very end.</p><p>When a dish tastes flat and more salt does not help, it almost always wants acid. See [[The lemon rule]].</p><p>Related: [[Rice, the absorption way]] · [[Sourdough, day 12]] · [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1776633540000,
+   "created": 1754999400000
+  },
+  {
+   "id": "61ea4ab892f983198b3b885a",
+   "title": "Onions take forty minutes",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Every recipe that says \"caramelize the onions, five minutes\" is lying. Low heat, a wide pan, a pinch of salt, and most of an hour.</p><p>Make three times what you need. They freeze well, and they are the first step of [[A soup for every season]].</p><p>Related: [[Kitchen notebook]] · [[Bread failures, catalogued]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1771176360000,
+   "created": 1758282540000
+  },
+  {
+   "id": "5796c5928dcff248b9e6c8a4",
+   "title": "Rice, the absorption way",
+   "tags": [
+    "technique",
+    "recipe"
+   ],
+   "body": "<p>Rinse until the water runs clear. One part rice, one and a half parts water, a pinch of salt. Boil, lid on, lowest heat for twelve minutes, then off the heat for ten more.</p><p>Do not lift the lid. The last ten minutes are the recipe.</p><p>Related: [[Beans from scratch]] · [[Stock from scraps]] · [[Bread failures, catalogued]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1760623680000,
+   "created": 1760619120000
+  },
+  {
+   "id": "760cf2ead6a0e11ce437360a",
+   "title": "Brown butter changes everything",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Melt butter and keep going until it foams, goes quiet, and smells like hazelnuts. That is the milk solids toasting.</p><p>On pasta with sage. In cookies. Over a fried egg. See [[The Maillard reaction]].</p><p>Related: [[Onions take forty minutes]] · [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1771258080000,
+   "created": 1763367840000
+  },
+  {
+   "id": "d1d1cba25956920e1cfcc031",
+   "title": "A soup for every season",
+   "tags": [
+    "recipe"
+   ],
+   "body": "<ul><li><p><strong>Spring</strong>: peas, mint, a spoon of yogurt.</p></li><li><p><strong>Summer</strong>: cold tomato, good olive oil, torn bread.</p></li><li><p><strong>Autumn</strong>: roasted squash, ginger, toasted seeds.</p></li><li><p><strong>Winter</strong>: white beans, kale, a rind of hard cheese.</p></li></ul><p>All four start the same way: [[Onions take forty minutes]]. The winter one wants [[Beans from scratch]] and [[Stock from scraps]].</p><p>Related: [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1774863960000,
+   "created": 1765965960000
+  },
+  {
+   "id": "c3edcc1959c7f70caa6288f3",
+   "title": "Knife skills: the claw",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Fingertips tucked under, knuckles forward, the side of the blade resting against them. The knife cannot reach what is curled away from it.</p><p>A sharp knife is the safe one. Slow first: see [[Practice slow to play fast]].</p><p>Related: [[A soup for every season]] · [[Pickles in ten minutes]] · [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1768053300000,
+   "created": 1768052160000
+  },
+  {
+   "id": "03136ad37c97784f080022ff",
+   "title": "Beans from scratch",
+   "tags": [
+    "recipe",
+    "technique"
+   ],
+   "body": "<p>Soak overnight with salt in the water. Simmer gently with a bay leaf, half an onion and a glug of olive oil until creamy, about an hour.</p><p>The cooking liquid is half the point. Never pour it away: it goes into [[A soup for every season]].</p><p>Related: [[Tea temperatures]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1781263620000,
+   "created": 1770121260000
+  },
+  {
+   "id": "1ef0b3359c2f9812ff362c98",
+   "title": "Tomatoes in August",
+   "tags": [
+    "garden"
+   ],
+   "body": "<p>For three weeks a year a tomato needs nothing but salt. The rest of the year I should stop pretending and buy them in a tin.</p><p>Eating with the seasons is mostly about learning to wait. See [[Markets before museums]].</p><p>Related: [[Dumpling night]] · [[Knife skills: the claw]] · [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1790273400000,
+   "created": 1772279820000
+  },
+  {
+   "id": "d4aabdabcdc11b214d4e861d",
+   "title": "The Maillard reaction",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Above about 140 degrees, sugars and proteins on the surface of food rearrange into hundreds of new flavors: crust, sear, toast, roast.</p><p>It needs a dry surface and a hot pan. Wet food steams. Pat it dry and do not crowd the pan. See [[Brown butter changes everything]] and [[Cast iron care]].</p><p>Related: [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1788611160000,
+   "created": 1775044140000
+  },
+  {
+   "id": "3c995e7c568cc88a76da68b4",
+   "title": "Pickles in ten minutes",
+   "tags": [
+    "recipe"
+   ],
+   "body": "<p>Equal parts vinegar and water, a spoon of sugar, a spoon of salt, brought to a boil and poured over thinly sliced red onion, radish or cucumber.</p><p>Ready when cool. They make any plate look like someone tried. See [[Fermentation is controlled rot]] for the slow kind.</p><p>Related: [[Market list for Saturday]] · [[Eggs, six minutes thirty]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1788988680000,
+   "created": 1777408860000
+  },
+  {
+   "id": "8b15203ac349fe3c5d33572a",
+   "title": "Stock from scraps",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>A bag in the freezer collects onion skins, carrot ends, parsley stalks, mushroom stems and the rind of the cheese. When it is full, cover with water and simmer for an hour.</p><p>Free flavor. Nothing from the cabbage family, or the whole kitchen will know.</p><p>Related: [[Rice, the absorption way]] · [[A soup for every season]] · [[Brown butter changes everything]] · [[Market list for Saturday]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1779486420000,
+   "created": 1779482520000
+  },
+  {
+   "id": "1a2409a5cd425d1f2a60cf14",
+   "title": "Eggs, six minutes thirty",
+   "tags": [
+    "recipe"
+   ],
+   "body": "<p>Straight from the fridge into boiling water. Six and a half minutes, then into ice water. Set white, jammy yolk, every time.</p><p>Seven for a salad. Nine for a picnic.</p><p>Related: [[Sourdough, day 12]] · [[Beans from scratch]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1781993940000,
+   "created": 1781989620000
+  },
+  {
+   "id": "4266b0d6cc4547dc442c874b",
+   "title": "Dinner for eight, no stress",
+   "tags": [
+    "recipe"
+   ],
+   "body": "<p>One thing that sits in the oven and forgives lateness. One salad dressed at the last minute. Good bread. A dessert bought from someone who is better at it than I am.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Choose a main that can be made the day before</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Set the table in the morning</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Empty the dishwasher before anyone arrives</p></div></li></ul><p>Playlist: [[Music for washing dishes]].</p><p>Related: [[What grows on the windowsill]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1784192760000,
+   "created": 1784190540000
+  },
+  {
+   "id": "af405ba0e2c41d14d4ad5516",
+   "title": "What grows on the windowsill",
+   "tags": [
+    "garden"
+   ],
+   "body": "<p>Basil sulks. Mint takes over. Chives come back after every haircut. Thyme only asks to be left alone in the sun.</p><p>The best herb is the one within reach of the stove. See [[The wood wide web]] for what roots get up to when nobody is watching.</p><p>Related: [[The lemon rule]] · [[Pickles in ten minutes]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1793540400000,
+   "created": 1785699660000
+  },
+  {
+   "id": "6a15d016b0841b9408b6ba7f",
+   "title": "Cast iron care",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Heat it, oil it, wipe it, and never leave it to soak. The black surface is not a coating. It is hundreds of thin layers of baked-on oil, built one dinner at a time.</p><p>A pan that improves with use. See [[Leave the campsite cleaner]].</p><p>Related: [[Pickles in ten minutes]] · [[Bread failures, catalogued]] · [[Onions take forty minutes]] · [[A soup for every season]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1788430440000,
+   "created": 1788428460000
+  },
+  {
+   "id": "24cd6a02aa580a167ee87e00",
+   "title": "The lemon rule",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Taste. If it is good but not exciting, add a few drops of lemon. Taste again. It is the cheapest upgrade in cooking.</p><p>See [[Salt early, acid late]].</p><p>Related: [[Rice, the absorption way]] · [[Cast iron care]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1789672200000,
+   "created": 1789670760000
+  },
+  {
+   "id": "38e5bc742405e891ce885f64",
+   "title": "Dumpling night",
+   "tags": [
+    "recipe"
+   ],
+   "body": "<p>Eight people around a table, one bowl of filling, a stack of wrappers. The first ones are ugly and by the fortieth everyone has a personal folding style.</p><p>Cooking as a group activity: the making is the party. See [[Dinner for eight, no stress]].</p><p>Related: [[Kitchen notebook]] · [[Bread failures, catalogued]] · [[Tea temperatures]] · [[The Maillard reaction]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1794816840000,
+   "created": 1791558180000
+  },
+  {
+   "id": "e1ba357efc04939627a1198b",
+   "title": "Granola ratio",
+   "tags": [
+    "recipe"
+   ],
+   "body": "<p>Six parts oats, two parts nuts and seeds, one part oil, one part honey or maple syrup, a real pinch of salt. Low oven, forty minutes, stir once.</p><p>Add dried fruit only after baking. Do not touch it until it is cold, or there will be no clusters.</p><p>Related: [[Eggs, six minutes thirty]] · [[Kitchen notebook]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1793377260000,
+   "created": 1793374980000
+  },
+  {
+   "id": "72a0959d695addda41f70494",
+   "title": "Bread failures, catalogued",
+   "tags": [
+    "bread"
+   ],
+   "body": "<ul><li><p><strong>The brick</strong>: starter too young.</p></li><li><p><strong>The pancake</strong>: proofed too long, collapsed in the oven.</p></li><li><p><strong>The cave</strong>: one huge hole under the crust, shaped too loosely.</p></li><li><p><strong>The pale one</strong>: oven not hot enough, no steam.</p></li></ul><p>Every one of them was still good toasted. See [[Sourdough, day 12]].</p><p>Related: [[A soup for every season]] · [[Rice, the absorption way]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1796553360000,
+   "created": 1794906300000
+  },
+  {
+   "id": "fdf8dd9de565f57079343808",
+   "title": "Tea temperatures",
+   "tags": [
+    "technique"
+   ],
+   "body": "<p>Boiling water for black tea and herbal infusions. Around eighty degrees for green tea, or it turns bitter. Cooler still for the delicate ones.</p><p>No thermometer needed: boil, then wait five minutes with the lid off. See [[Kyoto in the rain]].</p><p>Related: [[Onions take forty minutes]] · [[Dinner for eight, no stress]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1796489220000,
+   "created": 1796483580000
+  },
+  {
+   "id": "953b6596e0881a6cc940a846",
+   "title": "Market list for Saturday",
+   "tags": [
+    "garden"
+   ],
+   "body": "<ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Whatever greens look best</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Eggs from the stall at the corner</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>One vegetable I have never cooked</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Flowers, if there is money left</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Bring the big bag</p></div></li></ul><p>Go early. See [[Tomatoes in August]].</p><p>Related: [[Pickles in ten minutes]]</p>",
+   "folder": "8c5ef0c635d370d4989e49b7",
+   "edited": 1797151620000,
+   "created": 1797147780000
+  },
+  {
+   "id": "59603e33946cc2867c776d3f",
+   "title": "Tuesday, December 15, 2026",
+   "tags": [],
+   "body": "<p>Take Tidewatch out to the coast path this weekend. Today: pack, and charge nothing.</p><h2>Highlights</h2><ul><li><p>Read the latest session report over coffee. All four stations within five centimeters.</p></li><li><p>Fed the starter. It is on schedule for a Saturday loaf: [[Sourdough, day 12]].</p></li></ul><h2>What stays with me</h2><p>A tool is finished when I trust it enough to leave the signal behind. That was the whole point of [[Local-first software]].</p>",
+   "folder": "",
+   "edited": 1797325800000,
+   "created": 1797319800000,
+   "day": "2026-12-15"
+  },
+  {
+   "id": "d6528ee2589e578f432b49fc",
+   "title": "Monday, December 14, 2026",
+   "tags": [],
+   "body": "<p>One hour at the piano before opening anything with a screen.</p><h2>Highlights</h2><ul><li><p>Left hand alone for fifteen minutes. It is less embarrassing than last week: [[Left hand alone]].</p></li><li><p>Long walk at lunch with one question on a card: [[Walking meetings with myself]].</p></li></ul><h2>What stays with me</h2><p>The answer arrived on the way back, as usual.</p>",
+   "folder": "",
+   "edited": 1797278700000,
+   "created": 1797235620000,
+   "day": "2026-12-14"
+  },
+  {
+   "id": "18976e6f7210ad2043e0c2fe",
+   "title": "Sunday, December 13, 2026",
+   "tags": [],
+   "body": "<p>Finish the \"why read this\" lines for Marginalia.</p><h2>Highlights</h2><ul><li><p>Wrote six of ten. Each one took longer than the note it describes.</p></li><li><p>Dinner: white beans and kale, from [[A soup for every season]].</p></li></ul><h2>What stays with me</h2><p>Two honest lines are harder than two pages. See [[Kill your darlings, gently]].</p>",
+   "folder": "",
+   "edited": 1797196020000,
+   "created": 1797152340000,
+   "day": "2026-12-13"
+  },
+  {
+   "id": "c40df177dd4e07f45f74078e",
+   "title": "Friday, December 11, 2026",
+   "tags": [],
+   "body": "<p>Do less. It is Sunday.</p><h2>Highlights</h2><ul><li><p>Market early, home with a vegetable I cannot name: [[Market list for Saturday]].</p></li><li><p>Listened to this week’s record all the way through, twice: [[One record a week]].</p></li></ul><h2>What stays with me</h2><p>Enough is a quantity you can only know from the inside: [[Enough]].</p>",
+   "folder": "",
+   "edited": 1797022500000,
+   "created": 1796976720000,
+   "day": "2026-12-11"
+  },
+  {
+   "id": "b067df68e77d92c82b6b197b",
+   "title": "Thursday, December 10, 2026",
+   "tags": [],
+   "body": "<p>Measure the causeway crossing height myself, at low water.</p><h2>Highlights</h2><ul><li><p>Cold, clear, nobody there. Measured it three times and took the lowest. One box ticked in [[Stations to support first]].</p></li><li><p>Watched the tide come back in for an hour. It is faster than it looks: [[The tide is a very long wave]].</p></li></ul><h2>What stays with me</h2><p>Some numbers you have to go and get with wet feet.</p>",
+   "folder": "",
+   "edited": 1796936940000,
+   "created": 1796889900000,
+   "day": "2026-12-10"
+  },
+  {
+   "id": "21d34d9ea1872a34c47c469c",
+   "title": "Tuesday, December 8, 2026",
+   "tags": [],
+   "body": "<p>Reread the list of open questions and add one.</p><h2>Highlights</h2><ul><li><p>Added: \"Why does a tidy desk feel like a decision?\" to [[Questions I can’t answer yet]].</p></li><li><p>Fell into an hour about octopus sleep: [[Why octopuses dream]].</p></li></ul><h2>What stays with me</h2><p>Curiosity is not a detour from the work. It is where the work comes from.</p>",
+   "folder": "",
+   "edited": 1796761740000,
+   "created": 1796719140000,
+   "day": "2026-12-08"
+  },
+  {
+   "id": "a2efe56d44374fe1fd9e20db",
+   "title": "Sunday, December 6, 2026",
+   "tags": [],
+   "body": "<p>Clear the desk before starting anything.</p><h2>Highlights</h2><ul><li><p>Deleted forty aliases: [[Dotfiles spring cleaning]].</p></li><li><p>Evening: three against two, with a cup of tea as the metronome: [[Polyrhythm: three against two]].</p></li></ul><h2>What stays with me</h2><p>Entropy never sleeps, but it can be bargained with: [[Entropy, explained with a messy desk]].</p>",
+   "folder": "",
+   "edited": 1796587080000,
+   "created": 1796544840000,
+   "day": "2026-12-06"
+  },
+  {
+   "id": "aa0034499a54f306e404bb64",
+   "title": "Thursday, December 3, 2026",
+   "tags": [],
+   "body": "<p>Write the first paragraph of the essay as a letter.</p><h2>Highlights</h2><ul><li><p>It worked. Deleted the greeting afterward: [[Letters to no one]].</p></li><li><p>Rain all afternoon. Played the rain list: [[Songs that sound like rain]].</p></li></ul><h2>What stays with me</h2><p>Write for one person and everyone else can listen in.</p>",
+   "folder": "",
+   "edited": 1796329140000,
+   "created": 1796286000000,
+   "day": "2026-12-03"
+  },
+  {
+   "id": "b4694faf6d56d324be15a5e8",
+   "title": "Monday, November 30, 2026",
+   "tags": [],
+   "body": "<p>Plan the spring trip, or at least the first two nights.</p><h2>Highlights</h2><ul><li><p>Ferry timetable checked: [[Next trip: the Hebrides]].</p></li><li><p>Repacked the one bag, just to see: [[Packing list, one bag]].</p></li></ul><h2>What stays with me</h2><p>Half the pleasure of a trip is the month before it.</p>",
+   "folder": "",
+   "edited": 1796070000000,
+   "created": 1796026320000,
+   "day": "2026-11-30"
+  },
+  {
+   "id": "6d42e1f616d9bc2d0af291bb",
+   "title": "Thinking out loud",
+   "tags": [],
+   "body": "",
+   "folder": "",
+   "edited": 1797172380000,
+   "created": 1797170520000,
+   "chat": true,
+   "msgs": [
+    {
+     "text": "What if the tide curve had no numbers at all on the first screen? Just the shape and the dot.",
+     "time": 1797170520000
+    },
+    {
+     "text": "Numbers on tap. The shape answers the only real question: is it coming in or going out.",
+     "time": 1797170700000
+    },
+    {
+     "text": "Same idea as the daylight clock. Show the state, hide the arithmetic.",
+     "time": 1797170760000
+    },
+    {
+     "text": "Note to self: write this up under Ideas before it evaporates.",
+     "time": 1797171060000
+    },
+    {
+     "text": "Also: the dot should breathe. Slowly. Like a buoy, not like a notification.",
+     "time": 1797172380000
+    }
+   ]
+  },
+  {
+   "id": "d4b81d63e263a10d88ec36a7",
+   "title": "Late-night ideas",
+   "tags": [],
+   "body": "",
+   "folder": "",
+   "edited": 1796381580000,
+   "created": 1796380680000,
+   "chat": true,
+   "msgs": [
+    {
+     "text": "A radio station that only plays the sound of rain in different cities.",
+     "time": 1796380680000
+    },
+    {
+     "text": "A cookbook organized by how tired you are.",
+     "time": 1796380800000
+    },
+    {
+     "text": "A map of the neighborhood drawn only from memory, then compared with the real one.",
+     "time": 1796381040000
+    },
+    {
+     "text": "A bookshelf sorted by the color of the mood, not of the spine.",
+     "time": 1796381520000
+    },
+    {
+     "text": "Go to sleep.",
+     "time": 1796381580000
+    }
+   ]
+  },
+  {
+   "id": "efc79df671c180afbf78ea69",
+   "title": "Things overheard",
+   "tags": [],
+   "body": "",
+   "folder": "",
+   "edited": 1795545360000,
+   "created": 1795113360000,
+   "chat": true,
+   "msgs": [
+    {
+     "text": "On the tram: \"I don’t want a better phone, I want a better Tuesday.\"",
+     "time": 1795113360000
+    },
+    {
+     "text": "At the market: \"They are ugly, so you know they are good.\"",
+     "time": 1795199760000
+    },
+    {
+     "text": "A child, to a pigeon: \"You live here too?\"",
+     "time": 1795372560000
+    },
+    {
+     "text": "At the bakery, seven in the morning: \"The usual, and whatever you are proud of today.\"",
+     "time": 1795545360000
+    }
+   ]
+  },
+  {
+   "id": "e1ae6640d7ece168875fc38d",
+   "title": "Tidewatch: why build it",
+   "tags": [
+    "brief"
+   ],
+   "body": "<p>Twice last summer we reached the causeway and found it under water. The tide tables exist, but they are buried in websites that need a signal, and there is none on the coast path.</p><h2>What done looks like</h2><ul><li><p>Pick a harbor once. Open the app: today’s curve, a dot for now, the next high and low.</p></li><li><p>Works with the phone in airplane mode, for the next ten years.</p></li><li><p>No account, no ads, nothing to configure.</p></li></ul><p>Background reading from my own notes: [[The tide is a very long wave]] and [[Project idea: a tide clock]]. The principle is [[Local-first software]].</p>",
+   "folder": "",
+   "edited": 1791207120000,
+   "created": 1791196380000,
+   "fav": true,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "8c2840ea37cc78f4033c7d22",
+   "title": "Stations to support first",
+   "tags": [
+    "scope"
+   ],
+   "body": "<p>Only the places I actually walk. More can come later, and each one is just a row of numbers.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>The causeway harbor</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>The estuary bridge</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>The two island ferry ports</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>The surf beach on the west side</p></div></li></ul><p>See [[Tidewatch: why build it]].</p><p>Related: [[Test plan: one published month per station]]</p>",
+   "folder": "",
+   "edited": 1793571000000,
+   "created": 1793564520000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "23194e5c6d2fb4bfdba0a788",
+   "title": "Ideas for the tide curve",
+   "tags": [
+    "design"
+   ],
+   "body": "<p>The curve is the whole interface, so it has to be readable in bright sun with wet hands.</p><ul><li><p>A thick line, no grid, the hours along the bottom.</p></li><li><p>Shade the part of the day when the causeway is open.</p></li><li><p>The dot for \"now\" should breathe very slowly, like a buoy.</p></li></ul><p>Keep to [[One accent color]], and test it with [[The squint test]].</p>",
+   "folder": "",
+   "edited": 1795612500000,
+   "created": 1795604400000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "7f955ee6f6a1c157d84b530f",
+   "title": "Harmonic constituents, in plain words",
+   "tags": [
+    "explainer"
+   ],
+   "body": "<p>A tide looks complicated, but it is a sum of simple waves. Each one has a fixed period set by astronomy: the Moon passing overhead, the Sun, the Moon’s oval orbit, and so on. Each harbor answers each wave with its own height and delay.</p><h2>What the app needs per station</h2><ul><li><p>For each constituent: an amplitude and a phase. About thirty-seven pairs of numbers cover a station well.</p></li><li><p>The mean sea level for that station.</p></li></ul><h2>What it computes</h2><p>For any minute of any day: add up the thirty-seven cosine waves. That is all. No network, no table to download, and it stays correct for decades.</p><p>This is why [[Decision: compute tides on the device]] was possible. Background in your notes: [[The tide is a very long wave]].</p>",
+   "folder": "",
+   "edited": 1796576880000,
+   "created": 1796576880000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-harmonic-constituents-in-plain-words",
+    "empreinte": "a1cf3167a78182a140c59254fffd86ec50b32999d9dee4342e5714d69c66e4a8"
+   }
+  },
+  {
+   "id": "327eb7980c80b97cabb6d118",
+   "title": "Decision: compute tides on the device",
+   "tags": [
+    "decision"
+   ],
+   "body": "<p><strong>Decided:</strong> predictions are computed on the phone from harmonic constants. The app never downloads tide tables.</p><h2>Why</h2><ul><li><p>The coast path has no signal, which is the whole reason for the project.</p></li><li><p>The constants for a station fit in a few hundred bytes and do not expire.</p></li><li><p>No server means nothing to pay for and nothing to shut down.</p></li></ul><h2>What it costs</h2><p>Predictions ignore weather. A strong onshore wind can add thirty centimeters. The app says so, once, on the first launch.</p><p>See [[Harmonic constituents, in plain words]] and [[Tidewatch: why build it]].</p>",
+   "folder": "",
+   "edited": 1796306280000,
+   "created": 1796306280000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-decision-compute-tides-on-the-device",
+    "empreinte": "36fbe5d79d56af3e23e41de3935af651ed89b4a935fe00109cab198610a5cb20"
+   }
+  },
+  {
+   "id": "7a80c59f73f7d5a593d7527c",
+   "title": "Decision: one screen, no accounts",
+   "tags": [
+    "decision"
+   ],
+   "body": "<p><strong>Decided:</strong> the app has a single screen. The harbor is chosen by tapping its name. There is no sign-in, no sync and no settings page.</p><h2>Why</h2><p>Every extra screen is one more thing to get wrong with cold fingers. The brief says it has to be explainable on one page: [[Tidewatch: why build it]].</p><h2>Left out on purpose</h2><ul><li><p>Alerts. They need background permissions and a lot of trust.</p></li><li><p>A map of stations. A list of four names is faster.</p></li></ul><p>See [[Ideas for the tide curve]].</p>",
+   "folder": "",
+   "edited": 1796853060000,
+   "created": 1796853060000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-decision-one-screen-no-accounts",
+    "empreinte": "8b89ee50ef96c09c66e2627b4b86ec401f9a344f30dc9a87056a81bfa57f80dc"
+   }
+  },
+  {
+   "id": "9590455ab9d922a72c008fff",
+   "title": "Test plan: one published month per station",
+   "tags": [
+    "explainer"
+   ],
+   "body": "<p>The prediction code is checked against the official tables, not against itself.</p><h2>How</h2><ul><li><p>For each station, one month of published high and low waters is stored with the tests.</p></li><li><p>The test computes the same month and compares times and heights.</p></li><li><p>A station passes within ten minutes and ten centimeters. Today all four are inside five.</p></li></ul><h2>Why a whole month</h2><p>A month covers a full cycle of spring and neap tides, which is where a wrong constant shows up. See [[Harmonic constituents, in plain words]] and [[Stations to support first]].</p>",
+   "folder": "",
+   "edited": 1796987640000,
+   "created": 1796987640000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-test-plan-one-published-month-per-station",
+    "empreinte": "ba440605b0bc36841f8cae21a92a85050b9907f2d819a79957e096b519e48adb"
+   }
+  },
+  {
+   "id": "8060f70ff1744c1be214c50e",
+   "title": "Field test on the coast path",
+   "tags": [
+    "checklist"
+   ],
+   "body": "<p>Saturday, low water just after noon. The only test that counts is standing at the causeway with the phone in airplane mode.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Charge the phone, then turn everything off</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Print the official table as a backup</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Compare the dot with the water at the first marker post</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Note the time the causeway actually opens</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Bring a flask</p></div></li></ul><p>What I measured last week is in [[Stations to support first]]. The design question to settle on site: [[Ideas for the tide curve]].</p>",
+   "folder": "",
+   "edited": 1797195480000,
+   "created": 1797193320000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "9b79691aaadd66fa32b738c5",
+   "title": "Session report, December 2",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>First predictions for the two harbors, checked against a published week.</p><h2>Done</h2><ul><li><p>Read the station catalog format and wrote a loader for the two harbors on the list.</p></li><li><p>First version of the prediction function, checked against one published week: mean error four centimeters.</p></li></ul><h2>Not done</h2><ul><li><p>Nothing is drawn yet. The output is a column of numbers.</p></li></ul><h2>Next</h2><p>Decide where the math lives: on the device, or precomputed tables. Recommendation written up in [[Decision: compute tides on the device]].</p><p>Related: [[Field test on the coast path]]</p>",
+   "folder": "",
+   "edited": 1796226480000,
+   "created": 1796226480000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-session-report-2026-12-02",
+    "empreinte": "b3420307eb859e899d4bdae2967f3f556c27bb2604af104e5ff84ee085494b81"
+   }
+  },
+  {
+   "id": "c68a910c46fd4256eb7e8379",
+   "title": "Session report, December 9",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>The tide curve is on screen, and the app is down to a single view.</p><h2>Done</h2><ul><li><p>The curve is on screen: today, with a dot for now and labels for the next high and low water.</p></li><li><p>Predictions run in under two milliseconds for a full day, so the curve can be dragged smoothly.</p></li><li><p>Wrote [[Decision: one screen, no accounts]] after we talked through the navigation.</p></li></ul><h2>Not done</h2><ul><li><p>The shaded \"causeway open\" window. It needs the crossing height, which you wanted to measure yourself.</p></li></ul><h2>Next</h2><p>Add the two ferry ports from [[Stations to support first]].</p><p>Previous session: [[Session report, December 2]].</p>",
+   "folder": "",
+   "edited": 1796833740000,
+   "created": 1796833740000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-session-report-2026-12-09",
+    "empreinte": "fd236add7209e7e9dd2595bb6ddbb608d78c5133ce0b44bf1eaff6a9b42701dd"
+   }
+  },
+  {
+   "id": "41fa83e41f3804ee887109e6",
+   "title": "Session report, December 14",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>All four stations are in, and the causeway window is drawn on the curve.</p><h2>Done</h2><ul><li><p>Both ferry ports added. All four stations now agree with the published tables to within five centimeters over a test month.</p></li><li><p>The causeway window is shaded on the curve, using the crossing height you measured on Saturday.</p></li><li><p>Forty-one tests, all passing. The prediction code has no dependencies.</p></li></ul><h2>Not done</h2><ul><li><p>The slow \"breathing\" dot from [[Ideas for the tide curve]]. I left the animation for you to tune by eye.</p></li></ul><h2>Next</h2><ul><li><p>Try it on the path this weekend, in airplane mode.</p></li><li><p>Then decide whether the surf beach is worth a fifth station.</p></li></ul><p>Previous session: [[Session report, December 9]].</p>",
+   "folder": "",
+   "edited": 1797253860000,
+   "created": 1797253860000,
+   "space": "ia",
+   "project": "699092b0a2491b50aa086399",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": false,
+   "source": {
+    "type": "depot",
+    "id": "tidewatch-session-report-2026-12-14",
+    "empreinte": "ef2b8f8729e3942a6004b954ffab8f5ea925e74bec7fe60644007186ad47f4af"
+   }
+  },
+  {
+   "id": "be08423d600893da4ef0aee9",
+   "title": "What Marginalia is for",
+   "tags": [
+    "brief"
+   ],
+   "body": "<p>I have years of notes on books and nobody can read them but me. I want a quiet site: one page per book, the passages I copied, and how the books talk to each other.</p><p>Not a blog. A shelf. It should feel like [[On keeping a commonplace book]], and it should still build in ten years: [[Plain text outlives everything]].</p>",
+   "folder": "",
+   "edited": 1792322220000,
+   "created": 1792315980000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "82af588a8d16dbdc8f49416e",
+   "title": "Books to publish first",
+   "tags": [
+    "scope"
+   ],
+   "body": "<p>Start with the ten that have the most links to other notes. A shelf with ten well-connected books is better than a hundred orphans.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Pick the ten</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked><span></span></label><div><p>Clean up the quotes</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Write two lines of \"why read this\" for each</p></div></li><li data-type=\"taskItem\" data-checked=\"false\"><label><input type=\"checkbox\"><span></span></label><div><p>Ask two friends to proofread</p></div></li></ul><p>See [[What Marginalia is for]].</p><p>Related: [[Decision: no comments, a reply-by-email link]]</p>",
+   "folder": "",
+   "edited": 1794780240000,
+   "created": 1794779520000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "8348d91f50c207ba04b99824",
+   "title": "Typography for long reading",
+   "tags": [
+    "design"
+   ],
+   "body": "<p>The site is ninety percent text, so the text is the design.</p><ul><li><p>One serif for reading, at a generous size.</p></li><li><p>Lines of about sixty-five characters.</p></li><li><p>Quotes set in from the margin, never in italics for a whole paragraph.</p></li></ul><p>From my design notes: [[Type has a voice]] and [[Margins, learned from books]].</p>",
+   "folder": "",
+   "edited": 1795875120000,
+   "created": 1795872540000,
+   "fav": true,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "3d6ee757e74e3001074f2269",
+   "title": "Backlinks: how they are computed",
+   "tags": [
+    "explainer"
+   ],
+   "body": "<p>Each book page ends with \"Mentioned in\": the other pages that link to it. The build does this in two passes.</p><h2>Pass one</h2><p>Read every note and collect its outgoing links, written between double square brackets. Titles are compared without case or accents.</p><h2>Pass two</h2><p>Invert the table. For each page, list the pages that point at it, sorted by title.</p><p>A link to a book that is not published yet is shown as plain text, so the site never has a dead link. See [[Decision: Markdown in, HTML out, nothing else]].</p><p>Related: [[Books to publish first]]</p>",
+   "folder": "",
+   "edited": 1796482440000,
+   "created": 1796482440000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "marginalia-backlinks-how-they-are-computed",
+    "empreinte": "8df36f5f2d04c512a5ce5adaad13c1490621db85eda99308636055d865481410"
+   }
+  },
+  {
+   "id": "e9c18948eb36f088c2b322f1",
+   "title": "Decision: Markdown in, HTML out, nothing else",
+   "tags": [
+    "decision"
+   ],
+   "body": "<p><strong>Decided:</strong> the generator is one script. It reads a folder of Markdown files and writes a folder of HTML files. No database, no framework, no client-side code.</p><h2>Why</h2><ul><li><p>The source stays readable without the tool. That was the first line of [[What Marginalia is for]].</p></li><li><p>A full rebuild of two hundred pages takes under a second, so there is no need for caching.</p></li></ul><h2>What it costs</h2><p>No search box. The index page and the browser’s own find will have to do for now.</p><p>Related: [[Session report, December 12]]</p>",
+   "folder": "",
+   "edited": 1795256820000,
+   "created": 1795256820000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "marginalia-decision-markdown-in-html-out-nothing-else",
+    "empreinte": "31529e3d5c0c429285512ffccbfd1b00d707f3d2924cc9178438e5e7b4f639c3"
+   }
+  },
+  {
+   "id": "f4e8b036b4cc25dd83c99002",
+   "title": "Decision: no comments, a reply-by-email link",
+   "tags": [
+    "decision"
+   ],
+   "body": "<p><strong>Decided:</strong> pages have no comment section. Each one ends with a \"reply by email\" link.</p><h2>Why</h2><ul><li><p>Comments need accounts, moderation and a server. The site has none of those: [[Decision: Markdown in, HTML out, nothing else]].</p></li><li><p>A letter is a better format for talking about a book than a thread.</p></li></ul><h2>To revisit</h2><p>If more than a few replies a month arrive, add a hand-picked \"letters\" page.</p><p>Related: [[What Marginalia is for]]</p>",
+   "folder": "",
+   "edited": 1796635380000,
+   "created": 1796635380000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "claude",
+   "kind": "note",
+   "seen": false,
+   "source": {
+    "type": "depot",
+    "id": "marginalia-decision-no-comments-a-reply-by-email-link",
+    "empreinte": "d7635045117645763568198951761527ba469d3e2fe81f097a9435eec1a64013"
+   }
+  },
+  {
+   "id": "0819d5ceb22c487df8fdbf2e",
+   "title": "Session report, December 5",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>The site builds from the notes folder, with working backlinks.</p><h2>Done</h2><ul><li><p>The generator builds all ten books from [[Books to publish first]].</p></li><li><p>Backlinks work. The method is written up in [[Backlinks: how they are computed]].</p></li></ul><h2>Not done</h2><ul><li><p>The page template is still unstyled.</p></li></ul><h2>Next</h2><p>Apply [[Typography for long reading]].</p>",
+   "folder": "",
+   "edited": 1796458380000,
+   "created": 1796458380000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "marginalia-session-report-2026-12-05",
+    "empreinte": "1f51831069c1b458e3f45f0c309f5a83b135c6ed1604aef2a5e74850592f84e9"
+   }
+  },
+  {
+   "id": "7ff67d8f9ce748585e9a12f5",
+   "title": "Session report, December 12",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>The pages are styled, and there is an index sorted by how connected each book is.</p><h2>Done</h2><ul><li><p>Page template styled from your typography note: one serif, sixty-six characters per line, quotes set in.</p></li><li><p>An index page that lists the books by how many others they are linked to.</p></li><li><p>Wrote [[Decision: no comments, a reply-by-email link]].</p></li></ul><h2>Not done</h2><ul><li><p>The \"why read this\" lines. Those are yours to write.</p></li></ul><h2>Next</h2><p>A print stylesheet, so that a page can be printed as a clean two-sided sheet.</p><p>Previous session: [[Session report, December 5]].</p>",
+   "folder": "",
+   "edited": 1797104160000,
+   "created": 1797104160000,
+   "space": "ia",
+   "project": "81a253119fa61cd167bff35f",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": false,
+   "source": {
+    "type": "depot",
+    "id": "marginalia-session-report-2026-12-12",
+    "empreinte": "40032f119d0ea57d783c28bece14f8571470f8ab5be2b8b26dcc68c4ac7b62c9"
+   }
+  },
+  {
+   "id": "9ba8fbfbde5e5d8347596268",
+   "title": "Seedbank: the idea",
+   "tags": [
+    "brief"
+   ],
+   "body": "<p>Every spring I sow everything on the same weekend and then wonder why the basil sulks. I want one page that says: this week, sow this, move that outside, harvest those.</p><p>Input: a spreadsheet of what is in the seed box. Output: a calendar. See [[What grows on the windowsill]] and [[Tomatoes in August]].</p>",
+   "folder": "",
+   "edited": 1784386020000,
+   "created": 1784381580000,
+   "space": "ia",
+   "project": "a0d17f41dd8225568595783a",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "eb7691717ed4f5a6afeb2917",
+   "title": "Data model: seeds, sowings, harvests",
+   "tags": [
+    "explainer"
+   ],
+   "body": "<p>Three small tables are enough.</p><ul><li><p><strong>Seeds</strong>: name, weeks from sowing to transplant, weeks to harvest, whether it tolerates frost.</p></li><li><p><strong>Sowings</strong>: which seed, which date, which pot.</p></li><li><p><strong>Harvests</strong>: which sowing, which date, a note.</p></li></ul><p>Everything on the calendar is computed from these and from the last frost date. See [[Decision: frost dates come from the user]].</p><p>Related: [[Seedbank: the idea]]</p>",
+   "folder": "",
+   "edited": 1789060740000,
+   "created": 1789060740000,
+   "space": "ia",
+   "project": "a0d17f41dd8225568595783a",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "seedbank-data-model-seeds-sowings-harvests",
+    "empreinte": "d0ddac987319e10409c75a314097bb1a088be17ab695ee792eefdd41709f6881"
+   }
+  },
+  {
+   "id": "90a26976b70734efb4da60e6",
+   "title": "Decision: frost dates come from the user",
+   "tags": [
+    "decision"
+   ],
+   "body": "<p><strong>Decided:</strong> the calendar asks once for the average last frost date and works from there. It does not fetch weather data.</p><h2>Why</h2><ul><li><p>A balcony on the fourth floor, facing south, is its own climate. You know it better than any forecast.</p></li><li><p>It keeps the tool offline, like the rest of your projects.</p></li></ul><p>See [[Data model: seeds, sowings, harvests]].</p><p>Related: [[Seedbank: the idea]]</p>",
+   "folder": "",
+   "edited": 1789554960000,
+   "created": 1789554960000,
+   "space": "ia",
+   "project": "a0d17f41dd8225568595783a",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "seedbank-decision-frost-dates-come-from-the-user",
+    "empreinte": "b737c2152cd579272a7e5736bd27518d4153f4aedf48735a900294ff3f82a33c"
+   }
+  },
+  {
+   "id": "875654c3706fbdc953343cba",
+   "title": "Session report, October 28",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>The calendar covers the whole season. A good place to stop for the winter.</p><h2>Done</h2><ul><li><p>The calendar is generated from the spreadsheet for the whole season.</p></li><li><p>Each week lists what to sow, transplant and harvest.</p></li></ul><h2>Not done</h2><ul><li><p>Succession sowing: the same salad every two weeks.</p></li></ul><h2>Next</h2><p>Nothing planned. The season is over. See [[Why it is paused]].</p><p>Related: [[Seedbank: the idea]]</p>",
+   "folder": "",
+   "edited": 1793186580000,
+   "created": 1793186580000,
+   "space": "ia",
+   "project": "a0d17f41dd8225568595783a",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "seedbank-session-report-2026-10-28",
+    "empreinte": "344e2fd19d3ba6e903c154907a32bd3842d3f8534720f456dd9809d617f55353"
+   }
+  },
+  {
+   "id": "680719825880d2edb6a8cda6",
+   "title": "Why it is paused",
+   "tags": [
+    "status"
+   ],
+   "body": "<p>It is October. There is nothing left to sow, and the tool did its job for one season. I will pick it up again in February, when the seed catalogs arrive.</p><p>Paused, not abandoned. See [[What grew this year]].</p><p>Related: [[Decision: frost dates come from the user]]</p>",
+   "folder": "",
+   "edited": 1793456340000,
+   "created": 1793449260000,
+   "space": "ia",
+   "project": "a0d17f41dd8225568595783a",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "7b276c1a6feee1efa0c7a627",
+   "title": "What grew this year",
+   "tags": [
+    "log"
+   ],
+   "body": "<ul><li><p><strong>Tomatoes</strong>: eleven kilos from four plants. The calendar was right about waiting.</p></li><li><p><strong>Basil</strong>: finally good, sown three weeks later than usual.</p></li><li><p><strong>Chillies</strong>: started too late. Move them to January next year.</p></li><li><p><strong>Peas</strong>: eaten by a pigeon, which the calendar cannot fix.</p></li></ul><p>See [[Seedbank: the idea]].</p><p>Related: [[Data model: seeds, sowings, harvests]]</p>",
+   "folder": "",
+   "edited": 1792851060000,
+   "created": 1792841220000,
+   "space": "ia",
+   "project": "a0d17f41dd8225568595783a",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "a7cda9c3ef45586e574d906d",
+   "title": "Postcard: the brief",
+   "tags": [
+    "brief"
+   ],
+   "body": "<p>After a trip I have four hundred photos and nobody to show them to. I would rather send twelve postcards: one picture, three lines from my journal, a real stamp.</p><p>It follows from [[Postcards to my future self]] and uses the notes from my [[Travel journal template]].</p>",
+   "folder": "",
+   "edited": 1779661980000,
+   "created": 1779652740000,
+   "space": "ia",
+   "project": "0de21716f5b0c2c38465ef93",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "d4dc87066b425adbae1e14b6",
+   "title": "Layout rules for a 10 × 15 card",
+   "tags": [
+    "explainer"
+   ],
+   "body": "<p>The front is the photo, full bleed, cropped to the card’s ratio around the point you choose.</p><h2>The back</h2><ul><li><p>Left half: up to three lines of text, set large.</p></li><li><p>Right half: four address lines and a box for the stamp.</p></li><li><p>A thin vertical rule between the two, the way printed postcards have it.</p></li></ul><p>A safe margin of four millimeters all around, because home printers drift. See [[Decision: print at home first]].</p><p>Related: [[Postcard: the brief]]</p>",
+   "folder": "",
+   "edited": 1781770920000,
+   "created": 1781770920000,
+   "space": "ia",
+   "project": "0de21716f5b0c2c38465ef93",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "postcard-layout-rules-for-a-10-15-card",
+    "empreinte": "e4111c4f1e3a0c3eecaa6bcfbb696ac9b605ca49549d973191a933df602e5778"
+   }
+  },
+  {
+   "id": "92c8018e5da20c0d9d0c9c8a",
+   "title": "Decision: print at home first",
+   "tags": [
+    "decision"
+   ],
+   "body": "<p><strong>Decided:</strong> the tool outputs a print-ready file for card stock on a home printer. No print service is wired in.</p><h2>Why</h2><ul><li><p>Twelve cards do not justify an order, an account and a delivery.</p></li><li><p>The file is a standard format, so a print shop can take it later without any change.</p></li></ul><p>See [[Layout rules for a 10 × 15 card]].</p><p>Related: [[Cards sent so far]]</p>",
+   "folder": "",
+   "edited": 1781346540000,
+   "created": 1781346540000,
+   "space": "ia",
+   "project": "0de21716f5b0c2c38465ef93",
+   "author": "claude",
+   "kind": "note",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "postcard-decision-print-at-home-first",
+    "empreinte": "9eaebb40e50ce508e157e47a796eb31b82c2c7f7e9d1b9848d62cd066e19cb05"
+   }
+  },
+  {
+   "id": "37a604305179d9eacd28ce79",
+   "title": "Session report, June 28",
+   "tags": [
+    "report"
+   ],
+   "body": "<p>The tool is finished: a whole trip in, a print-ready sheet of postcards out.</p><h2>Done</h2><ul><li><p>Front and back are generated for a whole trip from one folder of photos and one journal file.</p></li><li><p>Crop marks and the safe margin from [[Layout rules for a 10 × 15 card]].</p></li></ul><h2>Not done</h2><ul><li><p>Nothing. This is the version you asked for.</p></li></ul><h2>Next</h2><p>Print the first batch and see what the paper does to the colors.</p><p>Related: [[Postcard: the brief]]</p>",
+   "folder": "",
+   "edited": 1782641640000,
+   "created": 1782641640000,
+   "space": "ia",
+   "project": "0de21716f5b0c2c38465ef93",
+   "author": "claude",
+   "kind": "compte-rendu",
+   "seen": true,
+   "source": {
+    "type": "depot",
+    "id": "postcard-session-report-2026-06-28",
+    "empreinte": "1ac4f91888bd008c51675836894f7181dae80aa7a9817ee44c80173ef326ef45"
+   }
+  },
+  {
+   "id": "26e585284234c3c7da49c468",
+   "title": "Cards sent so far",
+   "tags": [
+    "log"
+   ],
+   "body": "<ul><li><p>Twelve from the islands trip. Two arrived after I did.</p></li><li><p>Eight from the mountain hut, drawn instead of photographed: [[Sketching instead of photographing]].</p></li><li><p>One to myself, as a test. It is on the fridge.</p></li></ul><p>People keep them, which nobody has ever done with a shared album.</p><p>Related: [[Lessons for the next small project]]</p>",
+   "folder": "",
+   "edited": 1787011920000,
+   "created": 1787001900000,
+   "space": "ia",
+   "project": "0de21716f5b0c2c38465ef93",
+   "author": "moi",
+   "kind": "note"
+  },
+  {
+   "id": "d3a6bb5d04e15c09008b44d1",
+   "title": "Lessons for the next small project",
+   "tags": [
+    "retro"
+   ],
+   "body": "<ul><li><p>A project with a deadline (the trip) and an audience of twelve gets finished.</p></li><li><p>Writing the brief first saved a week: [[Postcard: the brief]].</p></li><li><p>Decisions written down the day they are made do not need to be argued again: [[Decision: print at home first]].</p></li><li><p>Done is a feature.</p></li></ul>",
+   "folder": "",
+   "edited": 1787862540000,
+   "created": 1787856960000,
+   "space": "ia",
+   "project": "0de21716f5b0c2c38465ef93",
+   "author": "moi",
+   "kind": "note"
+  }
+ ],
+ "prefs": {
+  "theme": "Nuit",
+  "accent": "#ab8aff",
+  "size": 17,
+  "font": "Inter",
+  "width": 740,
+  "leading": 1.75,
+  "spell": true,
+  "start": "space",
+  "automatic": false,
+  "dust": 85,
+  "lines": 65,
+  "labels": true,
+  "shape": 0,
+  "palette": "Collections",
+  "blur": true,
+  "delay": 5,
+  "sidebar": true,
+  "stars": true,
+  "sort": "date",
+  "name": "My universe",
+  "lang": "en"
+ },
+ "projects": [
+  {
+   "id": "699092b0a2491b50aa086399",
+   "name": "Tidewatch",
+   "color": "#5ec8ff",
+   "status": "en-cours",
+   "summary": "Offline tide tables for the coast path, in an app small enough to explain on one page.",
+   "links": [
+    {
+     "label": "Tide station catalog (open data)",
+     "url": "https://example.org/tides/stations"
+    },
+    {
+     "label": "Design board",
+     "url": "https://example.org/tidewatch/board"
+    }
+   ],
+   "roots": {
+    "instructions": [],
+    "skills": [],
+    "agents": [],
+    "memory": [],
+    "docs": []
+   },
+   "editedFields": []
+  },
+  {
+   "id": "81a253119fa61cd167bff35f",
+   "name": "Marginalia",
+   "color": "#ab8aff",
+   "status": "en-cours",
+   "summary": "A static site that turns my reading notes into a small public library.",
+   "links": [
+    {
+     "label": "Preview build",
+     "url": "https://example.org/marginalia/preview"
+    }
+   ],
+   "roots": {
+    "instructions": [],
+    "skills": [],
+    "agents": [],
+    "memory": [],
+    "docs": []
+   },
+   "editedFields": []
+  },
+  {
+   "id": "a0d17f41dd8225568595783a",
+   "name": "Seedbank",
+   "color": "#56dfbc",
+   "status": "en-pause",
+   "summary": "A sowing calendar for the balcony garden, driven by a single spreadsheet.",
+   "links": [],
+   "roots": {
+    "instructions": [],
+    "skills": [],
+    "agents": [],
+    "memory": [],
+    "docs": []
+   },
+   "editedFields": []
+  },
+  {
+   "id": "0de21716f5b0c2c38465ef93",
+   "name": "Postcard",
+   "color": "#ffba70",
+   "status": "termine",
+   "summary": "Turns the photos and notes from a trip into postcards I can print at home.",
+   "links": [],
+   "roots": {
+    "instructions": [],
+    "skills": [],
+    "agents": [],
+    "memory": [],
+    "docs": []
+   },
+   "editedFields": []
+  }
+ ],
+ "depots": {
+  "recus": [
+   "tidewatch-harmonic-constituents-in-plain-words",
+   "tidewatch-decision-compute-tides-on-the-device",
+   "tidewatch-decision-one-screen-no-accounts",
+   "tidewatch-test-plan-one-published-month-per-station",
+   "tidewatch-session-report-2026-12-02",
+   "tidewatch-session-report-2026-12-09",
+   "tidewatch-session-report-2026-12-14",
+   "marginalia-backlinks-how-they-are-computed",
+   "marginalia-decision-markdown-in-html-out-nothing-else",
+   "marginalia-decision-no-comments-a-reply-by-email-link",
+   "marginalia-session-report-2026-12-05",
+   "marginalia-session-report-2026-12-12",
+   "seedbank-data-model-seeds-sowings-harvests",
+   "seedbank-decision-frost-dates-come-from-the-user",
+   "seedbank-session-report-2026-10-28",
+   "postcard-layout-rules-for-a-10-15-card",
+   "postcard-decision-print-at-home-first",
+   "postcard-session-report-2026-06-28"
+  ],
+  "refuses": []
+ }
+}

@@ -1,0 +1,21 @@
+/* Import Notion (2.0) : aperçu et rapport */
+.importe .pref{min-height:42px}
+.importe .pref small{margin-left:8px}
+.importe .pref output{white-space:nowrap}
+.importe h5{margin:22px 0 4px}
+.importe h5+p{margin:6px 0 4px}
+.importe .liste{max-height:24vh;overflow:auto}
+.importe .liste p{margin:7px 0;font-size:12.5px}
+.importe .liste b{color:var(--low)}
+.importe .liste .pref{min-height:38px}
+
+/* Sous-pages et propriétés d'une note (2.0) */
+article .mere{margin:-4px 0 4px}
+.ariane{display:flex;align-items:center;gap:2px;color:var(--muted);font-size:13px;margin:0 0 10px -8px}
+.ariane button{min-height:28px;padding:0 8px;max-width:38%;color:var(--muted)}
+.ariane>span{padding:0 8px}
+.props{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:9px 22px;margin:0 0 22px;font-size:13.5px}
+.props dt{color:var(--muted);max-width:220px}
+.props dd{margin:0;color:var(--low);overflow-wrap:anywhere;white-space:pre-wrap}
+#souspages{border-top:1px solid var(--border);margin-top:25px;padding-top:15px;font-size:12px;color:var(--muted)}
+#souspages h5{margin:4px 0 12px}

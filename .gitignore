@@ -1,0 +1,12 @@
+node_modules
+interface/dist
+coque/.build
+*.app
+.superpowers
+.DS_Store
+.claude/
+prive/
+docs/captures/
+.swiftpm/
+*.log
+.env*

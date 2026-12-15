@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>Lyra</string>
+	<key>CFBundleExecutable</key><string>Lyra</string>
+	<key>CFBundleIconFile</key><string>Lyra.icns</string>
+	<key>CFBundleIdentifier</key><string>app.lyra.noteslocal</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
+	<key>CFBundleName</key><string>Lyra</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>2.2.0</string>
+	<key>CFBundleVersion</key><string>2.2.0</string>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSHumanReadableCopyright</key><string>Lyra • Local notes</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>

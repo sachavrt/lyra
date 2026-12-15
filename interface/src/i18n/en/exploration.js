@@ -1,0 +1,22 @@
+// Dictionnaire anglais — fragment « exploration ».
+export default {
+  Explorer: 'Explore',
+  Fermer: 'Close',
+  'Période': 'Period',
+  'periode|Tout': 'Any time',
+  '7 derniers jours': 'Last 7 days',
+  '30 derniers jours': 'Last 30 days',
+  'Cette année': 'This year',
+  'Étiquette': 'Tag',
+  'etiquettes|Toutes': 'All',
+  'Favoris seulement': 'Favorites only',
+  'Notes isolées': 'Unlinked notes',
+  'Remonter le temps': 'Go back in time',
+  'Effacer les filtres': 'Clear filters',
+  'Aucune note ne correspond': 'No matching notes',
+  'Change les filtres ou efface-les pour revoir tout ton univers.': 'Change the filters or clear them to see your whole universe again.',
+  'Voir ses liens': 'Show links',
+  'Revenir à tout l’univers': 'Back to the whole universe',
+  'temps|Lecture': 'Play',
+  Pause: 'Pause',
+}

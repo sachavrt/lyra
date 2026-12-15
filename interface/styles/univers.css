@@ -1,0 +1,5 @@
+/* Univers 2.3 : le panneau « Formes » (liste des huit formes) reprend les lignes de la barre latérale. */
+.formes header{margin-bottom:12px}
+.formes .nav{font-size:13px}
+/* Le panneau « Personnaliser » a plus de réglages : il défile, et s'arrête au-dessus du zoom au lieu de passer devant. */
+#panel .popover{max-height:calc(100% - 182px)}
