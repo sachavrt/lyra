@@ -18,6 +18,7 @@ import './import/ecran.js'
 import { demarrerEspaceIA } from './ia/pages.js'
 import { ouvrirHorsIA, resteAChiffrer, suivreSauvegardes } from './donnees/horsia.js'
 import './vues/horsia.js'
+import './menu.js'
 import { tr } from './i18n.js'
 
 window.quitLyra = () => (
