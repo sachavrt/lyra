@@ -209,6 +209,26 @@ describe('sans clé d’appareil : rien n’entre en clair sous Hors IA', () => 
     expect(enClairSousHorsIA()).toEqual(D_ORIGINE)
   })
 
+  test('⌘Z et la corbeille ne font rien entrer : une note déjà Hors IA qui sort puis revient reste Hors IA tout du long', async () => {
+    await ouvrir()
+    texteDisque()
+    // Sortir une note restée lisible de sa collection Hors IA : permis, et elle garde la marque à son compte.
+    gestion.deplacerNotes([ANCIENNE], LIBRE)
+    expect(noteDe(ANCIENNE).folder).toBe(LIBRE)
+    expect(disque().notes.find((n) => n.id === ANCIENNE).noai).toBe(true)
+    // ⌘Z la remet dans sa collection : ce n'est pas une entrée, elle n'a jamais cessé d'être Hors IA.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true }))
+    expect(noteDe(ANCIENNE).folder).toBe(SECRETE)
+    expect(disque().notes.find((n) => n.id === ANCIENNE).folder).toBe(SECRETE)
+    // Corbeille puis restauration : la note ne change pas de collection.
+    gestion.jeterNotes([MERE])
+    expect(noteDe(MERE).deleted).toBe(true)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true }))
+    expect(noteDe(MERE).deleted).toBeUndefined()
+    expect(disque().notes.find((n) => n.id === MERE).folder).toBe(SECRETE)
+    expect(enClairSousHorsIA()).toEqual(D_ORIGINE)
+  })
+
   test('filet : une entrée par un chemin non prévu est défaite à l’écriture, la note retourne d’où elle vient', async () => {
     await ouvrir()
     let annonces = 0
@@ -223,6 +243,8 @@ describe('sans clé d’appareil : rien n’entre en clair sous Hors IA', () => 
     expect(ecrit.notes.find((n) => n.id === ID(77))).toMatchObject({ folder: '', body: '<p>née dedans</p>' })
     expect(noteDe(DEHORS).folder).toBe(LIBRE)
     expect(annonces).toBe(2)
+    await attendre()
+    expect(toast()).toBe(REFUS_PLUSIEURS)
     expect(enClairSousHorsIA()).toEqual(D_ORIGINE)
     // Elles ne sont pas pour autant marquées Hors IA au passage suivant.
     expect(disque().notes.find((n) => n.id === DEHORS).noai).toBeUndefined()
@@ -236,6 +258,7 @@ describe('sans clé d’appareil : rien n’entre en clair sous Hors IA', () => 
 
   test('chaque refus redemande la clé : la fenêtre du Trousseau revient, on peut l’accepter', async () => {
     await ouvrir()
+    await attendre() // laisse passer les annonces différées de l'essai précédent
     const avant = coque.demandes
     gestion.deplacerNotes([DEHORS], SECRETE)
     await attendre()

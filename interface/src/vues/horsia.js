@@ -266,11 +266,14 @@ async function reessayer() {
 }
 
 // Sans clé, le filet a renvoyé d'où elles venaient des notes entrées dans une collection Hors IA (donnees/horsia.js).
-document.addEventListener('lyra:horsia-refoulees', (e) => {
-  if (etat.note) (dessinerVolet(), rouvrirNote())
-  else if (!etat.genreFenetre && !etat.galaxie) allerA(etat.vue, etat.collectionOuverte)
-  direRefus(e.detail)
-})
+// L'annonce arrive au milieu d'une écriture : l'écran se redessine juste après, pas pendant.
+document.addEventListener('lyra:horsia-refoulees', (e) =>
+  setTimeout(() => {
+    if (etat.note) (dessinerVolet(), rouvrirNote())
+    else if (!etat.genreFenetre && !etat.galaxie) allerA(etat.vue, etat.collectionOuverte)
+    direRefus(e.detail)
+  }),
+)
 
 // La clé vient d'arriver et des notes se sont ouvertes sur place (donnees/horsia.js) : on redessine.
 document.addEventListener('lyra:horsia-ouvertes', () => {

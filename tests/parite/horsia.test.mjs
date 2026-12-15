@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { servir, ouvrir, RACINE } from './capturer.mjs'
 import { chiffrerPourDisque, dechiffrerDepuisDisque } from '../../interface/src/horsia.js'
+import { deposerExport, validerImport } from './depot-notion.mjs'
 
 // Le jeu d'exemples, où la note qui passera Hors IA reçoit un titre qu'aucune autre note ne cite.
 const TITRE = 'Pangolin cobalt'
@@ -466,5 +467,109 @@ test('sortir une note d’une collection Hors IA (sélecteur de la note) ne l’
     const note = (await disque()).notes.find(n => n.id === NOTE.id)
     expect(note.boxa).toBeTruthy()
     expect(note.noai).toBe(true)
+  })
+})
+
+// --- Sans clé d'appareil, rien n'entre en clair sous Hors IA (2.3.4) ---
+
+// Le jeu où la collection « Idées » est déjà Hors IA, ses notes étant restées lisibles (cas hérité).
+const PROTEGE = { ...JEU, prefs: { ...JEU.prefs, start: 'notes' }, folders: JEU.folders.map(c => (c.id === COLLECTION.id ? { ...c, noai: true } : c)) }
+const DEHORS = JEU.notes.find(n => !n.chat && !n.deleted && n.folder && n.folder !== COLLECTION.id)
+const DEJA_LA = JEU.notes.filter(n => n.folder === COLLECTION.id).map(n => n.id).sort()
+// Dans tout ce qui a été écrit : les seules notes lisibles sous Hors IA sont celles qui l'étaient au départ.
+const rienDeNeufEnClair = async ecrits => {
+  for (const ecrit of await ecrits()) {
+    const espace = JSON.parse(ecrit)
+    expect(espace.notes.filter(n => !n.boxa && (n.noai || n.folder === COLLECTION.id)).map(n => n.id).sort()).toEqual(DEJA_LA)
+  }
+}
+const toast = page => page.locator('#toast').innerText()
+
+test('sans clé : créer, ranger ou déplacer une note vers une collection Hors IA est refusé, et rien n’y est écrit en clair', async () => {
+  await avecCoque({ refus: 'Accès au Trousseau refusé.' }, PROTEGE, async ({ page, clic, attendre, ecrits, disque }) => {
+    const nombre = (await disque()).notes.length
+    // Créer une note dans la collection ouverte.
+    await clic(`folder:${COLLECTION.id}`)
+    await clic('new')
+    expect(await toast(page)).toBe('Clé Hors IA indisponible : impossible de créer une note dans cette collection pour l’instant.')
+    expect(await page.locator('#title').count()).toBe(0)
+    // Ranger une note par sa liste.
+    await clic('notes')
+    await clic(`open:${DEHORS.id}`)
+    await page.selectOption('#category', COLLECTION.id)
+    await attendre()
+    expect(await toast(page)).toBe('Clé Hors IA indisponible : cette note ne peut pas y entrer pour l’instant.')
+    expect(await page.locator('#category').inputValue()).toBe(DEHORS.folder)
+    expect(await page.locator('.bar .horsia').count()).toBe(0)
+    // La note, elle, s'écrit toujours.
+    await page.locator('.tiptap').click()
+    await page.keyboard.type('Écrit sans la clé. ')
+    await attendre()
+    expect((await disque()).notes.find(n => n.id === DEHORS.id).body).toContain('Écrit sans la clé.')
+    // Déplacer par la barre de sélection.
+    await clic('notes')
+    await clic('selMode')
+    await page.locator(`article[data-a="open:${DEHORS.id}"]`).click()
+    await page.clock.runFor(300)
+    await clic('selCollection')
+    await clic(`selVers:${COLLECTION.id}`)
+    expect(await toast(page)).toBe('Clé Hors IA indisponible : cette note ne peut pas y entrer pour l’instant.')
+    await attendre()
+    const espace = await disque()
+    expect(espace.notes.length).toBe(nombre)
+    expect(espace.notes.find(n => n.id === DEHORS.id).folder).toBe(DEHORS.folder)
+    await rienDeNeufEnClair(ecrits)
+  })
+})
+
+test('la clé tarde : l’entrée est refusée tant qu’elle manque, puis acceptée et chiffrée dès qu’elle arrive', async () => {
+  await avecCoque({ attente: true }, PROTEGE, async ({ page, clic, attendre, ecrits, disque }) => {
+    await page.waitForTimeout(200); await page.clock.runFor(1400)
+    await clic(`folder:${COLLECTION.id}`)
+    await clic('new')
+    expect(await toast(page)).toBe('Clé Hors IA indisponible : impossible de créer une note dans cette collection pour l’instant.')
+    await rienDeNeufEnClair(ecrits)
+    // La fenêtre du Trousseau est validée : la clé arrive, le même geste passe.
+    await page.evaluate(() => { window.__attente = false })
+    await page.clock.runFor(400); await page.waitForTimeout(200); await page.clock.runFor(400)
+    await clic('new')
+    expect(await page.locator('#title').count()).toBe(1)
+    await page.locator('#title').fill('Née avec la clé')
+    await attendre()
+    const espace = await disque()
+    // Tout ce qui est sous Hors IA est maintenant chiffré : la nouvelle note comme celles restées lisibles.
+    expect(espace.notes.filter(n => !n.boxa && (n.noai || n.folder === COLLECTION.id))).toEqual([])
+    expect(JSON.stringify(espace)).not.toContain('Née avec la clé')
+    expect(dechiffrerDepuisDisque(espace, CLE).notes.some(n => n.title === 'Née avec la clé' && n.folder === COLLECTION.id)).toBe(true)
+  })
+})
+
+test('import Notion vers une collection Hors IA : sans clé rien n’est importé ; avec la clé, les notes arrivent chiffrées', async () => {
+  // L'export synthétique a une base « Lectures » : ses lignes vont dans la collection du même nom, ici Hors IA.
+  const LECTURES = JEU.folders.find(f => f.name === 'Lectures')
+  const depart = { ...JEU, prefs: { ...JEU.prefs, start: 'notes' }, folders: JEU.folders.map(c => (c.id === LECTURES.id ? { ...c, noai: true } : c)) }
+  const lisibles = espace => espace.notes.filter(n => !n.boxa && (n.noai || n.folder === LECTURES.id)).map(n => n.id).sort()
+  const dejaLa = lisibles(depart)
+  await avecCoque({ refus: 'Accès au Trousseau refusé.' }, depart, async ({ page, attendre, ecrits, actes, disque }) => {
+    const nombre = (await disque()).notes.length
+    expect(await deposerExport(page)).toBe(true)
+    await page.locator('[data-a="importNotionValider"]').click()
+    await attendre()
+    expect(await toast(page)).toBe('Clé Hors IA indisponible : rien n’a été importé, car des notes iraient dans une collection Hors IA.')
+    expect((await disque()).notes.length).toBe(nombre)
+    // Rien n'a commencé : pas même la copie d'avant import. L'aperçu reste ouvert, on pourra réessayer.
+    expect(await actes()).not.toContain('sauvegarder')
+    expect(await page.locator('#overlay .importe').count()).toBe(1)
+    for (const ecrit of await ecrits()) expect(lisibles(JSON.parse(ecrit))).toEqual(dejaLa)
+  })
+  await avecCoque({}, depart, async ({ page, attendre, disque }) => {
+    const nombre = (await disque()).notes.length
+    await deposerExport(page)
+    await validerImport(page)
+    await attendre()
+    const espace = await disque()
+    expect(espace.notes.length).toBeGreaterThan(nombre)
+    expect(lisibles(espace)).toEqual([])
+    expect(dechiffrerDepuisDisque(espace, CLE).notes.filter(n => n.folder === LECTURES.id).length).toBeGreaterThan(dejaLa.length)
   })
 })
