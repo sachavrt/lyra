@@ -535,4 +535,6 @@ installerGlisser({
   idsAGlisser: (carte) => (selection.a(idDeCarte(carte)) ? idsSelectionnes() : [idDeCarte(carte)]),
   deplacerNotes,
   jeterNotes,
+  // L'espace IA sait ranger des notes dans un projet (sous-pages, note verrouillée…) : on passe par lui.
+  rangerDansProjet: (ids, projet) => ACTIONS['iaGlisserVersProjet']?.({ ids, projet }),
 })

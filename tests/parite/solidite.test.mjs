@@ -266,3 +266,73 @@ test('Lyra au second plan ou sous une fenêtre : la galaxie cesse de tourner, pu
     expect(await bouge()).toBe(true)
   })
 })
+
+// --- Espace IA : glisser-déposer, comme pour les collections ---
+
+// Glisser-déposer avec des événements synthétiques (un seul DataTransfer du début à la fin), comme selection.test.mjs.
+async function glisser(page, source, cible, position = 0.5) {
+  const dt = await page.evaluateHandle(() => new DataTransfer())
+  await source.dispatchEvent('mousedown')
+  await source.dispatchEvent('dragstart', { dataTransfer: dt })
+  const cadre = await cible.boundingBox()
+  const point = { clientX: cadre.x + cadre.width / 2, clientY: cadre.y + cadre.height * position }
+  await cible.dispatchEvent('dragover', { dataTransfer: dt, ...point })
+  const marque = await page.evaluate(() => [...document.querySelectorAll('aside .depot, aside .avant, aside .apres')].map((e) => e.className.match(/depot|avant|apres/)[0]).join(','))
+  await cible.dispatchEvent('drop', { dataTransfer: dt, ...point })
+  await source.dispatchEvent('dragend', { dataTransfer: dt }, { timeout: 300 }).catch(() => {})
+  await page.clock.runFor(500)
+  return marque
+}
+const projet = (page, id) => page.locator(`aside [data-a="iaProjet:${id}"]`)
+
+test('espace IA : glisser une note sur un projet de la barre latérale la range dans ce projet', async () => {
+  await avecLyra(espaceIA(), async ({ page, clic, espace }) => {
+    await clic('espace:ia')
+    await clic('iaNotes')
+    const carte = page.locator('#items > [data-a]', { hasText: 'Arborescence du site' })
+    expect(await glisser(page, carte, projet(page, PROJETS.comete))).toBe('depot')
+    const note = (await espace()).notes.find((n) => n.title === 'Arborescence du site')
+    expect(note.project).toBe(PROJETS.comete)
+    expect(note.space).toBe('ia')
+    expect(await page.locator('#toast').innerText()).toContain('Comète')
+    // On reste sur la liste, et les compteurs de la barre latérale suivent.
+    expect(await page.locator('main h1').first().innerText()).toBe('Toutes les notes IA')
+    expect(await projet(page, PROJETS.boreal).locator('small').innerText()).toBe('1')
+    expect(await projet(page, PROJETS.comete).locator('small').innerText()).toBe('2')
+  })
+})
+
+test('espace IA : une sélection glissée part entière ; la déposer sur son propre projet ne change rien', async () => {
+  await avecLyra(espaceIA(), async ({ page, clic, espace }) => {
+    await clic('espace:ia')
+    await clic('iaProjet:' + PROJETS.atlas)
+    await clic('selMode')
+    for (const titre of ['Plan de la refonte', 'Questions à trancher']) await page.locator('#items > [data-a]', { hasText: titre }).click()
+    await page.clock.runFor(300)
+    await glisser(page, page.locator('#items > [data-a]', { hasText: 'Questions à trancher' }), projet(page, PROJETS.boreal))
+    const notes = (await espace()).notes
+    expect(notes.filter((n) => n.project === PROJETS.boreal).length).toBe(4)
+    expect(notes.find((n) => n.title === 'Questions à trancher').project).toBe(PROJETS.boreal)
+    const avant = JSON.stringify((await espace()).notes.map((n) => [n.id, n.project]))
+    await glisser(page, page.locator('#items > [data-a]').first(), projet(page, PROJETS.atlas))
+    expect(JSON.stringify((await espace()).notes.map((n) => [n.id, n.project]))).toBe(avant)
+  })
+})
+
+test('espace IA : les projets se réordonnent en les glissant dans la barre latérale, comme les collections', async () => {
+  await avecLyra(espaceIA(), async ({ page, clic, espace }) => {
+    await clic('espace:ia')
+    const noms = () => page.locator('aside [data-a^="iaProjet:"] .cut').allInnerTexts()
+    expect(await noms()).toEqual(['Atlas', 'Boréal', 'Comète'])
+    // Comète glissé sur la moitié haute d'Atlas : il passe devant.
+    expect(await glisser(page, projet(page, PROJETS.comete), projet(page, PROJETS.atlas), 0.2)).toBe('avant')
+    expect(await noms()).toEqual(['Comète', 'Atlas', 'Boréal'])
+    expect((await espace()).projects.map((p) => p.name)).toEqual(['Comète', 'Atlas', 'Boréal'])
+    // Sur la moitié basse de Boréal : il passe après.
+    expect(await glisser(page, projet(page, PROJETS.comete), projet(page, PROJETS.boreal), 0.8)).toBe('apres')
+    expect(await noms()).toEqual(['Atlas', 'Boréal', 'Comète'])
+    // L'ordre est celui de la vue d'ensemble aussi.
+    await clic('ia')
+    expect((await espace()).projects.map((p) => p.name)).toEqual(['Atlas', 'Boréal', 'Comète'])
+  })
+})

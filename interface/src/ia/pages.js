@@ -583,6 +583,16 @@ ACTIONS['iaSelProjet'] = () => {
   choisirProjet(tr('Déplacer {notes} vers un projet', { notes: pluriel(notes.length, 'note') }), 'iaDeplacerVers')
 }
 
+// Des notes glissées sur un projet de la barre latérale (vues/glisser.js) : même chemin que la barre flottante.
+// Celles qui y sont déjà ne bougent pas.
+ACTIONS['iaGlisserVersProjet'] = ({ ids, projet: id }) => {
+  const projet = projetParId(id)
+  const notes = ids.map((n) => etat.espace.notes.find((note) => note.id === n)).filter((n) => n && !n.chat && !(espaceDe(n) === 'ia' && n.project === id))
+  if (!projet || !notes.length) return
+  enAttente = { notes, selection: true }
+  deplacerVers(projet)
+}
+
 ACTIONS['iaSelRenvoyer'] = () => {
   const notes = notesSelectionnees().filter(Boolean)
   if (!notes.length) return

@@ -138,5 +138,15 @@
       "Off AI: without the key, a note can no longer enter it unencrypted",
       "Universe: choose the rotation smoothness, smooth (60 frames/s) or light (30)"
     ]
+  },
+  "2.3.5": {
+    "fr": [
+      "Espace IA : glisse une note (ou une sélection) sur un projet de la barre latérale pour l’y ranger",
+      "Espace IA : les projets se réordonnent en les glissant, comme les collections"
+    ],
+    "en": [
+      "AI space: drag a note (or a selection) onto a project in the sidebar to file it there",
+      "AI space: projects can be reordered by dragging, like collections"
+    ]
   }
 }
