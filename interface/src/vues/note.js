@@ -7,6 +7,7 @@ import {
   icone,
   bouton,
   boutonIcone,
+  option,
   champ,
   zonePrincipale,
   normaliser,
@@ -17,6 +18,7 @@ import { etat } from '../etat.js'
 import { tr, localeDates } from '../i18n.js'
 import {
   collectionParId,
+  projetParId,
   notesActives,
   notesLisibles,
   noteParTitre,
@@ -26,11 +28,11 @@ import {
   espaceDe,
   rangementDe,
 } from '../donnees/acces.js'
-import { pastilleAuteur, optionsProjets, marquerVue } from '../ia/base.js'
+import { pastilleAuteur, projets, marquerVue } from '../ia/base.js'
 import { enregistrer, ecrireMaintenant, noteModifiee, oublierCle } from '../donnees/enregistrement.js'
 import { appliquerApparence } from '../reglages.js'
 import { dessinerVolet, boutonVolet, optionsCollections } from './volet.js'
-import { nettoyerVue } from './navigation.js'
+import { nettoyerVue, executer } from './navigation.js'
 import { envoyerMessage, dessinerMessages } from './conversation.js'
 import { dessinerBarreOutils } from '../editeur.js'
 import { demanderCode } from './verrou.js'
@@ -47,6 +49,32 @@ const modele = (nom, dessin, contenu) =>
   })
 
 const titre = (texte) => '<h2>' + texte + '</h2>'
+
+// Où la note est rangée, tel que le dit sa liste : l'identifiant de sa collection ('' : aucune) dans l'espace Notes ;
+// dans l'espace IA, « projet: » suivi de l'identifiant de son projet (rien après : aucun projet). Le préfixe sépare
+// les deux familles d'identifiants.
+const PROJET = 'projet:'
+const rangementChoisi = (note) => (espaceDe(note) === 'ia' ? PROJET + (projetParId(note.project)?.id || '') : note.folder || '')
+
+// La liste « où ranger la note » : les collections de l'espace Notes, puis les projets de l'espace IA.
+// Sans aucun projet, elle ne montre que les collections, comme avant l'espace IA.
+function optionsRangement(note) {
+  let choisi = rangementChoisi(note),
+    sansProjet = choisi === PROJET
+  return (
+    optionsCollections(choisi) +
+    (projets().length || sansProjet
+      ? '<optgroup label="' +
+        tr('Projets') +
+        '">' +
+        projets()
+          .map((p) => option(PROJET + p.id, p.name, choisi))
+          .join('') +
+        (sansProjet ? option(PROJET, tr('Sans projet'), choisi) : '') +
+        '</optgroup>'
+      : '')
+  )
+}
 
 export const MODELES = [
   modele(
@@ -202,7 +230,7 @@ export function ouvrirNote(t, e = null) {
         : '<div class="meta">' +
           pastilleAuteur(t) +
           '<select id="category">' +
-          (espaceDe(t) === 'ia' ? optionsProjets(t.project) : optionsCollections(t.folder)) +
+          optionsRangement(t) +
           '</select>' +
           icone('Tag', 15) +
           champ(
@@ -248,13 +276,21 @@ export function ouvrirNote(t, e = null) {
     return
   }
   ;((un('#category').onchange = (r) => {
-    // Le sélecteur range la note : dans un projet si elle est dans l'espace IA, sinon dans une collection.
-    ;(espaceDe(t) === 'ia' ? (t.project = r.target.value) : (t.folder = r.target.value),
+    let valeur = r.target.value,
+      versProjet = valeur.startsWith(PROJET)
+    if (versProjet || espaceDe(t) === 'ia') {
+      // Vers un projet, ou de l'espace IA vers une collection : le même chemin que « Déplacer vers un projet… »
+      // et « Renvoyer dans Notes » (ia/pages.js), qui demande d'abord quoi faire des sous-pages et rouvre la note.
+      versProjet ? valeur !== PROJET && executer('iaRangerProjet', valeur.slice(PROJET.length)) : executer('iaRangerCollection', valeur)
+      // Une question est posée, ou rien n'a bougé : la liste revient sur le rangement réel de la note.
+      r.target.isConnected && (r.target.value = rangementChoisi(t))
+      return
+    }
+    // Dans l'espace Notes, d'une collection à l'autre.
+    ;((t.folder = valeur),
       noteModifiee(),
       dessinerVolet(),
-      (un('.bar span').textContent = etat.cleNote
-        ? tr('Espace priv\xE9')
-        : rangementDe(t)?.name || (espaceDe(t) === 'ia' ? tr('Espace IA') : tr('Toutes les notes'))),
+      (un('.bar span').textContent = etat.cleNote ? tr('Espace priv\xE9') : rangementDe(t)?.name || tr('Toutes les notes')),
       proposerDeplacement(t))
   }),
     (un('#tags').oninput = (r) => {

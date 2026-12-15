@@ -610,6 +610,8 @@ function deplacerVers(projet, avecSousPages) {
   fermerFenetre()
   const notes = [...attente.notes, ...(avecSousPages ? sousPages : [])]
   const nombre = projet ? deplacerVersProjet(notes, projet) : renvoyerDansNotes(notes)
+  // Renvoyée depuis la liste de la note : elle arrive dans la collection choisie (ses sous-pages, hors de toute collection).
+  if (!projet && note && attente.versCollection) note.folder = attente.versCollection
   if (note) {
     // Note ouverte : si elle est déverrouillée, la réécrire la rechiffre avec sa nouvelle place.
     etat.cleNote ? noteModifiee() : enregistrer()
@@ -641,6 +643,21 @@ ACTIONS['iaDeplacerAvec'] = (oui) => deplacerVers(cibleEnAttente, oui === '1')
 
 ACTIONS['iaRenvoyer'] = () => {
   enAttente = { notes: [etat.note], ouverte: true }
+  deplacerVers(null)
+}
+
+// Depuis la liste « où ranger la note » de la note ouverte (vues/note.js) : dans un projet de l'espace IA,
+// ou dans une collection de l'espace Notes ('' : hors de toute collection).
+ACTIONS['iaRangerProjet'] = (id) => {
+  const projet = projetParId(id)
+  if (!projet || !etat.note || etat.note.chat) return
+  enAttente = { notes: [etat.note], ouverte: true }
+  deplacerVers(projet)
+}
+
+ACTIONS['iaRangerCollection'] = (id) => {
+  if (!etat.note || espaceDe(etat.note) !== 'ia') return
+  enAttente = { notes: [etat.note], ouverte: true, versCollection: collectionParId(id) ? id : '' }
   deplacerVers(null)
 }
 

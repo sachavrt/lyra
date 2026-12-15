@@ -2,7 +2,7 @@
 // écrans communs affichent (sélecteur « Notes | IA », barre latérale, pastilles). Ce module ne dépend pas
 // de la navigation : il peut être importé par volet.js, liste.js, note.js et recherche.js.
 import { etat } from '../etat.js'
-import { echapper, icone, bouton, boutonIcone, option } from '../outils.js'
+import { echapper, icone, bouton, boutonIcone } from '../outils.js'
 import { espaceDe, notesActives, positionEspace } from '../donnees/acces.js'
 import { COULEURS } from '../donnees/exemples.js'
 import { enregistrer } from '../donnees/enregistrement.js'
@@ -119,8 +119,6 @@ export function navigationIA() {
       .join('')
   )
 }
-
-export const optionsProjets = (choisi) => projets().map((p) => option(p.id, p.name, choisi)).join('')
 
 // Ouvrir une note déposée par Claude la marque vue. Pour une note verrouillée, `note` est la copie déchiffrée :
 // le champ en clair de l'exemplaire rangé dans l'espace est mis à jour lui aussi.
