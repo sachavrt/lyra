@@ -120,5 +120,23 @@
       "Drop-down menus: the keyboard returns to the page after a choice, Escape keeps the selection, press-drag-release chooses",
       "The universe uses less memory when you change its settings, its filter or the window size"
     ]
+  },
+  "2.3.4": {
+    "fr": [
+      "Si le fichier de tes notes est abîmé ou introuvable, Lyra propose de reprendre une sauvegarde au lieu de refuser de démarrer",
+      "Une note abîmée ne bloque plus tout l’espace : elle est réparée ou mise de côté, jamais effacée",
+      "Les images collées sont allégées, jusqu’à dix fois, et Réglages → Données affiche le poids de ton espace",
+      "Cadenas : après trois codes faux, trente minutes d’attente",
+      "Hors IA : sans la clé, une note ne peut plus y entrer en clair",
+      "Univers : la fluidité de la rotation se choisit, fluide (60 images/s) ou légère (30)"
+    ],
+    "en": [
+      "If your notes file is damaged or missing, Lyra offers to restore a backup instead of refusing to start",
+      "A damaged note no longer blocks the whole space: it is repaired or set aside, never deleted",
+      "Pasted images are made lighter, up to ten times, and Settings → Data shows the size of your space",
+      "Lock: after three wrong passcodes, a thirty-minute wait",
+      "Off AI: without the key, a note can no longer enter it unencrypted",
+      "Universe: choose the rotation smoothness, smooth (60 frames/s) or light (30)"
+    ]
   }
 }
