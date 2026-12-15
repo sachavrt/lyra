@@ -110,13 +110,15 @@
       "Structure : un fichier modifié n’est plus jamais abandonné sans question (changement d’écran, fermeture de Lyra)",
       "L’Univers se met en veille quand Lyra passe au second plan ou sous une fenêtre : plus de charge inutile",
       "Listes : un filtre d’étiquette ne reste plus coincé sur une liste vide",
-      "Menus déroulants : le clavier revient à la page après un choix, Échap ne défait plus la sélection, appuyer-glisser-relâcher choisit"
+      "Menus déroulants : le clavier revient à la page après un choix, Échap ne défait plus la sélection, appuyer-glisser-relâcher choisit",
+      "L’Univers utilise moins de mémoire quand on change ses réglages, son filtre ou la taille de la fenêtre"
     ],
     "en": [
       "Structure: a modified file is never dropped without asking (changing screens, quitting Lyra)",
       "The universe goes to sleep when Lyra is in the background or under a window: no wasted load",
       "Lists: a tag filter no longer gets stuck on an empty list",
-      "Drop-down menus: the keyboard returns to the page after a choice, Escape keeps the selection, press-drag-release chooses"
+      "Drop-down menus: the keyboard returns to the page after a choice, Escape keeps the selection, press-drag-release chooses",
+      "The universe uses less memory when you change its settings, its filter or the window size"
     ]
   }
 }
