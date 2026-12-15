@@ -76,6 +76,10 @@ export default {
   Recherche: 'Search',
   'Réglages': 'Settings',
   'Gérer mes données et les exemples': 'Manage my data and the examples',
+  // 2.3.4 — fluidité au choix
+  'Fluidité de la rotation': 'Rotation smoothness',
+  'Fluide (60 images/s)': 'Smooth (60 frames/s)',
+  'Légère (30 images/s)': 'Light (30 frames/s)',
   // 2.3.1 — composer la barre du bas
   'Ajouter à la barre du bas': 'Add to the bottom bar',
   'Retirer de la barre du bas': 'Remove from the bottom bar',

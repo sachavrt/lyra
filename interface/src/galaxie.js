@@ -27,8 +27,10 @@ const CADENCE_ECONOME = 125
 // (une sur trois, le rythme de la 1.0) sur un écran à 60 Hz. Elle y revient quand le coût retombe sous 7 ms (16 ms).
 // Au-delà, le dessin n'occupe jamais plus du tiers du temps (une image de 100 ms : toutes les 300 ms au moins),
 // pour que la page réponde toujours aux clics.
-// Jamais plus de 60 images par seconde environ : sur un écran à 120 Hz, une image sur deux.
+// Jamais plus de 60 images par seconde environ : sur un écran à 120 Hz, une image sur deux. Avec la fluidité
+// « légère » (réglage `fps` à 30), jamais plus de 30.
 const PLANCHER = 12
+const PLANCHER_LEGER = 28
 const LOURD = [9, 7, 28]
 const TRES_LOURD = [20, 16, 45]
 // Au-delà de cette taille (en pixels), la poussière reste dessinée par fillRect : un tampon coûterait trop de mémoire.
@@ -209,8 +211,9 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
       (perspective = facteur('depth') * 0.28),
       (econome = !!r.eco),
       (fondAnime = !!r.liveBackdrop && !!r.stars && !r.eco))
-    // Tout ce qui oblige à replacer les notes ou à refaire le fond. La vitesse de rotation n'en fait pas partie.
-    signature = JSON.stringify({ ...r, speed: 0 })
+    // Tout ce qui oblige à replacer les notes ou à refaire le fond. La vitesse et la fluidité de la rotation n'en font
+    // pas partie : elles se lisent à chaque image.
+    signature = JSON.stringify({ ...r, speed: 0, fps: 0 })
   }
 
   // Les plans des formes de la 2.3 déjà calculés pour cette galaxie, par rang de forme.
@@ -820,7 +823,7 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
       if (S == null) S = instant
       else {
         let ecoule = instant - S
-        if (ecoule >= (econome ? CADENCE_ECONOME : tourne ? Math.max(attente, PLANCHER) : CADENCE)) {
+        if (ecoule >= (econome ? CADENCE_ECONOME : tourne ? Math.max(attente, r.fps === 30 ? PLANCHER_LEGER : PLANCHER) : CADENCE)) {
           ;((due = !0), (S = instant), (horloge = instant))
           if (tourne) {
             // L'hélice tourne sur elle-même (autour de l'axe horizontal), les autres formes autour de l'axe vertical.

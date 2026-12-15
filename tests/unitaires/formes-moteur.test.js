@@ -302,6 +302,26 @@ describe('la rotation', () => {
     proches(galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, Array.from({ length: 21 }, (_, k) => k * 50)))
   })
 
+  test('fluidité « légère » : 30 images par seconde au plus, à la même vitesse ; changer de fluidité ne redessine rien', () => {
+    const { banc, galaxie, prefs } = ouvrir([6, 6, 6], { automatic: true, dust: 10, fps: 30 })
+    const instants = Array.from({ length: 61 }, (_, k) => (k * 1000) / 60)
+    let dessinees = 0
+    for (const t of instants) {
+      banc.empreinte()
+      banc.image(t)
+      ;/^0:/.test(banc.empreinte()) || dessinees++
+    }
+    expect(dessinees).toBe(30)
+    proches(galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, Array.from({ length: 21 }, (_, k) => k * 50)))
+    banc.empreinte()
+    prefs.fps = 60
+    galaxie.refresh()
+    expect(banc.empreinte()).toMatch(/^0:/)
+    banc.image(1016.7)
+    banc.image(1033.4)
+    expect(banc.empreinte()).not.toMatch(/^0:/)
+  })
+
   test('après une pause, la rotation reprend où elle en était, sans rattraper le temps passé à l’arrêt', () => {
     const essai = ouvrir([6, 6, 6], { automatic: true, dust: 10 })
     essai.banc.image(0)

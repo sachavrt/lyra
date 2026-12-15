@@ -1,6 +1,6 @@
 // Valeurs de départ : couleurs, réglages par défaut, notes d'exemple, espace vide.
 
-import { DEFAUTS_UNIVERS, BARRE_DEFAUT } from '../univers/reglages.js'
+import { DEFAUTS_UNIVERS, BARRE_DEFAUT, FLUIDITES } from '../univers/reglages.js'
 import EXEMPLES_EN from '../i18n/en/exemples.js'
 
 export const COULEURS = ['#ab8aff', '#5ec8ff', '#ff8eb9', '#ffba70', '#56dfbc', '#7c98ff', '#d5ec77', '#ff8876']
@@ -32,6 +32,7 @@ export const REGLAGES_DEFAUT = {
   lang: 'en',
   ...DEFAUTS_UNIVERS,
   dock: BARRE_DEFAUT, // les formes de la barre du bas de l'Univers (2.3.1)
+  fps: FLUIDITES[0], // la fluidité de la rotation : 60 ou 30 images par seconde (2.3.4)
 }
 
 export const nouvelId = () =>

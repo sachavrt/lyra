@@ -4,7 +4,7 @@ import { tous } from '../outils.js'
 import { COULEURS, REGLAGES_DEFAUT } from './exemples.js'
 import { VUES } from '../vues/volet.js'
 import { migrer } from './version.js'
-import { FORMES, VALEURS_UNIVERS, BORNES_UNIVERS, barreValide } from '../univers/reglages.js'
+import { FORMES, VALEURS_UNIVERS, BORNES_UNIVERS, barreValide, FLUIDITES } from '../univers/reglages.js'
 
 export function nettoyerHtml(t) {
   let e = DOMPurify.sanitize(t, {
@@ -63,6 +63,7 @@ const VALEURS_PERMISES = {
   theme: ['Nuit', 'Graphite', 'Papier'],
   font: ['Inter', 'Helvetica', 'Menlo', 'Georgia'],
   lang: ['en', 'fr'],
+  fps: FLUIDITES,
   ...VALEURS_UNIVERS,
 }
 const BORNES = {

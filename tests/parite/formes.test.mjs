@@ -170,6 +170,26 @@ test('une barre trop longue passe en icônes : elle ne recouvre ni l’aide ni l
   })
 })
 
+test('Personnaliser : la fluidité de la rotation se choisit, fluide (60 images par seconde) ou légère (30)', async () => {
+  await avecLyra({}, async ({ page, clic, attendre, prefs }) => {
+    await clic('custom')
+    const choix = page.locator('#panel select[data-pref="fps"]')
+    expect(await choix.locator('option').allInnerTexts()).toEqual(['Fluide (60 images/s)', 'Légère (30 images/s)'])
+    expect(await choix.inputValue()).toBe('60')
+    expect(await page.locator('#panel label.pref', { has: page.locator('select[data-pref="fps"]') }).innerText()).toContain('Fluidité de la rotation')
+    await choix.selectOption('30')
+    await attendre()
+    expect((await prefs()).fps).toBe(30)
+    // Le panneau reste ouvert et garde le choix.
+    expect(await page.locator('#panel select[data-pref="fps"]').inputValue()).toBe('30')
+  })
+  await avecLyra({ langue: 'en' }, async ({ page, clic }) => {
+    await clic('custom')
+    expect(await page.locator('#panel select[data-pref="fps"] option').allInnerTexts()).toEqual(['Smooth (60 frames/s)', 'Light (30 frames/s)'])
+    expect(await page.locator('#panel label.pref', { has: page.locator('select[data-pref="fps"]') }).innerText()).toContain('Rotation smoothness')
+  })
+})
+
 test('chacune des cinq nouvelles formes se choisit dans le panneau et se dessine sans erreur', async () => {
   await avecLyra({}, async ({ page, clic, prefs, lumiere }) => {
     const vues = []
@@ -251,7 +271,7 @@ test('en anglais, un espace vide invite à créer sa première note', async () =
 
 // --- Personnaliser ---
 
-const REGLAGES_FR = ['Couleurs', 'Poussière d’étoiles', 'Intensité des liens', 'Noms des notes', 'Fond étoilé', 'Rotation à l’ouverture', 'Ambiance', 'Éclat des étoiles', 'Taille des étoiles', 'Écartement des notes', 'Épaisseur des liens', 'Profondeur 3D', 'Vitesse de rotation', 'Fond animé', 'Mode économie d’énergie']
+const REGLAGES_FR = ['Couleurs', 'Poussière d’étoiles', 'Intensité des liens', 'Noms des notes', 'Fond étoilé', 'Rotation à l’ouverture', 'Ambiance', 'Éclat des étoiles', 'Taille des étoiles', 'Écartement des notes', 'Épaisseur des liens', 'Profondeur 3D', 'Vitesse de rotation', 'Fluidité de la rotation', 'Fond animé', 'Mode économie d’énergie']
 // Le libellé d'un réglage : le texte de sa ligne, sans la valeur affichée ni les options de sa liste.
 const libelles = (page) => page.locator('#panel .pref').evaluateAll((lignes) => lignes.map((ligne) => ligne.firstChild.textContent))
 
@@ -336,7 +356,7 @@ test('en anglais : le panneau « Personnaliser »', async () => {
     await clic('custom')
     expect(await page.locator('#panel .popover h2').innerText()).toBe('Customize')
     expect(await libelles(page)).toEqual(REGLAGES_FR.map((nom) => EN[nom]))
-    expect(await libelles(page)).toEqual(['Colors', 'Stardust', 'Link intensity', 'Note names', 'Starry background', 'Rotate on open', 'Mood', 'Star glow', 'Star size', 'Note spacing', 'Link thickness', '3D depth', 'Rotation speed', 'Animated background', 'Low power mode'])
+    expect(await libelles(page)).toEqual(['Colors', 'Stardust', 'Link intensity', 'Note names', 'Starry background', 'Rotate on open', 'Mood', 'Star glow', 'Star size', 'Note spacing', 'Link thickness', '3D depth', 'Rotation speed', 'Rotation smoothness', 'Animated background', 'Low power mode'])
     // Les palettes et les ambiances gardent leur valeur enregistrée ; seul leur libellé est traduit.
     expect(await textes(page, '#panel [data-pref="palette"] option')).toEqual(['Collections', 'Emerald', 'Silver', 'Aurora'])
     expect(await textes(page, '#ambiance option')).toEqual(['Default', 'Quiet night', 'Full glow', 'Minimal'])
@@ -601,7 +621,7 @@ test('les ajouts déclarés au banc sont bien ceux de l’écran : le bouton « 
   for (const cle of ['glow', 'starSize', 'spread', 'linkWidth', 'depth', 'speed', 'liveBackdrop', 'eco']) expect(panneau).toContain(`data-pref="${cle}"`)
   expect(panneau).toContain('id="ambiance"')
   const reste = sansAjouts(panneau)
-  expect(reste).not.toMatch(/data-pref="(glow|starSize|spread|linkWidth|depth|speed|liveBackdrop|eco)"|id="ambiance"|data-a="formes"/)
+  expect(reste).not.toMatch(/data-pref="(glow|starSize|spread|linkWidth|depth|speed|liveBackdrop|eco)"|id="ambiance"|data-a="formes"|data-pref="fps"/)
   // Les réglages de la 1.0 sont toujours là, dans le même ordre.
   expect([...reste.matchAll(/data-pref="(\w+)"/g)].map((m) => m[1])).toEqual(['palette', 'dust', 'lines', 'labels', 'stars', 'automatic'])
   expect(fs.existsSync('tests/parite/reference-2.0/univers-galaxie.png')).toBe(true)

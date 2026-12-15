@@ -278,6 +278,10 @@ export function panneauPersonnaliser() {
     curseurUnivers('linkWidth', tr('Épaisseur des liens')) +
     curseurUnivers('depth', tr('Profondeur 3D')) +
     curseurUnivers('speed', tr('Vitesse de rotation')).replace(/<output>.*?<\/output>/, '<output>' + vitesseLisible(etat.prefs.speed) + '</output>') +
+    reglageChoix('fps', tr('Fluidité de la rotation'), [
+      [60, tr('Fluide (60 images/s)')],
+      [30, tr('Légère (30 images/s)')],
+    ]) +
     reglageCase('liveBackdrop', tr('Fond animé')) +
     reglageCase('eco', tr('Mode économie d’énergie')) +
     '</div>'

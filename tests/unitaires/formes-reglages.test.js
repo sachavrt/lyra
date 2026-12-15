@@ -122,3 +122,14 @@ test('à la lecture d’un espace, une barre valide est gardée (même vide) ; u
   // La barre lue n'est pas celle des réglages par défaut : la changer ne change pas les défauts.
   expect(lire({ dock: 'x' }).dock).not.toBe(REGLAGES_DEFAUT.dock)
 })
+
+// --- La fluidité de la rotation, au choix (2.3.4) ---
+
+test('la fluidité vaut 60 images par seconde par défaut ; 30 est permis, toute autre valeur revient à 60', () => {
+  expect(REGLAGES_DEFAUT.fps).toBe(60)
+  expect(lire({ fps: 30 }).fps).toBe(30)
+  expect(lire({ fps: 60 }).fps).toBe(60)
+  for (const invalide of [45, 0, 120, '30', null]) expect(lire({ fps: invalide }).fps).toBe(60)
+  // Ce n'est pas une affaire de goût : une ambiance n'y touche pas.
+  expect(REGLAGES_AMBIANCE).not.toContain('fps')
+})

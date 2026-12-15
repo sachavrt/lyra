@@ -24,6 +24,10 @@ export const barreValide = (barre) =>
 export const barreDe = (prefs) => [...(barreValide(prefs?.dock) ? prefs.dock : BARRE_DEFAUT)].sort((a, b) => a - b)
 export const basculerBarre = (barre, rang) => (barre.includes(rang) ? barre.filter((autre) => autre !== rang) : [...barre, rang].sort((a, b) => a - b))
 
+// La fluidité de la rotation, au choix de l'utilisateur : 60 images par seconde (fluide) ou 30 (légère, environ
+// moitié moins de charge). Ce n'est ni un curseur ni une affaire de goût : elle ne fait pas partie des ambiances.
+export const FLUIDITES = [60, 30]
+
 // Réglages ajoutés par la 2.3 : valeur par défaut, valeurs permises (listes) et bornes (curseurs).
 // Une valeur par défaut doit redonner exactement le rendu de la 1.0.
 //   glow          éclat des étoiles (halo), en pourcentage du halo de la 1.0
