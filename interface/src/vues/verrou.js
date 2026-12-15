@@ -5,11 +5,44 @@ import { etat } from '../etat.js'
 import { tr } from '../i18n.js'
 import { deriverCle, chiffrerNote, dechiffrerNote } from '../chiffrement.js'
 import { enregistrer } from '../donnees/enregistrement.js'
+import { attenteRestante, essaisRestants, codeFaux, codeJuste } from '../donnees/cadenas.js'
 import { marquerAvantVerrou } from '../donnees/horsia.js'
 import { allerA } from './navigation.js'
 import { ouvrirNote } from './note.js'
 
 let modeCode
+
+// Trois codes faux, puis trente minutes d'attente (donnees/cadenas.js). Le compte vit dans les réglages de l'espace :
+// chaque changement est écrit aussitôt, pour que quitter Lyra ne le remette pas à zéro.
+let minuterieAttente = 0
+const compte = () => etat.prefs.pinEchecs + '/' + etat.prefs.pinJusqua
+
+// Le temps d'attente qui reste avant de pouvoir déverrouiller. Si le délai vient de passer (ou si l'horloge a
+// reculé), les réglages ont changé : ils sont écrits.
+function attente() {
+  let avant = compte(),
+    reste = attenteRestante(etat.prefs)
+  avant !== compte() && enregistrer(!0)
+  return reste
+}
+
+// Met la fenêtre de déverrouillage dans l'état voulu : bloquée, avec le temps restant, tant que l'attente dure ;
+// de nouveau utilisable ensuite. Rien d'autre n'est bloqué : ni les autres notes, ni la note déjà ouverte.
+function montrerAttente() {
+  let champ = un('#pin'),
+    valider = un('[data-a=validate]')
+  clearTimeout(minuterieAttente)
+  if (!champ || etat.genreFenetre !== 'pin' || modeCode !== 'unlock') return !1
+  let reste = attente(),
+    bloquee = reste > 0
+  if (bloquee) {
+    un('.bad').textContent = tr('Trop d’essais. Réessaie dans {n} min.', { n: Math.ceil(reste / 6e4) })
+    // Le temps restant se met à jour tant que la fenêtre est ouverte, et elle se débloque d'elle-même.
+    minuterieAttente = setTimeout(montrerAttente, Math.min(reste, 2e4))
+  } else if (champ.disabled) ((un('.bad').textContent = ''), (champ.disabled = valider.disabled = !1), champ.focus())
+  bloquee && (champ.disabled = valider.disabled = !0)
+  return bloquee
+}
 
 export function demanderCode(t, e) {
   ;((etat.cibleCode = t), (modeCode = e))
@@ -51,6 +84,7 @@ export function demanderCode(t, e) {
     r.oninput = () => {
       ;((r.value = r.value.replace(/\D/g, '')), r.id === 'pin' && r.value.length === 4 && un('#again')?.focus())
     }
+  montrerAttente()
 }
 
 export async function validerCode() {
@@ -59,11 +93,9 @@ export async function validerCode() {
     n = etat.cibleCode,
     r = n.id,
     s = modeCode,
-    o = un('[data-a=validate]'),
-    i = etat.essaisCode[r] || { count: 0, until: 0 }
+    o = un('[data-a=validate]')
   if (!o.disabled) {
-    if (i.until > Date.now())
-      return (e.textContent = tr('R\xE9essaie dans {n} s.', { n: Math.ceil((i.until - Date.now()) / 1e3) }))
+    if (montrerAttente()) return
     if (!/^\d{4}$/.test(t.value)) return (e.textContent = tr('Saisis exactement quatre chiffres.'))
     if (un('#again') && t.value !== un('#again').value) return (e.textContent = tr('Les codes diff\xE8rent.'))
     ;((o.disabled = !0), (e.textContent = tr('V\xE9rification\u2026')))
@@ -72,7 +104,9 @@ export async function validerCode() {
       if (!t.isConnected) return l.key.fill(0)
       if (s === 'unlock') {
         let a = dechiffrerNote(n, l)
-        ;(delete etat.essaisCode[r], ouvrirNote(a, l))
+        // Code juste : le compte des codes faux repart à zéro.
+        ;(etat.prefs.pinEchecs || etat.prefs.pinJusqua) && (codeJuste(etat.prefs), enregistrer())
+        ouvrirNote(a, l)
       } else
         ((etat.espace.notes[etat.espace.notes.findIndex((a) => a.id === r)] = chiffrerNote(marquerAvantVerrou(n), l)),
           l.key.fill(0),
@@ -80,13 +114,19 @@ export async function validerCode() {
           allerA(n.chat ? 'chats' : 'notes'),
           toast(tr('Contenu chiffr\xE9 et verrouill\xE9')))
     } catch {
-      ;(i.count++,
-        (i.until = Date.now() + (i.count >= 4 ? Math.min(6e4, 2e3 * 2 ** (i.count - 4)) : 0)),
-        (etat.essaisCode[r] = i),
-        (e.textContent = s === 'unlock' ? tr('Code incorrect ou fichier illisible.') : tr('Chiffrement impossible.')),
-        (t.value = ''),
-        t.focus(),
-        (o.disabled = !1))
+      ;((t.value = ''), (o.disabled = !1))
+      if (s !== 'unlock') return ((e.textContent = tr('Chiffrement impossible.')), t.focus())
+      // Un code faux de plus, écrit aussitôt. Au troisième, la fenêtre se bloque pour trente minutes.
+      ;(codeFaux(etat.prefs), enregistrer(!0))
+      if (montrerAttente()) return
+      let reste = essaisRestants(etat.prefs)
+      e.textContent =
+        tr('Code incorrect ou fichier illisible.') +
+        ' ' +
+        (reste > 1
+          ? tr('Encore {n} essais avant 30 min d’attente.', { n: reste })
+          : tr('Encore 1 essai avant 30 min d’attente.'))
+      t.focus()
     }
   }
 }

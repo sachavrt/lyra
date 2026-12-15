@@ -335,14 +335,39 @@ describe('en français, rien ne bouge', () => {
 
     note.ouvrirNote(noteDe(ALPHA))
     expect(un('#overlay h2').textContent).toBe('Déverrouiller')
-    for (let essai = 0; essai < 4; essai++) {
-      await saisir('0000')
-      expect(message()).toBe('Code incorrect ou fichier illisible.')
-    }
+    // Trois codes faux, puis trente minutes d'attente : le compte est dans les réglages de l'espace.
     await saisir('0000')
-    expect(message()).toBe('Réessaie dans 2 s.')
-    etat.essaisCode = {}
+    expect(message()).toBe('Code incorrect ou fichier illisible. Encore 2 essais avant 30 min d’attente.')
+    await saisir('0000')
+    expect(message()).toBe('Code incorrect ou fichier illisible. Encore 1 essai avant 30 min d’attente.')
+    expect(etat.prefs.pinEchecs).toBe(2)
+    await saisir('0000')
+    expect(message()).toBe('Trop d’essais. Réessaie dans 30 min.')
+    expect(un('#pin').disabled).toBe(true)
+    expect(un('[data-a=validate]').disabled).toBe(true)
+    expect(etat.prefs.pinJusqua).toBeGreaterThan(Date.now() + 29 * 60e3)
+    // Même le bon code ne passe plus, fenêtre rouverte comprise.
+    un('#pin').value = '1234'
+    await verrou.validerCode()
+    expect(message()).toBe('Trop d’essais. Réessaie dans 30 min.')
+    expect(etat.note?.title).not.toBe('Alpha')
+    note.ouvrirNote(noteDe(ALPHA))
+    expect(message()).toBe('Trop d’essais. Réessaie dans 30 min.')
+    expect(un('#pin').disabled).toBe(true)
+    // Vingt-neuf minutes plus tard : une minute encore. Puis le délai passe : trois nouveaux essais.
+    etat.prefs.pinJusqua = Date.now() + 40e3
+    note.ouvrirNote(noteDe(ALPHA))
+    expect(message()).toBe('Trop d’essais. Réessaie dans 1 min.')
+    etat.prefs.pinJusqua = Date.now() - 1
+    note.ouvrirNote(noteDe(ALPHA))
+    expect(message()).toBe('')
+    expect(un('#pin').disabled).toBe(false)
+    expect(etat.prefs.pinEchecs).toBeUndefined()
+    await saisir('0000')
+    expect(message()).toBe('Code incorrect ou fichier illisible. Encore 2 essais avant 30 min d’attente.')
+    // Un code juste remet le compte à zéro.
     await saisir('1234')
+    expect(etat.prefs.pinEchecs).toBeUndefined()
     expect(etat.note.title).toBe('Alpha')
     expect(un('.bar .cut').textContent).toBe('Espace privé')
     verrou.verrouillerNoteOuverte()
@@ -709,13 +734,16 @@ describe('en anglais', () => {
     expect(un('#overlay p').textContent).toBe('Enter the four-digit passcode for this item.')
     expect(un('#overlay [data-a=validate]').textContent).toBe('Unlock')
     expect(restesFrancais('#overlay', 'header [data-a=close]')).toEqual([])
-    for (let essai = 0; essai < 4; essai++) {
-      await saisir('0000')
-      expect(message()).toBe('Wrong passcode or unreadable file.')
-    }
     await saisir('0000')
-    expect(message()).toBe('Try again in 2 s.')
-    etat.essaisCode = {}
+    expect(message()).toBe('Wrong passcode or unreadable file. 2 tries left before a 30-minute wait.')
+    await saisir('0000')
+    expect(message()).toBe('Wrong passcode or unreadable file. 1 try left before a 30-minute wait.')
+    await saisir('0000')
+    expect(message()).toBe('Too many tries. Try again in 30 min.')
+    expect(un('#pin').disabled).toBe(true)
+    etat.prefs.pinJusqua = Date.now() - 1
+    note.ouvrirNote(noteDe(ALPHA))
+    expect(un('#pin').disabled).toBe(false)
     await saisir('1234')
     expect(etat.note.title).toBe('Alpha')
     expect(un('.bar .cut').textContent).toBe('Private space')

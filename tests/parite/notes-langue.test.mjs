@@ -200,7 +200,7 @@ test('fenêtres de code en anglais : protéger, se tromper, déverrouiller', asy
     await sansFrancais('#overlay', CROIX)
     await page.locator('#pin').fill('0000')
     await page.locator('[data-a=validate]').click()
-    await expect.poll(() => texte('#overlay .bad'), { timeout: 15000 }).toBe('Wrong passcode or unreadable file.')
+    await expect.poll(() => texte('#overlay .bad'), { timeout: 15000 }).toBe('Wrong passcode or unreadable file. 2 tries left before a 30-minute wait.')
     await capture('code-deverrouiller')
     await page.locator('#pin').fill('1234')
     await page.locator('[data-a=validate]').click()

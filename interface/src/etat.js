@@ -13,7 +13,6 @@ export const etat = {
   vueRetour: 'notes',
   filtreTexte: '',
   derniereActivite: Date.now(),
-  essaisCode: {},
   presentation: 'grid',
   filtreEtiquette: '',
   ongletReglages: 'Apparence',
