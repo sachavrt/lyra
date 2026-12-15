@@ -5,6 +5,7 @@
 import { tr } from './i18n.js'
 import { FORMES } from './univers/reglages.js'
 import { hasardSeme, placer } from './univers/formes.js'
+import { poserGrain, rvb } from './univers/grains.js'
 
 const TAU = 2 * Math.PI
 
@@ -12,9 +13,22 @@ const cos = Math.cos
 
 const sin = Math.sin
 
-// Une image toutes les 42 ms en temps normal, toutes les 125 ms en mode économie d'énergie.
+// La rotation automatique suit le temps écoulé : à ×1, le pas de la 1.0 (0,0023 radian) toutes les 50 ms. C'est
+// exactement ce que donnait la 1.0 sur un écran à 60 Hz (elle attendait 42 ms entre deux images, soit trois
+// rafraîchissements) ; la vitesse est donc la même, mais chaque rafraîchissement de l'écran est dessiné.
+const PAS = 0.0023
+const PERIODE = 50
+// Après un trou (fenêtre masquée, machine occupée), on ne rattrape pas plus que ce temps d'un coup.
+const RATTRAPAGE = 250
+// Sans rotation (fond animé seul), une image toutes les 42 ms suffit ; en mode économie d'énergie, toutes les 125 ms.
 const CADENCE = 42
 const CADENCE_ECONOME = 125
+// Garde-fou : si une image coûte plus de 9 ms à dessiner (20 ms), la rotation n'en dessine plus qu'une sur deux
+// (une sur trois, le rythme de la 1.0) sur un écran à 60 Hz. Elle y revient quand le coût retombe sous 7 ms (16 ms).
+const LOURD = [9, 7, 28]
+const TRES_LOURD = [20, 16, 45]
+// Au-delà de cette taille (en pixels), la poussière reste dessinée par fillRect : un tampon coûterait trop de mémoire.
+const PIXELS_MAX = 9e6
 // Durée du fondu quand des notes apparaissent ou disparaissent (montrer).
 const FONDU = 220
 // Le fond animé : trois couches d'étoiles qui dérivent et scintillent chacune à son rythme.
@@ -46,8 +60,39 @@ function disque(t, e, n, r, s) {
   ;((t.fillStyle = s), t.beginPath(), t.arc(e, n, r, 0, TAU), t.fill())
 }
 
+// Les halos pré-dessinés. Un halo est toujours le même dégradé rond, à la taille et à la teinte près : sur un vrai
+// contexte 2D (voir `rapides`), il est peint une fois par teinte dans une image, puis posé à la bonne taille.
+// Poser une image coûte bien moins que calculer un dégradé, et il y a plusieurs halos par étoile à chaque image.
+// L'image est un dégradé un peu plus fin que celui que le système calcule pour un petit halo : au cœur d'une étoile,
+// quelques points diffèrent de la 1.0 d'au plus 6 % de luminosité (tests/parite/formes.test.mjs le borne).
+const rapides = new WeakSet()
+const halos = new Map()
+const RAYON_HALO = 128
+function haloDe(teinte) {
+  let image = halos.get(teinte)
+  if (!image) {
+    // Les teintes sont celles des collections et des palettes : quelques dizaines au plus.
+    halos.size > 96 && halos.clear()
+    image = document.createElement('canvas')
+    image.width = image.height = RAYON_HALO * 2
+    image.teinte = teinte
+    let c = image.getContext('2d'),
+      a = c.createRadialGradient(RAYON_HALO, RAYON_HALO, 0, RAYON_HALO, RAYON_HALO, RAYON_HALO)
+    ;(a.addColorStop(0, teinte),
+      a.addColorStop(0.24, teinte + '88'),
+      a.addColorStop(0.58, teinte + '31'),
+      a.addColorStop(1, teinte + '00'),
+      (c.fillStyle = a),
+      c.fillRect(0, 0, RAYON_HALO * 2, RAYON_HALO * 2))
+    halos.set(teinte, image)
+  }
+  return image
+}
+
 function lueur(t, e, n, r, s, o = 1, i = 1, l = 0) {
   ;(t.save(), t.translate(e, n), t.rotate(l), t.scale(1, i), (t.globalAlpha *= o))
+  // Un halo très aplati (les branches d'un éclat) reste un dégradé : réduire une image à ce point en brouille le trait.
+  if (rapides.has(t) && i > 0.3) return (t.drawImage(haloDe(s), -r, -r, r * 2, r * 2), t.restore())
   let a = t.createRadialGradient(0, 0, 0, 0, 0, r)
   ;(a.addColorStop(0, s),
     a.addColorStop(0.24, s + '88'),
@@ -81,7 +126,8 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     b,
     x,
     v = 0,
-    S = 0,
+    // L'instant de la dernière image animée (null : l'animation repart, voir image).
+    S = null,
     A = !1,
     _ = [],
     B = [],
@@ -99,8 +145,16 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     poussiere = r.dust,
     ecartement = 1,
     perspective = 0.28,
-    cadence = CADENCE,
+    econome = !1,
     fondAnime = !1,
+    // Le coût moyen d'une image en rotation, et l'attente entre deux images qu'il impose (voir image).
+    cout = null,
+    attente = 0,
+    // La poussière en pixels : le fond lu une fois (ciel), et l'image posée à chaque dessin (tampon). Voir preparerPixels.
+    ciel = null,
+    tampon = null,
+    // L'opacité que le pinceau avait gardée du dernier grain, au moment de dessiner le halo de chaque note (voir nebuleuses).
+    voiles = [],
     horloge = 0,
     couches = [],
     signature = '',
@@ -125,13 +179,17 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
   const sansTitre = tr('Sans titre')
   // Un réglage en pourcentage, ramené à un facteur : 100 (ou absent) vaut 1, et multiplier par 1 ne change rien au dessin.
   const facteur = (cle) => (r[cle] ?? 100) / 100
+  // L'horloge qui mesure le coût d'un dessin (un essai en donne une fausse).
+  const chrono = retours.chrono || (() => performance.now())
+  // Un vrai contexte 2D (pas la fausse toile des essais) : halos pré-dessinés et poussière en pixels.
+  const vraiContexte = typeof CanvasRenderingContext2D == 'function' && o instanceof CanvasRenderingContext2D
 
   function lireReglages() {
     ;((N = r.shape),
       (poussiere = r.eco ? 0 : r.dust),
       (ecartement = facteur('spread')),
       (perspective = facteur('depth') * 0.28),
-      (cadence = r.eco ? CADENCE_ECONOME : CADENCE),
+      (econome = !!r.eco),
       (fondAnime = !!r.liveBackdrop && !!r.stars && !r.eco))
     // Tout ce qui oblige à replacer les notes ou à refaire le fond. La vitesse de rotation n'en fait pas partie.
     signature = JSON.stringify({ ...r, speed: 0 })
@@ -239,6 +297,28 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
   // Le fond (ciel, étoiles lointaines, nébuleuse de la galaxie) est peint une fois dans `fond` ; la poussière
   // en 3D est tirée ici aussi, puis projetée à chaque image.
   function peindreFond() {
+    ;(peindreCiel(), preparerPixels())
+  }
+
+  // La poussière en pixels. Sur un vrai contexte 2D, le fond est lu une fois ; à chaque image, on en repart, on y
+  // ajoute tous les grains (poussière de la forme, nébuleuses des notes) et on pose le tout d'un coup. Les grains
+  // s'ajoutent à la lumière déjà là, comme le faisait fillRect en mode « lighter » : l'image est la même.
+  function preparerPixels() {
+    ciel = tampon = null
+    let largeur = toile.width,
+      hauteur = toile.height
+    if (!vraiContexte || !poussiere || !largeur || !hauteur || largeur * hauteur > PIXELS_MAX) return
+    try {
+      let lu = l.getImageData(0, 0, largeur, hauteur)
+      if (lu.data.length !== largeur * hauteur * 4) return
+      ;((tampon = o.createImageData(largeur, hauteur)), (ciel = lu.data))
+      for (let grain of _) grain.c = rvb(grain.color)
+    } catch {
+      ciel = tampon = null
+    }
+  }
+
+  function peindreCiel() {
     let U = r.palette === '\xC9meraude',
       ae = r.palette === 'Argent',
       De = r.palette === 'Aurore',
@@ -362,11 +442,87 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     }
   }
 
+  // La poussière de la forme, posée dans le tampon : la même projection et la même taille que par fillRect.
+  function poussiereEnPixels(U) {
+    let pixels = tampon.data,
+      largeur = toile.width,
+      hauteur = toile.height,
+      cm = cos(m),
+      sm = sin(m),
+      cp = cos(p),
+      sp = sin(p),
+      gros = Math.min(2.6, Math.max(1, U / 375))
+    for (let $ of _) {
+      let ae = $.x * cm - $.z * sm,
+        De = $.x * sm + $.z * cm,
+        j = $.y * cp - De * sp,
+        Re = 1 / Math.max(0.3, 1 - (De * cp + $.y * sp) * perspective),
+        K = f + u * ae * Re * y,
+        Z = h + u * j * Re * y
+      if (K < 0 || K > a || Z < 0 || Z > c) continue
+      let be = $.r * Re * gros
+      poserGrain(pixels, largeur, hauteur, K * d, Z * d, be * d, $.c[0], $.c[1], $.c[2], $.o)
+    }
+  }
+
+  // La nébuleuse de chaque note : un halo et un semis de grains, tirés d'une suite toujours identique.
+  // Par fillRect, halos et semis se dessinent ensemble. En pixels, le semis est posé d'abord (dans le tampon),
+  // les halos sont dessinés ensuite : tout s'additionne, l'ordre ne change pas l'image.
+  // Une particularité de la 1.0 est gardée : le pinceau garde l'opacité du dernier grain d'une note, et le halo de
+  // la note suivante en est atténué d'autant. En pixels, cette opacité est notée au passage du semis (voiles).
+  function nebuleuses(ae, U, halos, semis) {
+    let $ = hasardSautable(718),
+      K = poussiere / 100,
+      Z = N === 2 ? 1.4 : 1,
+      pixels = tampon?.data,
+      largeur = toile.width,
+      hauteur = toile.height,
+      voile = 1
+    halos && o.save()
+    for (let X = 0; X < ae.length; X++) {
+      let [be, ke, Oe] = ae[X],
+        q = B[X].g.color,
+        ue = !B[X].j,
+        Q = (ue ? 0.158 : 0.068) * Z * U * Oe
+      if (be < -Q || be > a + Q || ke < -Q || ke > c + Q) continue
+      let Ie = (ue ? 850 : 155) * K * Math.min(1, 80 / B.length),
+        Pe = X * 12,
+        opacite = filtre ? B[X].a : 1
+      if (!opacite) {
+        semis && $.sauter(4 * Math.ceil(Ie))
+        continue
+      }
+      halos && (pixels && (o.globalAlpha = voiles[X]), lueur(o, be, ke, Q, q, (ue ? 0.31 : 0.21) * K * opacite, 0.65, -0.4))
+      if (!semis) continue
+      let teinte = pixels && rvb(q)
+      pixels ? (voiles[X] = voile) : (o.fillStyle = q)
+      for (let At = 0; At < Ie; At++) {
+        let po = $() ** 1.45 * Q,
+          Wt = $() * TAU,
+          mo = po * cos(Wt),
+          ps = po * sin(Wt) * 0.56,
+          zi = $() ** 5,
+          alpha = (0.22 + $() * 0.68) * opacite,
+          ms = (0.45 + zi * 1.36) * Math.sqrt(y),
+          gx = be + mo * cos(Pe) - ps * sin(Pe),
+          gy = ke + ps * cos(Pe) + mo * sin(Pe)
+        if (pixels) (poserGrain(pixels, largeur, hauteur, gx * d, gy * d, ms * d, teinte[0], teinte[1], teinte[2], alpha), (voile = alpha))
+        else ((o.globalAlpha = alpha), o.fillRect(gx, gy, ms, ms))
+      }
+    }
+    halos && o.restore()
+  }
+
   function dessiner() {
-    ;((o.globalAlpha = 1),
-      (o.globalCompositeOperation = 'source-over'),
-      o.drawImage(fond, 0, 0, a, c),
-      (o.globalCompositeOperation = 'lighter'))
+    let U = u * y,
+      ae = B.map(projeter),
+      semis = poussiere && N !== 1 && B.length
+    ;((o.globalAlpha = 1), (o.globalCompositeOperation = 'source-over'))
+    if (tampon) {
+      // On repart du fond, on y pose tous les grains, et l'image part d'un coup.
+      ;(tampon.data.set(ciel), poussiereEnPixels(U), semis && nebuleuses(ae, U, !1, !0), o.putImageData(tampon, 0, 0))
+    } else o.drawImage(fond, 0, 0, a, c)
+    o.globalCompositeOperation = 'lighter'
     // Fond animé : chaque couche d'étoiles dérive lentement (elle reboucle d'un bord à l'autre) et bat à son rythme.
     for (let couche of couches) {
       let secondes = horloge / 1e3,
@@ -376,13 +532,12 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
         o.drawImage(couche.calque, decalage - a, 0, a, c))
     }
     couches.length && (o.globalAlpha = 1)
-    let U = u * y,
-      // Les réglages de la 2.3 qui ne changent que le trait : relus à chaque image, ils valent 1 par défaut.
-      halo = facteur('glow'),
+    // Les réglages de la 2.3 qui ne changent que le trait : relus à chaque image, ils valent 1 par défaut.
+    let halo = facteur('glow'),
       taille = facteur('starSize'),
       epaisseur = facteur('linkWidth')
     if (poussiere) {
-      for (let $ of _) {
+      for (let $ of tampon ? [] : _) {
         let [K, Z, X] = projeter($)
         if (K < 0 || K > a || Z < 0 || Z > c) continue
         let be = $.r * X * Math.min(2.6, Math.max(1, U / 375))
@@ -410,40 +565,7 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
         eclat(o, f, h, 0.125 * U, '#ffeaff')
       }
     }
-    let ae = B.map(projeter)
-    if (poussiere && N !== 1 && B.length) {
-      // La nébuleuse de chaque note : un halo et un semis de grains, tirés d'une suite toujours identique.
-      let $ = hasardSautable(718),
-        K = poussiere / 100,
-        Z = N === 2 ? 1.4 : 1
-      o.save()
-      for (let X = 0; X < ae.length; X++) {
-        let [be, ke, Oe] = ae[X],
-          q = B[X].g.color,
-          ue = !B[X].j,
-          Q = (ue ? 0.158 : 0.068) * Z * U * Oe
-        if (be < -Q || be > a + Q || ke < -Q || ke > c + Q) continue
-        let Ie = (ue ? 850 : 155) * K * Math.min(1, 80 / B.length),
-          Pe = X * 12,
-          opacite = filtre ? B[X].a : 1
-        if (!opacite) {
-          $.sauter(4 * Math.ceil(Ie))
-          continue
-        }
-        ;(lueur(o, be, ke, Q, q, (ue ? 0.31 : 0.21) * K * opacite, 0.65, -0.4), (o.fillStyle = q))
-        for (let At = 0; At < Ie; At++) {
-          let po = $() ** 1.45 * Q,
-            Wt = $() * TAU,
-            mo = po * cos(Wt),
-            ps = po * sin(Wt) * 0.56,
-            zi = $() ** 5
-          o.globalAlpha = (0.22 + $() * 0.68) * opacite
-          let ms = (0.45 + zi * 1.36) * Math.sqrt(y)
-          o.fillRect(be + mo * cos(Pe) - ps * sin(Pe), ke + ps * cos(Pe) + mo * sin(Pe), ms, ms)
-        }
-      }
-      o.restore()
-    }
+    semis && nebuleuses(ae, U, !0, !tampon)
     // Le halo de chaque amas, tant qu'une de ses notes est visible.
     let opaciteAmas = filtre ? new Map() : null
     if (filtre) for (let $ of B) $.amas && opaciteAmas.set($.amas, Math.max(opaciteAmas.get($.amas) || 0, $.a))
@@ -574,6 +696,10 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
       (toile.width = a * d),
       (toile.height = c * d),
       o.setTransform(d, 0, 0, d, 0, 0),
+      vraiContexte && rapides.add(o),
+      // Le dessin a changé (taille, réglages) : son coût se mesure à nouveau.
+      (cout = null),
+      (attente = 0),
       peindreFond(),
       dessiner())
   }
@@ -636,21 +762,43 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     return !1
   }
 
-  // Une image : la rotation automatique (et le fond animé) avancent à la cadence, un fondu à chaque image.
+  // Une image. La rotation automatique avance du temps écoulé depuis l'image précédente, à chaque rafraîchissement
+  // de l'écran ; le fond animé seul et le mode économie d'énergie gardent une cadence lente ; un fondu avance à chaque image.
   function image(instant) {
     v = 0
     let fondu = fonduEnCours
     fondu && avancerFondu(instant)
     if (V || fondAnime || fonduEnCours) v = requestAnimationFrame(image)
-    let due = (V || fondAnime) && !(instant - S < cadence || b || (x && !fondAnime) || document.hidden)
-    if (due) {
-      ;((S = instant), (horloge = instant))
-      // En mode économie d'énergie, moins d'images : chacune tourne davantage, la vitesse reste la même.
-      // L'hélice tourne sur elle-même (autour de l'axe horizontal), les autres formes autour de l'axe vertical.
-      let pas = 0.0023 * (r.speed ?? 1) * (cadence / CADENCE)
-      V && !x && (vue.axe === 'x' ? (p += pas) : (m += pas))
-    }
-    ;(due || fondu) && dessiner()
+    let due = !1,
+      tourne = V && !x
+    if ((V || fondAnime) && !(b || (x && !fondAnime) || document.hidden)) {
+      // Première image après un arrêt : l'horloge repart d'ici, rien ne bouge encore.
+      if (S == null) S = instant
+      else {
+        let ecoule = instant - S
+        if (ecoule > 0 && ecoule >= (econome ? CADENCE_ECONOME : tourne ? attente : CADENCE)) {
+          ;((due = !0), (S = instant), (horloge = instant))
+          if (tourne) {
+            // L'hélice tourne sur elle-même (autour de l'axe horizontal), les autres formes autour de l'axe vertical.
+            let pas = PAS * (r.speed ?? 1) * (Math.min(ecoule, RATTRAPAGE) / PERIODE)
+            vue.axe === 'x' ? (p += pas) : (m += pas)
+          }
+        }
+      }
+    } else S = null
+    if (due && tourne && !econome) {
+      // Garde-fou : le coût moyen d'une image décide du rythme (voir LOURD). La vitesse, elle, ne change pas.
+      let debut = chrono()
+      dessiner()
+      let duree = chrono() - debut
+      cout = cout == null ? duree : cout * 0.9 + duree * 0.1
+      attente =
+        cout > TRES_LOURD[0] || (attente === TRES_LOURD[2] && cout > TRES_LOURD[1])
+          ? TRES_LOURD[2]
+          : cout > LOURD[0] || (attente >= LOURD[2] && cout > LOURD[1])
+            ? LOURD[2]
+            : 0
+    } else (due || fondu) && dessiner()
   }
   function lancer() {
     v ||= requestAnimationFrame(image)
@@ -688,7 +836,7 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
         V || fondAnime || fonduEnCours ? lancer() : arreter()
       },
       play() {
-        return ((V = !V), V || fondAnime || fonduEnCours ? lancer() : arreter(), V)
+        return ((V = !V), (S = null), V || fondAnime || fonduEnCours ? lancer() : arreter(), V)
       },
       // Ne montre que les notes dont l'identifiant est dans `ids` (un Set), ou toutes si `ids` est null.
       // Les autres ne sont ni dessinées ni cliquables, leurs liens non plus. Les positions ne changent pas.

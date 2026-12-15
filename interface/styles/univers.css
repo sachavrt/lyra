@@ -3,3 +3,12 @@
 .formes .nav{font-size:13px}
 /* Le panneau « Personnaliser » a plus de réglages : il défile, et s'arrête au-dessus du zoom au lieu de passer devant. */
 #panel .popover{max-height:calc(100% - 182px)}
+
+/* 2.3.1 — Composer la barre du bas : au bout de chaque ligne du panneau « Formes », un + ou un −. */
+.formes .ligne{display:flex;align-items:center;gap:4px}
+.formes .ligne .nav{flex:1;width:auto}
+.formes .ligne .ib{flex:none;width:30px;min-width:30px;height:30px;min-height:30px}
+.formes .ligne .ib:hover{color:var(--fg)}
+.formes>small{display:block;margin:12px 2px 0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* Une barre trop longue : seule la forme affichée garde son nom. */
+#dock.compact button:not(.ib):not(.on){width:36px;padding:0;gap:0;font-size:0}

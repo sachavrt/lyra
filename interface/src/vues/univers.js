@@ -8,7 +8,7 @@ import { notesLisibles, collectionParId, projetParId, liensDe, titreDe, texteDe 
 import { rangementUnivers, groupesUnivers, filtreUniversValide, filtrerUnivers } from '../donnees/univers.js'
 import { REGLAGES_DEFAUT } from '../donnees/exemples.js'
 import { enregistrer } from '../donnees/enregistrement.js'
-import { FORMES, BORNES_UNIVERS, PAS_UNIVERS, AMBIANCES, valeursAmbiance, ambianceCourante } from '../univers/reglages.js'
+import { FORMES, BORNES_UNIVERS, PAS_UNIVERS, AMBIANCES, valeursAmbiance, ambianceCourante, barreDe, basculerBarre } from '../univers/reglages.js'
 import { enTete, optionsCollections, dessinerVolet } from './volet.js'
 import { appliquerApparence, reglageCurseur, reglageCase, reglageChoix } from '../reglages.js'
 import { nettoyerVue, ACTIONS } from './navigation.js'
@@ -51,11 +51,44 @@ function brancherActions() {
   ACTIONS['forme'] = (rang) => {
     ;((etat.prefs.shape = Number(rang)), enregistrer(), afficherUnivers(), panneauFormes())
   }
+  // + ou − dans le panneau « Formes » : la forme entre dans la barre du bas, ou en sort. Seule la barre est
+  // redessinée : la galaxie, son zoom et sa rotation ne bougent pas.
+  ACTIONS['barre'] = (rang) => {
+    etat.prefs.dock = basculerBarre(barreDe(etat.prefs), Number(rang))
+    ;(enregistrer(), (un('#dock').innerHTML = barreDuBas()), ajusterBarre(), panneauFormes())
+  }
   // Lecture / pause : l'état de l'écran change, le réglage « Rotation à l'ouverture » n'est pas touché.
   ACTIONS['play'] = () => {
     ;((etat.rotation = etat.galaxie.play()), (un('[data-a=play]').innerHTML = icone(etat.rotation ? 'Pause' : 'Play')))
   }
 }
+
+// La barre du bas : un bouton par forme choisie (par défaut les trois de la 1.0), puis « Formes », qui ouvre la
+// liste des huit et s'allume quand la forme affichée n'a pas son bouton, puis la rotation et le recentrage.
+function barreDuBas() {
+  let barre = barreDe(etat.prefs)
+  return (
+    barre.map((rang) => bouton('shape:' + rang, FORMES[rang][0], trv(FORMES[rang][1]), etat.prefs.shape === rang ? 'on' : '')).join('') +
+    bouton('formes', 'Shapes', tr('Formes'), barre.includes(etat.prefs.shape) ? '' : 'on') +
+    '<i></i>' +
+    boutonIcone('play', etat.rotation ? 'Pause' : 'Play', tr('Rotation automatique')) +
+    boutonIcone('reset', 'Scan', tr('Recentrer'))
+  )
+}
+
+// Une barre trop longue pour tenir entre l'aide et le zoom passe en icônes : seule la forme affichée garde son nom,
+// les autres le disent au survol. La barre d'origine n'est pas touchée.
+function ajusterBarre() {
+  let barre = un('#dock')
+  if (!barre) return
+  barre.classList.remove('compact')
+  for (let b of barre.querySelectorAll('button:not(.ib)')) b.removeAttribute('title')
+  let bords = Math.max(un('.zoom')?.offsetWidth || 0, un('.tip')?.offsetWidth || 0) + 56
+  if (barreDe(etat.prefs).length <= 3 || barre.offsetWidth <= zonePrincipale.clientWidth - 2 * bords) return
+  barre.classList.add('compact')
+  for (let b of barre.querySelectorAll('button:not(.ib)')) b.title = b.textContent
+}
+window.addEventListener('resize', ajusterBarre)
 
 export function dessinerUnivers() {
   ;((zonePrincipale.className = 'sky'), filtreUniversValide(etat.espace, etat.filtreUnivers) || (etat.filtreUnivers = ''))
@@ -116,14 +149,7 @@ export function dessinerUnivers() {
       pluriel(t.length, 'note') + '   \xB7   ' + pluriel(e.length, 'lien'),
     ) +
     '<div id="dock" class="glass">' +
-    // Les trois formes de la 1.0 gardent leur bouton ; les suivantes se choisissent dans le panneau « Formes ».
-    FORMES.slice(0, 3)
-      .map(([o, i], l) => bouton('shape:' + l, o, trv(i), etat.prefs.shape === l ? 'on' : ''))
-      .join('') +
-    bouton('formes', 'Shapes', tr('Formes'), etat.prefs.shape > 2 ? 'on' : '') +
-    '<i></i>' +
-    boutonIcone('play', etat.rotation ? 'Pause' : 'Play', tr('Rotation automatique')) +
-    boutonIcone('reset', 'Scan', tr('Recentrer')) +
+    barreDuBas() +
     '</div><div class="zoom glass">' +
     boutonIcone('out', 'Minus', tr('Réduire')) +
     bouton('reset', '', tr('{n} %', { n: 100 }), 'percent') +
@@ -149,7 +175,7 @@ export function dessinerUnivers() {
       enter: entrerDansLaCollection,
       rotation: etat.rotation,
     })))
-  brancherExploration()
+  ;(brancherExploration(), ajusterBarre())
 }
 
 // Redessine l'Univers sans le quitter : la rotation garde son état (en marche ou en pause).
@@ -190,16 +216,28 @@ export function apercuNote(t) {
     '</div>'
 }
 
-// La liste des huit formes, dans le panneau : la forme courante est marquée.
+// La liste des huit formes, dans le panneau : la forme courante est marquée. Au bout de chaque ligne, un − retire
+// la forme de la barre du bas si elle y est, un + l'y ajoute.
 export function panneauFormes() {
+  let barre = barreDe(etat.prefs)
   un('#panel').innerHTML =
     '<div class="popover formes"><header><h2>' +
     tr('Formes') +
     '</h2>' +
     boutonIcone('dismiss', 'X', tr('Fermer'), 'push') +
     '</header>' +
-    FORMES.map(([o, i], l) => bouton('forme:' + l, o, trv(i), 'nav' + (etat.prefs.shape === l ? ' chosen' : ''))).join('') +
-    '</div>'
+    FORMES.map(
+      ([o, i], l) =>
+        '<div class="ligne">' +
+        bouton('forme:' + l, o, trv(i), 'nav' + (etat.prefs.shape === l ? ' chosen' : '')) +
+        (barre.includes(l)
+          ? boutonIcone('barre:' + l, 'Minus', tr('Retirer de la barre du bas'))
+          : boutonIcone('barre:' + l, 'Plus', tr('Ajouter à la barre du bas'))) +
+        '</div>',
+    ).join('') +
+    '<small>' +
+    tr('+ ajoute une forme à la barre du bas, − la retire.') +
+    '</small></div>'
 }
 
 // Un curseur de la 2.3 : ses bornes et son pas viennent de univers/reglages.js.

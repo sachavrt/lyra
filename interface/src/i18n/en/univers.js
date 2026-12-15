@@ -76,4 +76,8 @@ export default {
   Recherche: 'Search',
   'Réglages': 'Settings',
   'Gérer mes données et les exemples': 'Manage my data and the examples',
+  // 2.3.1 — composer la barre du bas
+  'Ajouter à la barre du bas': 'Add to the bottom bar',
+  'Retirer de la barre du bas': 'Remove from the bottom bar',
+  '+ ajoute une forme à la barre du bas, − la retire.': '+ adds a shape to the bottom bar, − removes it.',
 }

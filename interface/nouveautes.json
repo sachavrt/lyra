@@ -82,5 +82,19 @@
       "Lyra speaks English and French: Settings → Appearance → Language",
       "AI space: dropped files accept English keys, and so does the reader tool"
     ]
+  },
+  "2.3.1": {
+    "fr": [
+      "L’Univers tourne de façon fluide à toutes les vitesses, jusqu’à 60 images par seconde",
+      "Formes : un + ajoute une forme à la barre du bas, un − la retire",
+      "Menus déroulants redessinés aux couleurs de Lyra",
+      "Une note se range dans un projet de l’espace IA depuis son menu de collection"
+    ],
+    "en": [
+      "The universe rotates smoothly at every speed, up to 60 frames per second",
+      "Shapes: a + adds a shape to the bottom bar, a − removes it",
+      "Drop-down menus redesigned in Lyra’s style",
+      "File a note into an AI-space project from its collection menu"
+    ]
   }
 }

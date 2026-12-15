@@ -41,8 +41,8 @@ test('les champs inconnus survivent à lire → écrire', () => {
               notes: [{ id: ID(2), title: 't', tags: [], body: '', folder: '', edited: 1, plusTard: [1, 2], source: { type: 'notion', id: 'n' } }] }
   // Seuls ajouts : la langue, qu'un espace d'avant la traduction n'avait pas (il était en français), la rotation
   // à l'ouverture de l'Univers, activée une fois par la 2.3 (donnees/version.js), et les réglages de l'Univers
-  // de la 2.3, à leur valeur par défaut (celle qui redonne le rendu de la 1.0).
-  expect(JSON.parse(JSON.stringify(lireEspace(JSON.stringify(e))))).toEqual({ ...e, prefs: { ...e.prefs, lang: 'fr', automatic: true, rotation23: true, ...DEFAUTS_UNIVERS } })
+  // de la 2.3, à leur valeur par défaut (celle qui redonne le rendu de la 1.0), dont la barre du bas (2.3.1).
+  expect(JSON.parse(JSON.stringify(lireEspace(JSON.stringify(e))))).toEqual({ ...e, prefs: { ...e.prefs, lang: 'fr', automatic: true, rotation23: true, ...DEFAUTS_UNIVERS, dock: [0, 1, 2] } })
 })
 
 test('une valeur de réglage inconnue revient au réglage par défaut au lieu de bloquer l’ouverture', () => {

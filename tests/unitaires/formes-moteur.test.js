@@ -6,19 +6,20 @@ import path from 'node:path'
 import { installerToile, parcours, jeuDeNotes, ETALONS, REGLAGES_1_0 } from './formes-toile.js'
 import { creerGalaxie } from '../../interface/src/galaxie.js'
 import { DEFAUTS_UNIVERS, FORMES } from '../../interface/src/univers/reglages.js'
+import { poserGrain, rvb } from '../../interface/src/univers/grains.js'
 import { etat } from '../../interface/src/etat.js'
 
 // Les empreintes de ce que dessinait le moteur de la 1.0 (commit 8a3f0a0), relevées avec le même parcours :
 // ouverture, survol, zoom, rotation à la souris, rotation automatique, réglage changé, pour les trois formes d'origine.
-// Pour les refaire : passer `parcours` sur l'ancien galaxie.js (git show 8a3f0a0:interface/src/galaxie.js).
+// Pour les refaire : passer `parcours` sur le galaxie.js de la 1.0 (gardé hors du dépôt, avec l'historique d'avant publication).
 const ETALON = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'formes-etalon.json'), 'utf8'))
 
 beforeEach(() => {
   etat.prefs = { lang: 'fr' }
 })
 
-function ouvrir(tailles, reglages = {}, retours = {}) {
-  const banc = installerToile()
+function ouvrir(tailles, reglages = {}, retours = {}, optionsDuBanc = {}) {
+  const banc = installerToile(optionsDuBanc)
   const jeu = jeuDeNotes(tailles)
   const prefs = { ...REGLAGES_1_0, ...DEFAUTS_UNIVERS, ...reglages }
   const choisies = []
@@ -27,6 +28,8 @@ function ouvrir(tailles, reglages = {}, retours = {}) {
     zoom: () => {},
     pick: (note) => choisies.push(note?.id),
     enter: (note) => entrees.push(note.id),
+    // Sur ce banc, dessiner ne coûte rien : le garde-fou ne saute aucune image (un test lui donne un vrai coût).
+    chrono: () => 0,
     ...retours,
   })
   banc.empreinte()
@@ -268,6 +271,64 @@ describe('la rotation', () => {
     temoin.galaxie.etoiles().forEach((e, i) => expect(rapide[i]).toBeCloseTo(e.x, 8))
   })
 
+  const proches = (places, attendues) =>
+    places.forEach(([x, y], i) => {
+      expect(x).toBeCloseTo(attendues[i][0], 8)
+      expect(y).toBeCloseTo(attendues[i][1], 8)
+    })
+
+  test('la rotation suit le temps écoulé : chaque image de l’écran est dessinée, et l’angle ne dépend pas de leur nombre', () => {
+    const { banc } = ouvrir([6, 6, 6], { automatic: true, dust: 10 })
+    banc.image(0)
+    banc.empreinte()
+    banc.image(16)
+    // Dessinée dès l'image suivante de l'écran : la 1.0 attendait 42 ms, d'où des à-coups dès ×2.
+    expect(banc.empreinte()).not.toMatch(/^0:/)
+    proches(apres({ automatic: true }, [0, 16, 33, 50, 66, 83, 100]), apres({ automatic: true }, [0, 50, 100]))
+    proches(apres({ automatic: true, speed: 2 }, [0, 16, 33, 50]), apres({ automatic: true }, [0, 50, 100]))
+  })
+
+  test('après une pause, la rotation reprend où elle en était, sans rattraper le temps passé à l’arrêt', () => {
+    const essai = ouvrir([6, 6, 6], { automatic: true, dust: 10 })
+    essai.banc.image(0)
+    essai.banc.image(50)
+    essai.galaxie.play()
+    essai.galaxie.play()
+    essai.banc.image(9000)
+    essai.banc.image(9050)
+    proches(essai.galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, [0, 50, 100]))
+  })
+
+  test('un long trou entre deux images (fenêtre masquée, machine occupée) ne fait pas bondir la galaxie', () => {
+    // Au plus 250 ms de rotation rattrapés d'un coup.
+    proches(apres({ automatic: true }, [0, 50, 9000]), apres({ automatic: true }, [0, 50, 100, 150, 200, 250, 300]))
+  })
+
+  test('garde-fou : quand une image coûte cher à dessiner, la rotation n’en dessine qu’une sur deux, à la même vitesse', () => {
+    // Chaque dessin « dure » 12 ms : le chrono est lu une fois avant, une fois après.
+    let lectures = 0
+    const lourd = ouvrir([6, 6, 6], { automatic: true, dust: 10 }, { chrono: () => (lectures++ % 2 ? 12 : 0) })
+    const instants = Array.from({ length: 60 }, (_, k) => k * 16)
+    let dessinees = 0
+    for (const t of instants) {
+      lourd.banc.empreinte()
+      lourd.banc.image(t)
+      ;/^0:/.test(lourd.banc.empreinte()) || dessinees++
+    }
+    expect(dessinees).toBe(30)
+    proches(lourd.galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, instants))
+    // Une image très chère (25 ms) : une sur trois, le rythme de la 1.0.
+    lectures = 0
+    const tresLourd = ouvrir([6, 6, 6], { automatic: true, dust: 10 }, { chrono: () => (lectures++ % 2 ? 25 : 0) })
+    dessinees = 0
+    for (const t of instants) {
+      tresLourd.banc.empreinte()
+      tresLourd.banc.image(t)
+      ;/^0:/.test(tresLourd.banc.empreinte()) || dessinees++
+    }
+    expect(dessinees).toBe(20)
+  })
+
   test('mode économie d’énergie : moins d’images, pas de poussière, et la même vitesse de rotation', () => {
     const { banc, dessin } = ouvrir([6, 6, 6], { automatic: true, eco: true })
     expect(grains(dessin())).toBe(0)
@@ -355,5 +416,124 @@ describe('les réglages du panneau Personnaliser', () => {
     // Sans fond étoilé ou en mode économie, pas d'animation.
     expect(ouvrir([6], { liveBackdrop: true, stars: false }).banc.imagesEnAttente()).toBe(0)
     expect(ouvrir([6], { liveBackdrop: true, eco: true }).banc.imagesEnAttente()).toBe(0)
+  })
+})
+
+describe('la poussière posée en pixels (vrai contexte 2D)', () => {
+  const PIXELS = { pixels: true }
+  // Un grain : un carré posé à l'écran (parfois hors champ). Un halo, lui, est un carré centré sur l'origine.
+  const estGrain = ([nom, args]) => nom === 'p.fillRect' && args[2] === args[3] && !(args[0] === args[1] && args[0] === -args[2] / 2)
+  // Les grains d'un relevé fait par l'ancien chemin : chaque petit carré, avec la couleur et l'opacité du moment.
+  function grainsDe(appels) {
+    const liste = []
+    let alpha = 1,
+      couleur = '#000000'
+    const pile = []
+    for (const [nom, args] of appels) {
+      if (nom === 'p.save') pile.push(alpha)
+      else if (nom === 'p.restore') alpha = pile.pop()
+      else if (nom === 'p.globalAlpha=') args[0] >= 0 && args[0] <= 1 && (alpha = args[0])
+      else if (nom === 'p.fillStyle=') couleur = args[0]
+      else if (estGrain([nom, args])) liste.push([args[0], args[1], args[2], couleur, alpha])
+    }
+    return liste
+  }
+  const etat = (nom) => nom.endsWith('=')
+  const estHalo = (args) => args[0] === args[1] && args[2] === args[3] && args[0] === -args[2] / 2
+  // Tout ce qui n'est ni un grain, ni un réglage du pinceau, ni la pose du fond. Un halo se dessine par dégradé
+  // (ancien chemin) ou par image pré-dessinée (vrai contexte) : les deux sont ramenés à la même écriture,
+  // ['halo', [teinte, opacité, x, y, largeur, hauteur]].
+  function reste(appels) {
+    const liste = []
+    const pile = []
+    let alpha = 1,
+      teinte = null,
+      arrets = 0
+    for (const appel of appels) {
+      const [nom, args] = appel
+      if (nom === 'p.save') pile.push(alpha)
+      else if (nom === 'p.restore') alpha = pile.pop()
+      else if (nom === 'p.globalAlpha=') args[0] >= 0 && args[0] <= 1 && (alpha = args[0])
+      if (etat(nom) || nom === 'p.putImageData' || estGrain(appel)) continue
+      // Les quatre arrêts d'un dégradé de halo suivent sa création ; le premier donne sa teinte.
+      if (nom.endsWith('.createRadialGradient')) arrets = 4
+      else if (arrets && nom.endsWith('.addColorStop')) arrets-- === 4 && (teinte = args[1])
+      else if (nom.startsWith('f.')) continue
+      else if (nom === 'p.fillRect' && estHalo(args)) liste.push(['halo', [teinte, alpha, ...args]])
+      else if (nom === 'p.drawImage') args[0]?.teinte && liste.push(['halo', [args[0].teinte, alpha, ...args.slice(1)]])
+      else liste.push(appel)
+    }
+    return liste
+  }
+
+  test('les grains ne passent plus par fillRect : une image, c’est un tampon de pixels posé d’un coup', () => {
+    const { dessin } = ouvrir([6, 6, 6], { dust: 20 }, {}, PIXELS)
+    const appels = dessin()
+    expect(grains(appels)).toBe(0)
+    expect(appels.filter(([nom]) => nom === 'p.putImageData').length).toBe(1)
+    // Le fond n'est plus recopié par drawImage : il est dans le tampon. Les seules images posées sont les halos.
+    expect(appels.filter(([nom, args]) => nom === 'p.drawImage' && !args[0]?.teinte).length).toBe(0)
+  })
+
+  test.each([
+    ['galaxie', { dust: 20 }],
+    ['sphère', { dust: 20, shape: 1 }],
+    ['réseau', { dust: 20, shape: 2 }],
+    ['cerveau', { dust: 20, shape: 3 }],
+    ['galaxie, vue tournée et zoomée', { dust: 20, automatic: true }],
+  ])('le tampon reçoit exactement les grains que dessinait fillRect, et le reste du dessin ne change pas : %s', (nom, reglages) => {
+    const ancien = ouvrir([6, 6, 6], reglages)
+    const nouveau = ouvrir([6, 6, 6], reglages, {}, PIXELS)
+    for (const essai of [ancien, nouveau]) {
+      essai.galaxie.montrer(new Set(essai.notes.filter((n, k) => k % 5).map((n) => n.id)))
+      for (const t of [0, 300, 600]) essai.banc.image(t)
+      essai.galaxie.scale(1.3)
+    }
+    const appels = ancien.dessin()
+    const attendu = new Uint8ClampedArray(1201 * 900 * 4)
+    const poses = grainsDe(appels)
+    expect(poses.length).toBeGreaterThan(1000)
+    for (const [x, y, cote, couleur, alpha] of poses) poserGrain(attendu, 1201, 900, x, y, cote, ...rvb(couleur), alpha)
+    const appelsNouveaux = nouveau.dessin()
+    expect(Buffer.from(nouveau.banc.pixels()).equals(Buffer.from(attendu))).toBe(true)
+    expect(attendu.some((v) => v > 0)).toBe(true)
+    expect(ancien.banc.empreinteDe(reste(appelsNouveaux))).toBe(ancien.banc.empreinteDe(reste(appels)))
+  })
+
+  test('les halos sont des images pré-dessinées, une par teinte : plus aucun dégradé à calculer à chaque image', () => {
+    const ancien = ouvrir([6, 6, 6], { dust: 20 })
+    const nouveau = ouvrir([6, 6, 6], { dust: 20 }, {}, PIXELS)
+    nouveau.dessin()
+    const appels = nouveau.dessin()
+    const anciens = ancien.dessin()
+    // Seules les branches des éclats (des halos très aplatis, deux par étoile principale et deux au cœur de la
+    // galaxie) restent des dégradés : 3 étoiles principales + le cœur.
+    const branches = anciens.filter(([nom, args]) => nom === 'p.scale' && args[1] <= 0.3).length
+    expect(branches).toBe(8)
+    expect(appels.filter(([nom]) => nom.endsWith('.createRadialGradient')).length).toBe(branches)
+    const halos = reste(appels).filter(([nom]) => nom === 'halo')
+    // Deux halos par étoile au moins, un par nébuleuse : mêmes teintes, opacités, places et tailles qu'avec les dégradés.
+    expect(halos.length).toBeGreaterThan(18 * 3)
+    expect(halos).toEqual(reste(anciens).filter(([nom]) => nom === 'halo'))
+    // Sans poussière (donc sans tampon), les halos des étoiles sont pré-dessinés aussi.
+    const nue = ouvrir([6, 6, 6], { dust: 0 }, {}, PIXELS)
+    expect(nue.dessin().filter(([nom]) => nom === 'p.createRadialGradient').length).toBe(6)
+    expect(nue.dessin().filter(([nom, args]) => nom === 'p.drawImage' && args[0]?.teinte).length).toBe(18 * 2)
+  })
+
+  test('en rotation, chaque image pose son tampon ; sans poussière, pas de tampon du tout', () => {
+    const { banc } = ouvrir([6, 6, 6], { dust: 20, automatic: true }, {}, PIXELS)
+    banc.image(0)
+    const image = banc.relever(() => banc.image(16))
+    expect(image.filter(([nom]) => nom === 'p.putImageData').length).toBe(1)
+    const nue = ouvrir([6, 6, 6], { dust: 0 }, {}, PIXELS)
+    expect(nue.dessin().filter(([nom]) => nom === 'p.putImageData').length).toBe(0)
+  })
+
+  test('une très grande toile garde l’ancien chemin : pas de tampon de plusieurs dizaines de Mo', () => {
+    const { dessin } = ouvrir([6, 6, 6], { dust: 20 }, {}, { pixels: true, largeur: 4000, hauteur: 3000 })
+    const appels = dessin()
+    expect(grains(appels)).toBeGreaterThan(1000)
+    expect(appels.filter(([nom]) => nom === 'p.putImageData').length).toBe(0)
   })
 })

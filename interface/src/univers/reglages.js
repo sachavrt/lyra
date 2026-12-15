@@ -15,6 +15,15 @@ export const FORMES = [
   ['Constellation', 'Constellations', 'constellations'],
 ]
 
+// La barre du bas de l'Univers : les formes qui y ont leur bouton (leur rang dans FORMES), toujours rangées dans
+// l'ordre de FORMES. Par défaut, les trois formes de la 1.0 ; elle se compose dans le panneau « Formes » (+ et −).
+// Une barre n'est jamais modifiée sur place : celle des réglages par défaut est partagée.
+export const BARRE_DEFAUT = [0, 1, 2]
+export const barreValide = (barre) =>
+  Array.isArray(barre) && barre.every((rang, k) => Number.isInteger(rang) && rang >= 0 && rang < FORMES.length && barre.indexOf(rang) === k)
+export const barreDe = (prefs) => [...(barreValide(prefs?.dock) ? prefs.dock : BARRE_DEFAUT)].sort((a, b) => a - b)
+export const basculerBarre = (barre, rang) => (barre.includes(rang) ? barre.filter((autre) => autre !== rang) : [...barre, rang].sort((a, b) => a - b))
+
 // Réglages ajoutés par la 2.3 : valeur par défaut, valeurs permises (listes) et bornes (curseurs).
 // Une valeur par défaut doit redonner exactement le rendu de la 1.0.
 //   glow          éclat des étoiles (halo), en pourcentage du halo de la 1.0

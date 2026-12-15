@@ -4,7 +4,7 @@ import { tous } from '../outils.js'
 import { COULEURS, REGLAGES_DEFAUT } from './exemples.js'
 import { VUES } from '../vues/volet.js'
 import { migrer } from './version.js'
-import { FORMES, VALEURS_UNIVERS, BORNES_UNIVERS } from '../univers/reglages.js'
+import { FORMES, VALEURS_UNIVERS, BORNES_UNIVERS, barreValide } from '../univers/reglages.js'
 
 export function nettoyerHtml(t) {
   let e = DOMPurify.sanitize(t, {
@@ -75,17 +75,23 @@ const BORNES = {
   ...BORNES_UNIVERS,
 }
 
+// Les réglages qui ne sont ni un choix dans une liste ni un nombre entre deux bornes ont leur propre vérification.
+const VERIFICATIONS = { dock: barreValide }
+
 // Réglages lus : les valeurs connues et valides sont gardées, une valeur inconnue ou hors bornes revient au
 // réglage par défaut (un espace écrit par une version plus récente doit s'ouvrir), les clés inconnues sont conservées.
 function lireReglages(lus) {
   const prefs = { ...lus }
   for (const cle in REGLAGES_DEFAUT) {
     const valeur = lus[cle]
-    const valide =
-      typeof valeur == typeof REGLAGES_DEFAUT[cle] &&
-      (!VALEURS_PERMISES[cle] || VALEURS_PERMISES[cle].includes(valeur)) &&
-      (!BORNES[cle] || (valeur >= BORNES[cle][0] && valeur <= BORNES[cle][1]))
-    prefs[cle] = valide ? valeur : REGLAGES_DEFAUT[cle]
+    const defaut = REGLAGES_DEFAUT[cle]
+    const valide = VERIFICATIONS[cle]
+      ? VERIFICATIONS[cle](valeur)
+      : typeof valeur == typeof defaut &&
+        (!VALEURS_PERMISES[cle] || VALEURS_PERMISES[cle].includes(valeur)) &&
+        (!BORNES[cle] || (valeur >= BORNES[cle][0] && valeur <= BORNES[cle][1]))
+    // Une liste par défaut est recopiée : celle des réglages par défaut ne doit jamais être partagée avec un espace.
+    prefs[cle] = valide ? valeur : Array.isArray(defaut) ? [...defaut] : defaut
   }
   return prefs
 }

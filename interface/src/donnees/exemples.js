@@ -1,6 +1,6 @@
 // Valeurs de départ : couleurs, réglages par défaut, notes d'exemple, espace vide.
 
-import { DEFAUTS_UNIVERS } from '../univers/reglages.js'
+import { DEFAUTS_UNIVERS, BARRE_DEFAUT } from '../univers/reglages.js'
 import EXEMPLES_EN from '../i18n/en/exemples.js'
 
 export const COULEURS = ['#ab8aff', '#5ec8ff', '#ff8eb9', '#ffba70', '#56dfbc', '#7c98ff', '#d5ec77', '#ff8876']
@@ -31,6 +31,7 @@ export const REGLAGES_DEFAUT = {
   // Langue de l'interface. Un espace neuf est en anglais ; un espace d'avant la traduction reste en français (format.js).
   lang: 'en',
   ...DEFAUTS_UNIVERS,
+  dock: BARRE_DEFAUT, // les formes de la barre du bas de l'Univers (2.3.1)
 }
 
 export const nouvelId = () =>

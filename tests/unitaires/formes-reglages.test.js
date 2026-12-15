@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Les réglages de l'Univers ajoutés par la 2.3 : défauts, bornes, validation à la lecture de l'espace, ambiances.
 import { test, expect } from 'vitest'
-import { DEFAUTS_UNIVERS, BORNES_UNIVERS, PAS_UNIVERS, AMBIANCES, REGLAGES_AMBIANCE, valeursAmbiance, ambianceCourante, FORMES } from '../../interface/src/univers/reglages.js'
+import { DEFAUTS_UNIVERS, BORNES_UNIVERS, PAS_UNIVERS, AMBIANCES, REGLAGES_AMBIANCE, valeursAmbiance, ambianceCourante, FORMES, BARRE_DEFAUT, barreDe, basculerBarre } from '../../interface/src/univers/reglages.js'
 import { REGLAGES_DEFAUT } from '../../interface/src/donnees/exemples.js'
 import { lireEspace } from '../../interface/src/donnees/format.js'
 
@@ -90,4 +90,35 @@ test('l’ambiance courante se déduit des réglages : aucune dès qu’un régl
   // La rotation à l'ouverture et le mode économie ne changent pas d'ambiance.
   const autres = { ...REGLAGES_DEFAUT, automatic: !REGLAGES_DEFAUT.automatic, eco: true }
   expect(ambianceCourante(autres, REGLAGES_DEFAUT)).toBe('Par défaut')
+})
+
+// --- La barre du bas, composée par l'utilisateur (2.3.1) ---
+
+test('par défaut, la barre du bas porte les trois formes de la 1.0', () => {
+  expect(BARRE_DEFAUT).toEqual([0, 1, 2])
+  expect(REGLAGES_DEFAUT.dock).toEqual([0, 1, 2])
+  expect(barreDe({})).toEqual([0, 1, 2])
+  expect(barreDe(undefined)).toEqual([0, 1, 2])
+})
+
+test('ajouter ou retirer une forme rend une nouvelle barre, rangée dans l’ordre des formes', () => {
+  const depart = [0, 1, 2]
+  expect(basculerBarre(depart, 5)).toEqual([0, 1, 2, 5])
+  expect(basculerBarre([0, 1, 2, 5], 3)).toEqual([0, 1, 2, 3, 5])
+  expect(basculerBarre(depart, 1)).toEqual([0, 2])
+  expect(basculerBarre([4], 4)).toEqual([])
+  // La barre de départ n'est jamais modifiée sur place : c'est aussi celle des réglages par défaut.
+  expect(depart).toEqual([0, 1, 2])
+  expect(barreDe({ dock: [5, 0, 3] })).toEqual([0, 3, 5])
+})
+
+test('à la lecture d’un espace, une barre valide est gardée (même vide) ; une barre invalide revient aux trois formes', () => {
+  expect(lire({ dock: [0, 3, 7] }).dock).toEqual([0, 3, 7])
+  expect(lire({ dock: [] }).dock).toEqual([])
+  for (const invalide of ['0,1,2', 3, null, [0, 8], [-1], [1, 1], [0.5], ['1'], { 0: 1 }]) expect(lire({ dock: invalide }).dock).toEqual([0, 1, 2])
+  // Un espace d'avant la 2.3.1 n'a pas ce réglage.
+  const { dock, ...sans } = { ...REGLAGES_DEFAUT, lang: 'fr' }
+  expect(lireEspace(JSON.stringify({ version: 2, folders: [], projects: [], notes: [{ id: ID(1), title: 'a', body: '', tags: [], edited: 1 }], prefs: sans })).prefs.dock).toEqual([0, 1, 2])
+  // La barre lue n'est pas celle des réglages par défaut : la changer ne change pas les défauts.
+  expect(lire({ dock: 'x' }).dock).not.toBe(REGLAGES_DEFAUT.dock)
 })

@@ -8,7 +8,14 @@ const ecrit = (v) =>
     ? String(v)
     : v?.nomDeToile || (v?.tagName ? '<' + v.tagName.toLowerCase() + '>' : Object.prototype.toString.call(v))
 
-export function installerToile({ largeur = 1201, hauteur = 900 } = {}) {
+// `pixels` : le contexte se présente comme un vrai CanvasRenderingContext2D, qui sait lire et poser des pixels
+// (le moteur y pose alors la poussière dans un tampon). Sans lui : le chemin d'origine, par fillRect.
+export function installerToile({ largeur = 1201, hauteur = 900, pixels = false } = {}) {
+  class Contexte {}
+  if (pixels) globalThis.CanvasRenderingContext2D = Contexte
+  else delete globalThis.CanvasRenderingContext2D
+  const imageDePixels = (l, h) => ({ width: l, height: h, data: new Uint8ClampedArray(l * h * 4) })
+  let poses = null // les pixels de la dernière putImageData
   let empreinte = createHash('sha256')
   let appels = 0
   let releve = null // quand un test veut regarder les appels eux-mêmes : [[nom, arguments]]
@@ -25,10 +32,13 @@ export function installerToile({ largeur = 1201, hauteur = 900 } = {}) {
     const etat = { globalAlpha: 1 }
     const pile = []
     return new Proxy(
-      {},
+      Object.create(Contexte.prototype),
       {
         get(cible, nom) {
           if (typeof nom === 'symbol') return undefined
+          if (pixels && nom === 'getImageData') return (x, y, l, h) => (noter(prefixe + nom, [x, y, l, h]), imageDePixels(l, h))
+          if (pixels && nom === 'createImageData') return (l, h) => (noter(prefixe + nom, [l, h]), imageDePixels(l, h))
+          if (pixels && nom === 'putImageData') return (image, x, y) => (noter(prefixe + nom, [x, y]), (poses = image.data.slice()))
           if (nom === 'globalAlpha') return etat.globalAlpha
           if (nom === 'save') return () => (pile.push({ ...etat }), noter(prefixe + 'save', []))
           if (nom === 'restore') return () => (Object.assign(etat, pile.pop()), noter(prefixe + 'restore', []))
@@ -82,6 +92,8 @@ export function installerToile({ largeur = 1201, hauteur = 900 } = {}) {
       return dues.length
     },
     imagesEnAttente: () => attente.length,
+    // Les pixels posés par la dernière image (banc `pixels`).
+    pixels: () => poses,
     // Rend l'empreinte de tout ce qui a été dessiné depuis le dernier appel.
     empreinte() {
       const rendu = appels + ':' + empreinte.digest('hex').slice(0, 20)
@@ -142,7 +154,8 @@ export function parcours(creerGalaxie, banc, { tailles, reglages }) {
   const choisies = []
   const empreintes = []
   let arcs = []
-  const galaxie = creerGalaxie(toile, groupes, liens, prefs, { zoom: () => {}, pick: (n) => choisies.push(n?.id) })
+  // `chrono` : dessiner ne coûte rien, pour que le garde-fou de la 2.3.1 ne saute aucune image (la 1.0 l'ignore).
+  const galaxie = creerGalaxie(toile, groupes, liens, prefs, { zoom: () => {}, pick: (n) => choisies.push(n?.id), chrono: () => 0 })
   empreintes.push(banc.empreinte())
   // Survol : on vise le centre d'une étoile, lu dans les cercles tracés à l'ouverture.
   arcs = banc.relever(() => galaxie.scale(1)).filter(([nom]) => nom === 'p.arc')
@@ -158,10 +171,13 @@ export function parcours(creerGalaxie, banc, { tailles, reglages }) {
   toile.onpointermove({ clientX: 420, clientY: 260, offsetX: 420, offsetY: 260 })
   toile.onpointerup({ offsetX: 420, offsetY: 260 })
   empreintes.push(banc.empreinte())
+  // Une image toutes les 50 ms : le rythme réel de la 1.0 sur un écran à 60 Hz (elle attendait 42 ms, soit trois
+  // rafraîchissements). À ce rythme, la rotation au temps écoulé de la 2.3.1 fait exactement les mêmes pas.
+  // Un Univers qui tourne dès l'ouverture tourne ici ; les autres n'ont encore demandé aucune image.
+  for (const t of [0, 50, 100, 150]) banc.image(t)
   galaxie.play()
-  for (const t of [0, 16, 50, 66, 100, 150]) banc.image(t)
+  for (const t of [0, 50, 100, 150]) banc.image(t)
   galaxie.play()
-  banc.image(200)
   empreintes.push(banc.empreinte())
   prefs.lines = 20
   galaxie.refresh()

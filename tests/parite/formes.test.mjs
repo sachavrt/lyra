@@ -95,6 +95,81 @@ test('le panneau « Formes » liste les huit formes, avec leur icône et leur no
   })
 })
 
+// --- Composer la barre du bas (2.3.1) ---
+
+const barre = (page) => page.locator('#dock button').evaluateAll((boutons) => boutons.map((b) => b.dataset.a))
+const signes = (page) => page.locator('#panel .formes .ligne .ib').evaluateAll((boutons) => boutons.map((b) => [b.dataset.a, b.title]))
+
+test('dans le panneau « Formes », chaque forme a un − si elle est dans la barre du bas, un + sinon', async () => {
+  await avecLyra({}, async ({ page, clic }) => {
+    await clic('formes')
+    expect(await signes(page)).toEqual(FORMES.map((f, rang) => ['barre:' + rang, rang < 3 ? 'Retirer de la barre du bas' : 'Ajouter à la barre du bas']))
+    expect(await page.locator('#panel .formes .ligne').count()).toBe(8)
+    // Le nom de la forme garde toute la ligne, le signe tient au bout.
+    const [nom, signe] = await Promise.all(['.nav', '.ib'].map((s) => page.locator('#panel .formes .ligne ' + s).first().boundingBox()))
+    expect(signe.x).toBeGreaterThan(nom.x + nom.width - 1)
+    expect(Math.abs(signe.y + signe.height / 2 - (nom.y + nom.height / 2))).toBeLessThan(2)
+  })
+})
+
+test('+ ajoute la forme à la barre du bas, − la retire ; la vue ne bouge pas et le choix est enregistré', async () => {
+  await avecLyra({}, async ({ page, clic, prefs }) => {
+    await clic('in')
+    await clic('formes')
+    await clic('barre:3')
+    expect(await barre(page)).toEqual(['shape:0', 'shape:1', 'shape:2', 'shape:3', 'formes', 'play', 'reset'])
+    expect(await textes(page, '#dock button:not(.ib)')).toEqual(['Galaxie', 'Sphère', 'Réseau', 'Cerveau', 'Formes'])
+    expect((await prefs()).dock).toEqual([0, 1, 2, 3])
+    // Le panneau reste ouvert, le signe a changé, le zoom n'a pas été remis à 100 %.
+    expect((await signes(page))[3]).toEqual(['barre:3', 'Retirer de la barre du bas'])
+    expect(await page.locator('.percent').innerText()).toBe('120 %')
+    // Le nouveau bouton choisit la forme, comme les trois d'origine.
+    await clic('shape:3')
+    expect((await prefs()).shape).toBe(3)
+    expect(await page.locator('#dock .on').getAttribute('data-a')).toBe('shape:3')
+    // Retirer la forme affichée : elle reste affichée, et c'est « Formes » qui s'allume.
+    await clic('formes')
+    await clic('barre:3')
+    expect(await barre(page)).toEqual(['shape:0', 'shape:1', 'shape:2', 'formes', 'play', 'reset'])
+    expect((await prefs()).shape).toBe(3)
+    expect(await page.locator('#dock .on').getAttribute('data-a')).toBe('formes')
+    // Une forme d'origine se retire aussi ; la barre peut même ne garder que « Formes ».
+    for (const rang of [0, 1, 2]) await clic('barre:' + rang)
+    expect(await barre(page)).toEqual(['formes', 'play', 'reset'])
+    expect((await prefs()).dock).toEqual([])
+    await clic('barre:7')
+    await clic('barre:1')
+    expect(await textes(page, '#dock button:not(.ib)')).toEqual(['Sphère', 'Constellations', 'Formes'])
+  })
+})
+
+test('la barre composée est retrouvée à la réouverture', async () => {
+  await avecLyra({ prefs: { dock: [1, 4, 6] } }, async ({ page, clic }) => {
+    expect(await textes(page, '#dock button:not(.ib)')).toEqual(['Sphère', 'Arbre', 'Double hélice', 'Formes'])
+    await clic('formes')
+    expect((await signes(page)).map(([, titre]) => titre === 'Retirer de la barre du bas')).toEqual([false, true, false, false, true, false, true, false])
+  })
+})
+
+test('une barre trop longue passe en icônes : elle ne recouvre ni l’aide ni le zoom', async () => {
+  await avecLyra({ prefs: { dock: [0, 1, 2, 3, 4, 5, 6, 7] } }, async ({ page }) => {
+    const [bas, zoom, aide] = await Promise.all(['#dock', '.zoom', '.tip'].map((s) => page.locator(s).boundingBox()))
+    expect(bas.x).toBeGreaterThan(aide.x + aide.width)
+    expect(bas.x + bas.width).toBeLessThan(zoom.x)
+    // Seule la forme affichée garde son nom ; les autres gardent leur icône et disent leur nom au survol.
+    expect(await page.locator('#dock').getAttribute('class')).toMatch(/compact/)
+    const largeurs = await page.locator('#dock button:not(.ib)').evaluateAll((boutons) => boutons.map((b) => [b.className, Math.round(b.getBoundingClientRect().width), b.title]))
+    expect(largeurs.filter(([classe, largeur]) => !classe && largeur !== 36)).toEqual([])
+    expect(largeurs.find(([classe]) => classe === 'on')[1]).toBeGreaterThan(60)
+    expect(largeurs.map(([, , titre]) => titre)).toEqual([...NOMS_FR, 'Formes'])
+  })
+  // La barre d'origine, elle, garde ses noms.
+  await avecLyra({}, async ({ page }) => {
+    expect(await page.locator('#dock').getAttribute('class')).toBe('glass')
+    expect(await page.locator('#dock button:not(.ib)').first().getAttribute('title')).toBe(null)
+  })
+})
+
 test('chacune des cinq nouvelles formes se choisit dans le panneau et se dessine sans erreur', async () => {
   await avecLyra({}, async ({ page, clic, prefs, lumiere }) => {
     const vues = []
@@ -153,6 +228,7 @@ test('en anglais : la barre, le panneau « Formes » et l’écran de l’Univer
     await clic('formes')
     expect(await page.locator('#panel .popover h2').innerText()).toBe('Shapes')
     expect(await textes(page, '#panel .popover .nav')).toEqual(NOMS_EN)
+    expect((await signes(page)).map(([, titre]) => titre)).toEqual(NOMS_EN.map((nom, rang) => (rang < 3 ? 'Remove from the bottom bar' : 'Add to the bottom bar')))
     expect(NOMS_EN).toEqual(['Galaxy', 'Sphere', 'Network', 'Brain', 'Tree', 'Archipelago', 'Double helix', 'Constellations'])
     await clic('forme:6')
     expect(await page.locator('#panel .popover .chosen').innerText()).toBe('Double helix')
@@ -479,26 +555,39 @@ const zoneHorsBarre = (png) => {
   const image = PNG.sync.read(png)
   return image.data.subarray(0, image.width * HAUT_DE_LA_BARRE * 4)
 }
-const pointsDifferents = (a, b) => {
-  let n = 0
-  for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++
-  return n
+// L'écart entre deux images, point par point : le plus grand écart d'une couleur (sur 255), et la part des points
+// qui s'écartent de plus de 2 et de plus de 8 niveaux.
+const ecartEntre = (a, b) => {
+  let max = 0,
+    plusDe2 = 0,
+    plusDe8 = 0
+  for (let i = 0; i < a.length; i += 4) {
+    const e = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]))
+    e > max && (max = e)
+    e > 2 && plusDe2++
+    e > 8 && plusDe8++
+  }
+  return { max, plusDe2: plusDe2 / (a.length / 4), plusDe8: plusDe8 / (a.length / 4) }
 }
 
-test('Galaxie, Sphère, Réseau : hors barre du bas, l’écran est identique à l’image de référence, au point près', async () => {
+// Jusqu'à la 2.3.0, ces trois écrans étaient identiques à la 1.0 au point près. Depuis la 2.3.1, la poussière est
+// posée en pixels et les halos sont des images pré-dessinées (galaxie.js), pour tourner à 60 images par seconde :
+// l'image n'est plus la même au niveau près, mais l'écart reste invisible. Mesuré : 5 à 11 % des points diffèrent,
+// presque tous d'un seul niveau sur 255 ; le cœur du halo de chaque étoile (une vingtaine de points) de 17 au plus.
+test('Galaxie, Sphère, Réseau : hors barre du bas, l’écran ne s’écarte de l’image de référence que d’un écart invisible', async () => {
   const ids = ['univers-galaxie', 'univers-sphere', 'univers-reseau']
-  // Tant que ces écrans sont déclarés dans admis/formes.mjs, le banc ne compare plus leur image (la barre du bas a un
-  // bouton de plus) : ce test prend le relais pour tout ce qui est au-dessus de la barre.
   for (const id of ids) {
     const reference = zoneHorsBarre(reference20(id).png)
     // Comme le banc : WebKit compose parfois en différé, on recapture jusqu'à trois fois avant de conclure.
-    let ecart = Infinity
-    for (let essai = 0; essai < 4 && ecart > 0; essai++) {
+    let ecart = { max: Infinity, plusDe2: 1, plusDe8: 1 }
+    for (let essai = 0; essai < 4 && ecart.max > 24; essai++) {
       const obtenu = (await capturer('interface/dist', 'tests/jeux/espace-exemples.json', { seulement: [id] }))[id]
       expect(obtenu.erreurs).toEqual([])
-      ecart = Math.min(ecart, pointsDifferents(zoneHorsBarre(obtenu.png), reference))
+      ecart = ecartEntre(zoneHorsBarre(obtenu.png), reference)
     }
-    expect(ecart, id).toBe(0)
+    expect(ecart.max, id).toBeLessThanOrEqual(24)
+    expect(ecart.plusDe8, id).toBeLessThan(0.001)
+    expect(ecart.plusDe2, id).toBeLessThan(0.015)
   }
 })
 
