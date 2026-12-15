@@ -102,6 +102,11 @@ export function dessinerListe() {
 }
 
 export function dessinerCartes() {
+  // L'étiquette filtrée n'existe plus dans cette vue (ses dernières notes sont parties) : le filtre tombe, au lieu
+  // de laisser une liste vide dont on ne sort qu'en changeant de vue.
+  etat.filtreEtiquette &&
+    !notesDeLaVue().some((e) => e.tags?.includes(etat.filtreEtiquette)) &&
+    ((etat.filtreEtiquette = ''), un('#tag') && (un('#tag').value = ''))
   let t = notesDeLaVue().filter(
     (e) => correspond(e, etat.filtreTexte) && (!etat.filtreEtiquette || e.tags?.includes(etat.filtreEtiquette)),
   )

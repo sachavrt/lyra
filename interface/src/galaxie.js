@@ -25,6 +25,8 @@ const CADENCE = 42
 const CADENCE_ECONOME = 125
 // Garde-fou : si une image coûte plus de 9 ms à dessiner (20 ms), la rotation n'en dessine plus qu'une sur deux
 // (une sur trois, le rythme de la 1.0) sur un écran à 60 Hz. Elle y revient quand le coût retombe sous 7 ms (16 ms).
+// Au-delà, le dessin n'occupe jamais plus du tiers du temps (une image de 100 ms : toutes les 300 ms au moins),
+// pour que la page réponde toujours aux clics.
 // Jamais plus de 60 images par seconde environ : sur un écran à 120 Hz, une image sur deux.
 const PLANCHER = 12
 const LOURD = [9, 7, 28]
@@ -156,6 +158,10 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     // Le coût moyen d'une image en rotation, et l'attente entre deux images qu'il impose (voir image).
     cout = null,
     attente = 0,
+    // En veille (Lyra au second plan ou masquée) : plus aucune image n'est demandée jusqu'au réveil. Voir veille.
+    endormie = !!retours.endormie,
+    // La taille à laquelle la toile a été mesurée, pour ne pas tout redessiner quand l'observateur rappelle sans raison.
+    mesuree = '',
     // La poussière en pixels : l'image des grains (tampon, et sa vue en entiers pour l'effacer d'un coup) et le
     // calque où elle est posée à chaque dessin. Voir preparerPixels.
     tampon = null,
@@ -723,7 +729,8 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
   }
 
   function mesurer() {
-    ;((a = toile.clientWidth),
+    ;((mesuree = tailleDeLaToile()),
+      (a = toile.clientWidth),
       (c = toile.clientHeight),
       (d = Math.min(2, devicePixelRatio || 1)),
       (u = Math.min(a * 0.431, (c - 92) * cadre)),
@@ -807,7 +814,8 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
     if (V || fondAnime || fonduEnCours) v = requestAnimationFrame(image)
     let due = !1,
       tourne = V && !x
-    if ((V || fondAnime) && !(b || (x && !fondAnime) || document.hidden)) {
+    // Rien ne bouge pendant un glisser, sous une fenêtre de l'app (`repos` : réglages, recherche…) ni fenêtre masquée.
+    if ((V || fondAnime) && !(b || (x && !fondAnime) || document.hidden || retours.repos?.())) {
       // Première image après un arrêt : l'horloge repart d'ici, rien ne bouge encore.
       if (S == null) S = instant
       else {
@@ -829,21 +837,23 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
       let duree = chrono() - debut
       cout = cout == null ? duree : cout * 0.9 + duree * 0.1
       attente =
-        cout > TRES_LOURD[0] || (attente === TRES_LOURD[2] && cout > TRES_LOURD[1])
-          ? TRES_LOURD[2]
+        cout > TRES_LOURD[0] || (attente >= TRES_LOURD[2] && cout > TRES_LOURD[1])
+          ? Math.max(TRES_LOURD[2], 3 * cout)
           : cout > LOURD[0] || (attente >= LOURD[2] && cout > LOURD[1])
             ? LOURD[2]
             : 0
     } else (due || fondu) && dessiner()
   }
   function lancer() {
-    v ||= requestAnimationFrame(image)
+    endormie || (v ||= requestAnimationFrame(image))
   }
+  const tailleDeLaToile = () => toile.clientWidth + 'x' + toile.clientHeight + '@' + Math.min(2, devicePixelRatio || 1)
   function arreter() {
     ;(cancelAnimationFrame(v), (v = 0))
   }
 
-  let observateur = new ResizeObserver(mesurer)
+  // L'observateur rappelle une fois dès qu'on l'installe, à la taille déjà mesurée : rien à refaire dans ce cas.
+  let observateur = new ResizeObserver(() => tailleDeLaToile() === mesuree || mesurer())
   return (
     lireReglages(),
     placerNotes(),
@@ -875,6 +885,12 @@ export function creerGalaxie(toile, groupes, liens, r, retours) {
         N !== forme && ((p = vue.tangage), (m = vue.lacet))
         mesurer()
         V || fondAnime || fonduEnCours ? lancer() : arreter()
+      },
+      // Lyra passe au second plan ou est masquée (oui), ou revient (non) : en veille, l'Univers ne dessine plus et
+      // ne demande plus d'image ; au réveil, la rotation reprend où elle en était si elle était en marche.
+      veille(oui) {
+        endormie = !!oui
+        endormie ? arreter() : (V || fondAnime || fonduEnCours) && ((S = null), lancer())
       },
       play() {
         return ((V = !V), (S = null), V || fondAnime || fonduEnCours ? lancer() : arreter(), V)

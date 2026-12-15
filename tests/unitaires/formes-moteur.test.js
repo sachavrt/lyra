@@ -331,16 +331,56 @@ describe('la rotation', () => {
     }
     expect(dessinees).toBe(30)
     proches(lourd.galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, instants))
-    // Une image très chère (25 ms) : une sur trois, le rythme de la 1.0.
-    lectures = 0
-    const tresLourd = ouvrir([6, 6, 6], { automatic: true, dust: 10 }, { chrono: () => (lectures++ % 2 ? 25 : 0) })
-    dessinees = 0
-    for (const t of instants) {
-      tresLourd.banc.empreinte()
-      tresLourd.banc.image(t)
-      ;/^0:/.test(tresLourd.banc.empreinte()) || dessinees++
+    // Au-delà, le dessin n'occupe jamais plus du tiers du temps : une image de 25 ms toutes les 75 ms au moins,
+    // une image de 100 ms toutes les 300 ms. Sinon la page ne répondrait plus aux clics (même au bouton pause).
+    for (const [cout, attendues] of [[25, 12], [100, 4]]) {
+      lectures = 0
+      const tresLourd = ouvrir([6, 6, 6], { automatic: true, dust: 10 }, { chrono: () => (lectures++ % 2 ? cout : 0) })
+      dessinees = 0
+      for (const t of instants) {
+        tresLourd.banc.empreinte()
+        tresLourd.banc.image(t)
+        ;/^0:/.test(tresLourd.banc.empreinte()) || dessinees++
+      }
+      expect(dessinees, cout + ' ms').toBe(attendues)
     }
-    expect(dessinees).toBe(20)
+  })
+
+  test('en veille (Lyra au second plan), plus aucune image n’est demandée ; au réveil, la rotation reprend sans bond', () => {
+    const essai = ouvrir([6, 6, 6], { automatic: true, dust: 10 })
+    essai.banc.image(0)
+    essai.banc.image(50)
+    essai.galaxie.veille(true)
+    expect(essai.banc.imagesEnAttente()).toBe(0)
+    essai.banc.empreinte()
+    essai.banc.image(100)
+    expect(essai.banc.empreinte()).toMatch(/^0:/)
+    // Le bouton lecture / pause garde son état pendant la veille : rien ne repart avant le réveil.
+    essai.galaxie.play()
+    essai.galaxie.play()
+    expect(essai.banc.imagesEnAttente()).toBe(0)
+    essai.galaxie.veille(false)
+    expect(essai.banc.imagesEnAttente()).toBe(1)
+    essai.banc.image(9000)
+    essai.banc.image(9050)
+    proches(essai.galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, [0, 50, 100]))
+    // Un Univers ouvert pendant que Lyra est au second plan attend le réveil ; à l'arrêt, le réveil ne lance rien.
+    expect(ouvrir([6, 6, 6], { automatic: true, dust: 10 }, { endormie: true }).banc.imagesEnAttente()).toBe(0)
+    const fixe = ouvrir([6, 6, 6], { automatic: false, dust: 10 })
+    fixe.galaxie.veille(true)
+    fixe.galaxie.veille(false)
+    expect(fixe.banc.imagesEnAttente()).toBe(0)
+  })
+
+  test('sous une fenêtre (réglages, recherche), la rotation se repose et reprend à sa fermeture, sans bond', () => {
+    let fenetre = true
+    const essai = ouvrir([6, 6, 6], { automatic: true, dust: 10 }, { repos: () => fenetre })
+    essai.banc.empreinte()
+    for (const t of [0, 50, 100]) essai.banc.image(t)
+    expect(essai.banc.empreinte()).toMatch(/^0:/)
+    fenetre = false
+    for (const t of [5000, 5050, 5100]) essai.banc.image(t)
+    proches(essai.galaxie.etoiles().map((e) => [e.x, e.y]), apres({ automatic: true }, [0, 50, 100]))
   })
 
   test('mode économie d’énergie : moins d’images, pas de poussière, et la même vitesse de rotation', () => {
@@ -591,7 +631,10 @@ describe('la poussière posée en pixels (vrai contexte 2D)', () => {
     const appels = banc.relever(() => galaxie.scale(1))
     expect(grains(appels)).toBe(0)
     expect(banc.pixels().length).toBe(1081 * 840 * 4)
-    // Un nouveau passage à la même taille garde le tampon.
+    // Un nouveau passage à la même taille garde le tampon, et ne redessine rien du tout : à l'ouverture, l'observateur
+    // de taille rappelle toujours une fois le moteur, qui dessinait alors chaque Univers deux fois.
+    banc.empreinte()
     expect(crees(() => banc.redimensionner(1081, 840))).toBe(0)
+    expect(banc.empreinte()).toMatch(/^0:/)
   })
 })

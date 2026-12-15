@@ -4,7 +4,7 @@
 // Tous les garde-fous (emplacements admis, type, taille, copie avant écriture, conflit) sont dans la coque.
 import { etat } from '../etat.js'
 import { un, echapper, icone, bouton, boutonIcone, champ, option, pluriel, zonePrincipale, toast } from '../outils.js'
-import { ACTIONS, allerA } from '../vues/navigation.js'
+import { ACTIONS, GARDES, AVANT_DE_QUITTER, allerA } from '../vues/navigation.js'
 import { enTete, boutonVolet, dessinerVolet } from '../vues/volet.js'
 import { ouvrirFenetre, fermerFenetre, confirmer } from '../vues/fenetre.js'
 import { appliquerApparence } from '../reglages.js'
@@ -281,10 +281,30 @@ function fermerFichier() {
   allerA(vue)
 }
 
+// La question posée avant d'abandonner un fichier modifié ; `suite` se fait si l'utilisateur confirme.
+const demanderAvantDAbandonner = (suite) =>
+  confirmer(tr('Fermer sans enregistrer'), tr('Tes modifications de ce fichier seront perdues.'), tr('Fermer'), suite, !0)
+
 ACTIONS['iaFichierFermer'] = () => {
   if (!fichierModifie()) return fermerFichier()
-  confirmer(tr('Fermer sans enregistrer'), tr('Tes modifications de ce fichier seront perdues.'), tr('Fermer'), fermerFichier, !0)
+  demanderAvantDAbandonner(fermerFichier)
 }
+
+// Un fichier modifié n'est jamais abandonné sans question, quelle que soit la sortie : barre latérale, autre
+// espace, nouvelle note, recherche, mise à jour installée depuis les Réglages… Toute action passe par ici, sauf
+// celles qui restent dans le fichier (les siennes, et celles qui ouvrent ou referment une fenêtre par-dessus).
+const RESTE_DANS_LE_FICHIER = new Set(['close', 'accept', 'dismiss', 'sidebar', 'focus', 'search', 'help', 'prefs', 'tab', 'finder', 'majChercher', 'backup', 'export'])
+GARDES.push((action, argument, poursuivre) => {
+  if (!fichierModifie() || /^ia(Fichier|Conflit)/.test(action) || RESTE_DANS_LE_FICHIER.has(action)) return !1
+  demanderAvantDAbandonner(() => ((ia.fichier = null), poursuivre()))
+  return !0
+})
+// Quitter Lyra : la fermeture est retenue et la même question posée. Après « Fermer », on peut quitter.
+AVANT_DE_QUITTER.push(() => {
+  if (!fichierModifie()) return !1
+  demanderAvantDAbandonner(fermerFichier)
+  return !0
+})
 
 // --- Conflit : le fichier a changé sur le disque pendant qu'il était ouvert dans Lyra ---
 

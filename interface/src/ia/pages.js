@@ -669,7 +669,9 @@ export function demarrerEspaceIA() {
     lireLaBoite()
       .then((bilan) => bilan.change && redessinerApresDepot(bilan))
       .catch((erreur) => console.error(erreur))
-  window.onLyraActive = lire
+  // La coque appelle onLyraActive au retour au premier plan : on garde ce qui y était déjà branché (le réveil de l'Univers).
+  const dejaBranche = window.onLyraActive
+  window.onLyraActive = () => (dejaBranche?.(), lire())
   return lire()
 }
 

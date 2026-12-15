@@ -61,7 +61,19 @@ export function allerA(t, e = '') {
 //   ACTIONS['monAction'] = (argument) => { … }
 export const ACTIONS = Object.create(null)
 
+// Les gardes : un écran qui tient un travail non enregistré (un fichier de Structure modifié) peut retenir une
+// action, le temps de demander. Une garde reçoit (action, argument, poursuivre) et rend vrai si elle a retenu
+// l'action ; `poursuivre` la rejoue plus tard, sans repasser par les gardes.
+export const GARDES = []
+// Même idée avant de quitter Lyra : une fonction qui rend vrai retient la fermeture (et dit pourquoi à l'écran).
+export const AVANT_DE_QUITTER = []
+
 export function executer(t, e) {
+  if (GARDES.some((garde) => garde(t, e, () => executerSansGarde(t, e)))) return
+  return executerSansGarde(t, e)
+}
+
+function executerSansGarde(t, e) {
   if (ACTIONS[t]) return ACTIONS[t](e)
   if (VUES.some((n) => n[0] === t) || t === 'trash') return allerA(t)
   switch (t) {

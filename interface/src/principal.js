@@ -1,10 +1,12 @@
 // Point d'entrée : écouteurs globaux et démarrage.
+// Le menu déroulant est chargé en premier : ses écouteurs passent avant ceux des listes (Échap referme le menu, rien d'autre).
+import './menu.js'
 import { appeler } from './pont.js'
 import { ecrireMaintenant, enregistrer } from './donnees/enregistrement.js'
 import { etat } from './etat.js'
 import { fermerFenetre } from './vues/fenetre.js'
 import { verrouillerNoteOuverte } from './vues/verrou.js'
-import { executer, allerA } from './vues/navigation.js'
+import { executer, allerA, AVANT_DE_QUITTER } from './vues/navigation.js'
 import { reglageChange, appliquerLangue, nomUniversParDefaut } from './reglages.js'
 import { basculerTache } from './vues/taches.js'
 import { un, tous, zoneFenetre, afficherErreur } from './outils.js'
@@ -18,15 +20,16 @@ import './import/ecran.js'
 import { demarrerEspaceIA } from './ia/pages.js'
 import { ouvrirHorsIA, resteAChiffrer, suivreSauvegardes } from './donnees/horsia.js'
 import './vues/horsia.js'
-import './menu.js'
 import { tr } from './i18n.js'
 
-window.quitLyra = () => (
+window.quitLyra = () => {
+  // Un travail non enregistré hors des notes (un fichier de Structure modifié) retient la fermeture.
+  if (AVANT_DE_QUITTER.some((retient) => retient())) return (appeler('stay'), !0)
   ecrireMaintenant().then((t) => {
     appeler(t !== !1 ? 'quit' : 'stay')
-  }),
-  !0
-)
+  })
+  return !0
+}
 
 // La coque appelle ceci avant de recharger la fenêtre (mise à jour, retour arrière).
 window.enregistrerLyra = () => ecrireMaintenant()
@@ -35,9 +38,16 @@ window.addEventListener('pagehide', () => {
   etat.espace && ecrireMaintenant()
 })
 
+// Lyra passe au second plan ou est masquée : l'Univers se met en veille (il ne dessine plus rien), puis se réveille
+// au retour. Sans cela, la galaxie tournerait derrière les autres apps et occuperait le processeur pour rien.
+const veiller = (oui) => ((etat.arrierePlan = oui), etat.galaxie?.veille?.(oui))
 window.onHideLyra = () => {
+  veiller(!0)
   etat.prefs?.blur && (verrouillerNoteOuverte(), etat.genreFenetre === 'pin' && fermerFenetre())
 }
+window.onLyraActive = () => veiller(!1)
+// Filet : tout geste dans la fenêtre prouve que Lyra est devant, même si l'appel de la coque a manqué.
+for (const geste of ['focus', 'pointerdown', 'keydown']) window.addEventListener(geste, () => etat.arrierePlan && veiller(!1), !0)
 
 document.addEventListener('visibilitychange', () => {
   document.hidden && window.onHideLyra()

@@ -174,6 +174,9 @@ export function dessinerUnivers() {
       pick: apercuNote,
       enter: entrerDansLaCollection,
       rotation: etat.rotation,
+      // La rotation se repose sous une fenêtre de l'app, et attend le réveil si Lyra est au second plan.
+      repos: () => !!etat.genreFenetre,
+      endormie: !!etat.arrierePlan,
     })))
   ;(brancherExploration(), ajusterBarre())
 }

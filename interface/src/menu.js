@@ -3,8 +3,11 @@
 // le style de l'app. Il n'y a rien à appeler : il suffit de l'importer, il écoute le document.
 import { echapper, icone } from './outils.js'
 
-// Le menu ouvert : { select, menu, lignes: [{ bouton, option }], actif, observateur }, ou null.
+// Le menu ouvert : { select, menu, lignes: [{ bouton, option }], actif, observateur, clavier }, ou null.
+// `clavier` : ouvert au clavier (le focus reviendra au sélecteur) ou à la souris (le clavier reviendra à la page).
 let ouvert = null
+// Où la souris a appuyé pour ouvrir le menu : relâcher ailleurs, sur une ligne, la choisit (appuyer-glisser-relâcher).
+let appui = null
 // Un appui hors du menu le referme et s'arrête là, comme avec un menu natif : la suite du geste est avalée.
 let avaler = !1
 // La saisie de lettres : les touches tapées à la suite forment un début de libellé.
@@ -40,7 +43,7 @@ const ligne = (option, rang) =>
   echapper(option.label) +
   '</span></button>'
 
-function ouvrir(select) {
+function ouvrir(select, clavier = !1) {
   fermer()
   const options = [...select.options].filter((o) => !o.hidden)
   if (!options.length) return
@@ -62,7 +65,7 @@ function ouvrir(select) {
   // Le sélecteur disparaît (changement de vue, écran redessiné) : son menu aussi.
   const observateur = new MutationObserver(() => select.isConnected || fermer())
   observateur.observe(document.body, { childList: !0, subtree: !0 })
-  ouvert = { select, menu, lignes: options.map((option, rang) => ({ option, bouton: boutons[rang] })), actif: -1, observateur }
+  ouvert = { select, menu, lignes: options.map((option, rang) => ({ option, bouton: boutons[rang] })), actif: -1, observateur, clavier }
   placer()
   activer(
     options.findIndex((o) => o.selected),
@@ -92,10 +95,14 @@ function placer() {
 
 export function fermer() {
   if (!ouvert) return
+  const { select, clavier } = ouvert
   ouvert.observateur.disconnect()
   ouvert.menu.remove()
   ouvert = null
   saisie = ''
+  // Ouvert à la souris : le sélecteur ne garde pas le focus. Sinon les raccourcis de la page (⌘A, ⌘Z…) ne
+  // répondraient plus, et une lettre tapée ensuite changerait le choix sans rien dire.
+  clavier || (document.activeElement === select && select.blur())
 }
 
 // La ligne active : celle que montre le clavier ou la souris. `centrer` la met en vue à l'ouverture.
@@ -122,7 +129,7 @@ function versLigne(rang, pas) {
 
 function choisir(rang) {
   if (!utilisable(rang)) return
-  const { select, lignes } = ouvert
+  const { select, lignes, clavier } = ouvert
   const option = lignes[rang].option
   fermer()
   if (!option.selected) {
@@ -131,7 +138,8 @@ function choisir(rang) {
     select.dispatchEvent(new Event('input', { bubbles: !0 }))
     select.dispatchEvent(new Event('change', { bubbles: !0 }))
   }
-  select.isConnected && select.focus({ preventScroll: !0 })
+  // Au clavier, le focus revient au sélecteur, sauf si le choix vient d'ouvrir une fenêtre : le focus est à elle.
+  clavier && select.isConnected && !document.querySelector('#overlay .modal') && select.focus({ preventScroll: !0 })
 }
 
 function sauterA(lettre) {
@@ -146,7 +154,8 @@ function sauterA(lettre) {
   trouve !== undefined && activer(trouve)
 }
 
-const arreter = (e) => (e.preventDefault(), e.stopPropagation())
+// Le geste s'arrête ici : ni la suite du document, ni les autres écouteurs du document (ceux des listes) ne le voient.
+const arreter = (e) => (e.preventDefault(), e.stopImmediatePropagation())
 
 // --- Souris ---
 
@@ -177,7 +186,7 @@ document.addEventListener(
     e.preventDefault()
     document.body.classList.add(SOURIS)
     select.addEventListener('blur', oublierSouris, { once: !0 })
-    ouvert?.select === select ? fermer() : ouvrir(select)
+    ouvert?.select === select ? fermer() : (ouvrir(select), (appui = { x: e.clientX, y: e.clientY }))
   },
   !0,
 )
@@ -191,9 +200,12 @@ for (const nom of ['pointerup', 'mouseup', 'click'])
         nom === 'click' && (avaler = !1)
         return
       }
-      if (nom !== 'click' || !ouvert) return
+      if (!ouvert) return
       const bouton = e.target.closest?.('.menu [role=option]')
-      if (bouton && ouvert.menu.contains(bouton)) (arreter(e), choisir(Number(bouton.dataset.i)))
+      // Appuyer sur le sélecteur, glisser jusqu'à une ligne, relâcher : la ligne est choisie, comme dans un menu de macOS.
+      const glisse = nom === 'mouseup' && appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 4
+      nom === 'mouseup' && (appui = null)
+      if ((nom === 'click' || glisse) && bouton && ouvert.menu.contains(bouton)) (arreter(e), choisir(Number(bouton.dataset.i)))
     },
     !0,
   )
@@ -214,7 +226,7 @@ document.addEventListener(
       oublierSouris()
       // Sur un sélecteur fermé : ↓, ↑ et Espace ouvrent le menu (Entrée garde son rôle dans les fenêtres : valider).
       const select = selectDe(e.target)
-      if (select && !e.metaKey && !e.ctrlKey && !e.altKey && ['ArrowDown', 'ArrowUp', ' '].includes(e.key)) (arreter(e), ouvrir(select))
+      if (select && !e.metaKey && !e.ctrlKey && !e.altKey && ['ArrowDown', 'ArrowUp', ' '].includes(e.key)) (arreter(e), ouvrir(select, !0))
       return
     }
     if (e.key === 'Tab') return fermer()
