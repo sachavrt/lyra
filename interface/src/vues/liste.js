@@ -13,6 +13,7 @@ import {
   zonePrincipale,
   aujourdhui,
   echapper,
+  couleurHex,
   dateCourte,
 } from '../outils.js'
 import { enTete } from './volet.js'
@@ -121,7 +122,7 @@ export function dessinerCartes() {
             : '<article ' +
                 (r ? '' : 'tabindex="0" role="button" data-a="open:' + e.id + '"') +
                 '><header><span style="color:' +
-                (n?.color || 'var(--accent)') +
+                couleurHex(n?.color, 'var(--accent)') +
                 '">' +
                 icone(iconeDe(e), 19) +
                 '</span><small class="cut">' +

@@ -4,6 +4,7 @@ import { option, icone, bouton, un, champ, pluriel, zonePrincipale, zoneFenetre 
 import { COULEURS, REGLAGES_DEFAUT } from './donnees/exemples.js'
 import { appeler, pontNatif } from './pont.js'
 import { tr, trv, langue, LANGUES } from './i18n.js'
+import { lignePoids } from './vues/poids.js'
 import { enregistrer } from './donnees/enregistrement.js'
 import { VUES } from './vues/volet.js'
 import { ouvrirFenetre } from './vues/fenetre.js'
@@ -137,6 +138,7 @@ export function dessinerReglages() {
         { elements: pluriel(etat.espace.notes.length, '\xE9l\xE9ment') },
       ) +
       '</p>' +
+      lignePoids() +
       [
         ['backup', 'Download', tr('Sauvegarder tout l’espace')],
         ['load', 'Upload', tr('Restaurer une sauvegarde')],

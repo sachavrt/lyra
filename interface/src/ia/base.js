@@ -100,7 +100,7 @@ export function navigationIA() {
         (p) =>
           '<div class="folder">' +
           bouton(
-            'iaProjet:' + p.id,
+            'iaProjet:' + echapper(p.id),
             '',
             '<span style="color:' +
               couleurSure(p.color) +
@@ -113,7 +113,7 @@ export function navigationIA() {
               '</small>',
             'nav ' + (projetChoisi === p.id ? 'chosen' : ''),
           ) +
-          boutonIcone('iaProjetModifier:' + p.id, 'Ellipsis', tr('Modifier le projet')) +
+          boutonIcone('iaProjetModifier:' + echapper(p.id), 'Ellipsis', tr('Modifier le projet')) +
           '</div>',
       )
       .join('')

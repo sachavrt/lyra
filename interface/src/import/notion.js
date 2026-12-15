@@ -443,7 +443,8 @@ function preparer(page, analyse, parChemin, parId) {
       }
       const chemin = resoudre(page.dossier, adresse.replace(/[?#].*$/, ''))
       const entree = chemin === null ? undefined : analyse.images.get(chemin)
-      const type = entree && TYPES_IMAGE[entree.ext]
+      // Une image allégée avant l'aperçu (ecran.js) peut avoir changé de format : son type est alors donné avec elle.
+      const type = entree && TYPES_IMAGE[entree.ext] && (Object.values(TYPES_IMAGE).includes(entree.type) ? entree.type : TYPES_IMAGE[entree.ext])
       const taille = entree?.taille ?? (entree?.base64 ? Math.floor((entree.base64.length * 3) / 4) : 0)
       const raison = !entree
         ? RAISON.absente

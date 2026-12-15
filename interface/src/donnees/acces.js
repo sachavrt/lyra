@@ -57,3 +57,18 @@ export const positionEspace = () =>
       : etat.vue === 'trash' && etat.prefs.espaceActif === 'ia'
         ? 'ia'
         : 'notes'
+
+// Pour « Lier une note » : la note qui porte le titre saisi d'abord, puis celles dont le titre commence par la
+// saisie, puis celles dont le titre la contient, puis le reste (trouvé par son texte), chaque groupe dans son ordre.
+export function classerParTitre(notes, saisie) {
+  const voulu = normaliser(saisie || '').trim()
+  if (!voulu) return [...notes]
+  const rang = (note) => {
+    const titre = normaliser(note.title || '').trim()
+    return titre === voulu ? 0 : titre.startsWith(voulu) ? 1 : titre.includes(voulu) ? 2 : 3
+  }
+  return notes
+    .map((note, place) => [rang(note), place, note])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map((trio) => trio[2])
+}

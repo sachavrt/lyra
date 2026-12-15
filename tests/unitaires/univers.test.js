@@ -54,3 +54,24 @@ test('un espace sans projets (ancien format) se comporte comme avant', () => {
   const ancien = { folders: [{ id: 'c1', name: 'Carnet', color: '#56dfbc' }], notes: [] }
   expect(groupesUnivers(ancien, notes.slice(0, 2)).map((g) => g.name)).toEqual(['Carnet', 'Sans collection'])
 })
+
+test('une couleur de projet ou de collection invalide ne passe jamais : l’Univers reçoit la couleur neutre', () => {
+  const e = espace()
+  e.projects = [
+    { id: 'p1', name: 'Atlas', color: '"><button data-a="trash" style="position:fixed;inset:0">' },
+    { id: 'p2', name: 'Sans couleur' },
+    { id: 'p3', name: 'Court', color: '#abc' },
+    { id: 'p4', name: 'Bonne', color: '#5EC8FF' },
+  ]
+  e.folders[0].color = 'rouge'
+  const jeu = [
+    { id: 'a', space: 'ia', project: 'p1' },
+    { id: 'b', space: 'ia', project: 'p2' },
+    { id: 'c', space: 'ia', project: 'p3' },
+    { id: 'd', space: 'ia', project: 'p4' },
+    { id: 'f', folder: 'c1' },
+  ]
+  expect(jeu.map((n) => rangementUnivers(n, e).color)).toEqual(['#b8b9cf', '#b8b9cf', '#b8b9cf', '#5EC8FF', '#b8b9cf'])
+  // La galaxie ajoute « 88 » à la couleur pour ses dégradés : seules six positions hexadécimales conviennent.
+  for (const groupe of groupesUnivers(e, jeu)) expect(groupe.color).toMatch(/^#[0-9a-f]{6}$/i)
+})

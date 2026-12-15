@@ -4,6 +4,7 @@
 import * as langue from './admis/langue.mjs'
 import * as formes from './admis/formes.mjs'
 import * as exploration from './admis/exploration.mjs'
+import * as poids from './admis/poids.mjs'
 
 export const ADMIS = [
   // Étape 1 — onglet « Mises à jour » des Réglages
@@ -19,6 +20,7 @@ export const ADMIS = [
   ...langue.ADMIS,
   ...formes.ADMIS,
   ...exploration.ADMIS,
+  ...poids.ADMIS,
 ]
 
 // Écrans de la 1.0 dont l'image change à cause d'un ajout admis ci-dessus et dont l'image de référence
@@ -28,4 +30,5 @@ export const IMAGES_A_REENREGISTRER = [
   ...langue.IMAGES,
   ...formes.IMAGES,
   ...exploration.IMAGES,
+  ...poids.IMAGES,
 ]

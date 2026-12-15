@@ -114,7 +114,7 @@ function carteProjet(projet) {
   const activite = notes.length ? dateRelative(Math.max(...notes.map((n) => n.edited))) : ''
   return (
     '<article tabindex="0" role="button" data-a="iaProjet:' +
-    projet.id +
+    echapper(projet.id) +
     '"><header>' +
     pastilleProjet(projet, 19) +
     '<small class="cut">' +
@@ -126,7 +126,7 @@ function carteProjet(projet) {
     '</p><footer>' +
     pluriel(notes.length, 'note') +
     '<span data-skills="' +
-    projet.id +
+    echapper(projet.id) +
     '">' +
     (projet.id in skillsParProjet ? ' \xB7 ' + pluriel(skillsParProjet[projet.id], 'skill') : '') +
     '</span><span class="cut push">' +
@@ -186,7 +186,7 @@ async function compterLesSkills() {
     if (!projet.roots?.skills?.length) continue
     const fichiers = (await listerFichiers(projet.roots)).fichiers
     skillsParProjet[projet.id] = fichiers.filter((f) => f.categorie === 'skills').length
-    const cible = un('[data-skills="' + projet.id + '"]')
+    const cible = un('[data-skills="' + CSS.escape(projet.id) + '"]')
     if (cible) cible.textContent = ' \xB7 ' + pluriel(skillsParProjet[projet.id], 'skill')
   }
 }
@@ -245,7 +245,7 @@ function dessinerProjet() {
         STATUTS.map(([valeur, libelle]) => option(valeur, trv(libelle), projet.status)).join('') +
         '</select>' +
         (projet.path ? bouton('iaDossier', 'Folder', tr('Ouvrir le dossier'), 'soft') : '') +
-        boutonIcone('iaProjetModifier:' + projet.id, 'Ellipsis', tr('Modifier le projet'), 'soft'),
+        boutonIcone('iaProjetModifier:' + echapper(projet.id), 'Ellipsis', tr('Modifier le projet'), 'soft'),
       projet.summary,
     ) +
     '<div class="tabs onglets">' +
