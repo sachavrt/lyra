@@ -23,7 +23,7 @@ import { nouvelId } from '../donnees/exemples.js'
 import { enregistrer } from '../donnees/enregistrement.js'
 import { verrouiller } from '../chiffrement.js'
 import { estHorsIA } from '../horsia.js'
-import { marquerAvantVerrou } from '../donnees/horsia.js'
+import { marquerAvantVerrou, entreeRefusee, copieRefusee, direRefus } from '../donnees/horsia.js'
 import { appeler } from '../pont.js'
 import { EXTENSIONS } from '../editeur.js'
 import { ACTIONS, allerA } from './navigation.js'
@@ -266,6 +266,8 @@ function annuler() {
 }
 
 function dupliquerSelection() {
+  // Sans la clé d'appareil, une note Hors IA restée lisible ne se copie pas : la copie serait en clair sous Hors IA.
+  if (notesSelectionnees().some((note) => note && copieRefusee(note))) return direRefus('copie')
   const copies = dupliquer(etat.espace, idsSelectionnes(), {
     nouvelId,
     sansTitre: tr('Sans titre'),
@@ -280,6 +282,8 @@ function dupliquerSelection() {
 
 // Déplace des notes vers une collection ('' : aucune). Sert à la barre et au glisser-déposer.
 export function deplacerNotes(ids, idCollection) {
+  // Vers une collection Hors IA sans la clé d'appareil : refusé, les notes restent où elles sont.
+  if (entreeRefusee(idCollection)) return direRefus(ids.length)
   const { deplacees, ignorees } = selection.deplacer(etat.espace, ids, idCollection)
   const nombre = deplacees.length
   if (!nombre) return toast(ignorees.length ? laissees(ignorees) : tr('Déjà dans cette collection'))

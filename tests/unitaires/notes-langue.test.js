@@ -409,13 +409,13 @@ describe('en français, rien ne bouge', () => {
     note.ouvrirNote(noteDe(FIL))
     expect(html('main')).toMatchInlineSnapshot(`"<div class="bar"><button type="button" class="ib " data-a="back" aria-label="Retour" title="Retour"></button><span class="cut">Conversations</span><small class="push" id="saved">Enregistré sur ce Mac</small><button type="button" class="ib " data-a="fav" aria-label="Favori" title="Favori"></button><button type="button" class="ib " data-a="secure" aria-label="Protéger par code" title="Protéger par code"></button><button type="button" class="ib " data-a="focus" aria-label="Mode concentration" title="Mode concentration"></button><button type="button" class="ib " data-a="more" aria-label="Options" title="Options"></button></div><section class="page chat"><input id="title" placeholder="Nouvelle conversation" value="Fil" autocomplete="off" maxlength="160"><small>Fil personnel sur ce Mac</small><div class="messages"><section class="empty"><h2>Un fil pour tes pensées</h2><p>Les messages restent sur cet appareil.</p><button type="button" class="soft" data-a="secure">Protéger ce fil</button></section></div><form id="send"><textarea placeholder="Écrire un message…   ⇧ Entrée pour une nouvelle ligne" rows="2"></textarea><button type="button" class="ib primary" data-a="send" aria-label="Envoyer" title="Envoyer"></button></form></section>"`)
     note.ouvrirOptions()
-    expect(html('#overlay')).toMatchInlineSnapshot(`"<section class="veil"><section role="dialog" aria-modal="true" class="modal "><header><h2>Options</h2><button type="button" class="ib push" data-a="close" aria-label="Fermer" title="Fermer"></button></header><button type="button" class="nav" data-a="secure">Verrouiller avec un code</button><button type="button" class="nav" data-a="duplicate">Dupliquer</button><button type="button" class="nav" data-a="delete">Déplacer dans la corbeille</button><label class="pref horsia-choix" title="Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire."><span class="grow">Hors IA</span><input type="checkbox" data-horsia=""></label></section></section>"`)
+    expect(html('#overlay')).toMatchInlineSnapshot(`"<section class="veil"><section role="dialog" aria-modal="true" class="modal "><header><h2>Options</h2><button type="button" class="ib push" data-a="close" aria-label="Fermer" title="Fermer"></button></header><button type="button" class="nav" data-a="secure">Verrouiller avec un code</button><button type="button" class="nav" data-a="duplicate">Dupliquer</button><button type="button" class="nav" data-a="delete">Déplacer dans la corbeille</button><label class="pref horsia-choix" title="Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier."><span class="grow">Hors IA</span><input type="checkbox" data-horsia=""></label></section></section>"`)
     // Une note ouverte avec son code : elle vit dans l'« Espace privé ».
     note.ouvrirNote(noteDe(BETA), { key: new Uint8Array(32), salt: 'c2Vs' })
     expect(html('.bar')).toMatchInlineSnapshot(`"<button type="button" class="ib " data-a="back" aria-label="Retour" title="Retour"></button><span class="cut">Espace privé</span><small class="push" id="saved">Enregistré sur ce Mac</small><button type="button" class="soft" data-a="relock">Verrouiller</button><button type="button" class="ib " data-a="focus" aria-label="Mode concentration" title="Mode concentration"></button><button type="button" class="ib " data-a="more" aria-label="Options" title="Options"></button>"`)
     expect(un('#stats').textContent).toBe('1 mot   ·   1 min de lecture')
     note.ouvrirOptions()
-    expect(html('#overlay')).toMatchInlineSnapshot(`"<section class="veil"><section role="dialog" aria-modal="true" class="modal "><header><h2>Options</h2><button type="button" class="ib push" data-a="close" aria-label="Fermer" title="Fermer"></button></header><button type="button" class="nav" data-a="removePin">Retirer le code</button><button type="button" class="nav" data-a="changePin">Changer le code</button><button type="button" class="nav" data-a="templates">Ajouter un modèle</button><button type="button" class="nav" data-a="export">Exporter en Markdown</button><button type="button" class="nav" data-a="iaDeplacer">Déplacer vers un projet…</button><button type="button" class="nav" data-a="delete">Déplacer dans la corbeille</button><label class="pref horsia-choix" title="Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire."><span class="grow">Hors IA</span><input type="checkbox" data-horsia=""></label></section></section>"`)
+    expect(html('#overlay')).toMatchInlineSnapshot(`"<section class="veil"><section role="dialog" aria-modal="true" class="modal "><header><h2>Options</h2><button type="button" class="ib push" data-a="close" aria-label="Fermer" title="Fermer"></button></header><button type="button" class="nav" data-a="removePin">Retirer le code</button><button type="button" class="nav" data-a="changePin">Changer le code</button><button type="button" class="nav" data-a="templates">Ajouter un modèle</button><button type="button" class="nav" data-a="export">Exporter en Markdown</button><button type="button" class="nav" data-a="iaDeplacer">Déplacer vers un projet…</button><button type="button" class="nav" data-a="delete">Déplacer dans la corbeille</button><label class="pref horsia-choix" title="Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier."><span class="grow">Hors IA</span><input type="checkbox" data-horsia=""></label></section></section>"`)
     note.ouvrirNote(noteDe(ALPHA))
     expect(un('#stats').textContent).toBe('3 mots   ·   1 min de lecture')
     expect(un('#links h5').textContent).toBe('Liens entrants · 1')
@@ -809,7 +809,7 @@ describe('en anglais', () => {
     expect(un('#overlay h2').textContent).toBe('Options')
     expect(libelles('#overlay').slice(1)).toEqual(['Lock with a passcode', 'Duplicate', 'Add a template', 'Export as Markdown', 'Move to a project…', 'Move to Trash'])
     expect(un('#overlay .horsia-choix .grow').textContent).toBe('Off AI')
-    expect(un('#overlay .horsia-choix').title).toBe('Encrypted on this Mac: no other program, Claude included, can read it.')
+    expect(un('#overlay .horsia-choix').title).toBe('Encrypted on this Mac: another program, Claude included, can’t read it in the file.')
     expect(restesFrancais('#overlay', 'header [data-a=close]')).toEqual([])
 
     note.ouvrirNote(noteDe(ALPHA))
@@ -974,9 +974,11 @@ describe('« Hors IA », en français (rien ne bouge) puis en anglais', () => {
       return [...document.querySelectorAll('#overlay p')].slice(1, -1).map((p) => p.outerHTML)
     }
     await activer({ a: copie(true), b: copie(false) })
-    expect(html('#overlay')).toMatchInlineSnapshot(`"<section class="veil"><section role="dialog" aria-modal="true" class="modal "><header><h2>Hors IA activé</h2><button type="button" class="ib push" data-a="close" aria-label="Fermer" title="Fermer"></button></header><p>Cette note est maintenant chiffrée sur ce Mac. Lyra l’ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut la lire.</p><p>Dans le dossier de sauvegardes de Lyra, 1 copie sur 2 contenait ce texte en clair : elle a été réécrite, chiffrée.</p><h5>Ce que Lyra ne peut pas traiter</h5><ul class="horsia-limites"><li>Tes exports Notion et tes exports en Markdown : si ce texte y figure, il y reste en clair.</li><li>Les sauvegardes rangées ailleurs que dans le dossier de Lyra : fichiers créés par «&nbsp;Sauvegarder tout l’espace&nbsp;», copies dans Documents ou sur un autre disque, Time Machine.</li></ul><p>La clé reste sur ce Mac, dans le Trousseau. Sans elle, ce contenu ne peut être relu nulle part ailleurs.</p><div class="actions"><button type="button" class="primary" data-a="close">Compris</button></div></section></section>"`)
+    // La limite est dite : la protection tient tant qu'on refuse de donner la clé à un autre programme.
+    expect(un('#overlay').textContent).toContain('Si une fenêtre du Trousseau demande cette clé pour un autre programme, refuse : il pourrait alors lire ces notes.')
+    expect(html('#overlay')).toMatchInlineSnapshot(`"<section class="veil"><section role="dialog" aria-modal="true" class="modal "><header><h2>Hors IA activé</h2><button type="button" class="ib push" data-a="close" aria-label="Fermer" title="Fermer"></button></header><p>Cette note est maintenant chiffrée sur ce Mac. Lyra l’ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus la lire dans le fichier.</p><p>Dans le dossier de sauvegardes de Lyra, 1 copie sur 2 contenait ce texte en clair : elle a été réécrite, chiffrée.</p><h5>Ce que Lyra ne peut pas traiter</h5><ul class="horsia-limites"><li>Tes exports Notion et tes exports en Markdown : si ce texte y figure, il y reste en clair.</li><li>Les sauvegardes rangées ailleurs que dans le dossier de Lyra : fichiers créés par «&nbsp;Sauvegarder tout l’espace&nbsp;», copies dans Documents ou sur un autre disque, Time Machine.</li></ul><p>La clé reste sur ce Mac, dans le Trousseau. Sans elle, ce contenu ne peut être relu nulle part ailleurs. Si une fenêtre du Trousseau demande cette clé pour un autre programme, refuse : il pourrait alors lire ces notes.</p><div class="actions"><button type="button" class="primary" data-a="close">Compris</button></div></section></section>"`)
     expect(html('.bar .horsia')).toBe('Hors IA')
-    expect(un('.bar .horsia').title).toBe('Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire.')
+    expect(un('.bar .horsia').title).toBe('Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier.')
     expect(await activer({ a: copie(true), b: copie(true), c: copie(false), 'echec-1': '', 'illisible-1': '{}' })).toMatchInlineSnapshot(`
       [
         "<p>Dans le dossier de sauvegardes de Lyra, 2 copies sur 5 contenaient ce texte en clair : elles ont été réécrites, chiffrées.</p>",
@@ -1019,15 +1021,15 @@ describe('« Hors IA », en français (rien ne bouge) puis en anglais', () => {
       return un('#overlay p').outerHTML
     }
     ouvrir('fr')
-    expect(horsia.interrupteurCollection(etat.espace.folders[0]).replace(/<svg.*?<\/svg>/g, '')).toMatchInlineSnapshot(`"<label class="pref horsia-choix" title="Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire."><span class="grow">Hors IA<small>Toutes ses notes, présentes et futures</small></span><input type="checkbox" id="fnoai"></label>"`)
-    expect(await activerCollection(BOREAL)).toMatchInlineSnapshot(`"<p>La collection «&nbsp;Boréal&nbsp;» est maintenant Hors IA : les notes que tu y ajouteras seront chiffrées sur ce Mac. Lyra les ouvrira comme les autres, sans code ; aucun autre programme, Claude compris, ne pourra les lire.</p>"`)
-    expect(await activerCollection(ATLAS)).toMatchInlineSnapshot(`"<p>Les 2 notes de «&nbsp;Atlas&nbsp;» sont maintenant chiffrées sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut les lire.</p>"`)
+    expect(horsia.interrupteurCollection(etat.espace.folders[0]).replace(/<svg.*?<\/svg>/g, '')).toMatchInlineSnapshot(`"<label class="pref horsia-choix" title="Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier."><span class="grow">Hors IA<small>Toutes ses notes, présentes et futures</small></span><input type="checkbox" id="fnoai"></label>"`)
+    expect(await activerCollection(BOREAL)).toMatchInlineSnapshot(`"<p>La collection «&nbsp;Boréal&nbsp;» est maintenant Hors IA : les notes que tu y ajouteras seront chiffrées sur ce Mac. Lyra les ouvrira comme les autres, sans code ; un autre programme, Claude compris, ne pourra pas les lire dans le fichier.</p>"`)
+    expect(await activerCollection(ATLAS)).toMatchInlineSnapshot(`"<p>Les 2 notes de «&nbsp;Atlas&nbsp;» sont maintenant chiffrées sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus les lire dans le fichier.</p>"`)
     ouvrir('fr')
     noteDe(BETA).folder = ''
-    expect(await activerCollection(ATLAS)).toMatchInlineSnapshot(`"<p>La note de «&nbsp;Atlas&nbsp;» est maintenant chiffrée sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut les lire.</p>"`)
+    expect(await activerCollection(ATLAS)).toMatchInlineSnapshot(`"<p>La note de «&nbsp;Atlas&nbsp;» est maintenant chiffrée sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus les lire dans le fichier.</p>"`)
 
     // Une note de la collection : l'interrupteur renvoie à la collection, et retirer la marque ne suffit pas.
-    expect(horsia.interrupteurHorsIA(noteDe(ALPHA)).replace(/<svg.*?<\/svg>/g, '')).toMatchInlineSnapshot(`"<label class="pref horsia-choix" title="Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire."><span class="grow">Hors IA<small>Par la collection « Atlas »</small></span><input type="checkbox" data-horsia checked disabled></label>"`)
+    expect(horsia.interrupteurHorsIA(noteDe(ALPHA)).replace(/<svg.*?<\/svg>/g, '')).toMatchInlineSnapshot(`"<label class="pref horsia-choix" title="Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier."><span class="grow">Hors IA<small>Par la collection « Atlas »</small></span><input type="checkbox" data-horsia checked disabled></label>"`)
     noteDe(ALPHA).noai = true
     note.ouvrirNote(noteDe(ALPHA))
     await basculer(false)
@@ -1060,18 +1062,18 @@ describe('« Hors IA », en français (rien ne bouge) puis en anglais', () => {
     }
     expect(await activer({ a: copie(true), b: copie(false) })).toEqual(['In Lyra’s backup folder, 1 copy out of 2 contained this text unencrypted: it was rewritten, encrypted.'])
     expect(un('#overlay h2').textContent).toBe('Off AI enabled')
-    expect(un('#overlay p').textContent).toBe('This note is now encrypted on this Mac. Lyra opens it as before, with no passcode; no other program, Claude included, can read it.')
+    expect(un('#overlay p').textContent).toBe('This note is now encrypted on this Mac. Lyra opens it as before, with no passcode; another program, Claude included, can no longer read it in the file.')
     expect(un('#overlay h5').textContent).toBe('What Lyra can’t handle')
     expect([...document.querySelectorAll('#overlay li')].map((li) => li.textContent)).toEqual([
       'Your Notion exports and your Markdown exports: if this text is in them, it stays unencrypted there.',
       'Backups kept outside Lyra’s folder: files created by “Back up the whole space”, copies in Documents or on another disk, Time Machine.',
     ])
     // L'explication reste exacte : la clé est dans le Trousseau de macOS, et ne quitte pas ce Mac.
-    expect(un('#overlay p:last-of-type').textContent).toBe('The key stays on this Mac, in the macOS Keychain. Without it, this content can’t be read anywhere else.')
+    expect(un('#overlay p:last-of-type').textContent).toBe('The key stays on this Mac, in the macOS Keychain. Without it, this content can’t be read anywhere else. If a Keychain prompt asks for this key on behalf of another program, refuse: that program could then read these notes.')
     expect(un('#overlay .actions button').textContent).toBe('Got it')
     expect(restesFrancais('#overlay', 'header [data-a=close]')).toEqual([])
     expect(un('.bar .horsia').textContent).toBe('Off AI')
-    expect(un('.bar .horsia').title).toBe('Encrypted on this Mac: no other program, Claude included, can read it.')
+    expect(un('.bar .horsia').title).toBe('Encrypted on this Mac: another program, Claude included, can’t read it in the file.')
     expect(await activer({ a: copie(true), b: copie(true), c: copie(false), 'echec-1': '', 'illisible-1': '{}' })).toEqual([
       'In Lyra’s backup folder, 2 copies out of 5 contained this text unencrypted: they were rewritten, encrypted.',
       '1 copy couldn’t be rewritten (echec-1). Lyra will try again the next time it opens.',
@@ -1109,12 +1111,12 @@ describe('« Hors IA », en français (rien ne bouge) puis en anglais', () => {
     const choix = lire(horsia.interrupteurCollection(etat.espace.folders[0]))
     expect(choix.querySelector('.grow').firstChild.textContent).toBe('Off AI')
     expect(choix.querySelector('small').textContent).toBe('All its notes, now and later')
-    expect(await activerCollection(BOREAL)).toBe('The collection “Boréal” is now Off AI: notes you add to it will be encrypted on this Mac. Lyra will open them like any other, with no passcode; no other program, Claude included, will be able to read them.')
-    expect(await activerCollection(ATLAS)).toBe('The 2 notes in “Atlas” are now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; no other program, Claude included, can read them.')
+    expect(await activerCollection(BOREAL)).toBe('The collection “Boréal” is now Off AI: notes you add to it will be encrypted on this Mac. Lyra will open them like any other, with no passcode; another program, Claude included, won’t be able to read them in the file.')
+    expect(await activerCollection(ATLAS)).toBe('The 2 notes in “Atlas” are now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; another program, Claude included, can no longer read them in the file.')
     expect(restesFrancais('#overlay', 'header [data-a=close]')).toEqual([])
     ouvrir('en')
     noteDe(BETA).folder = ''
-    expect(await activerCollection(ATLAS)).toBe('The note in “Atlas” is now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; no other program, Claude included, can read them.')
+    expect(await activerCollection(ATLAS)).toBe('The note in “Atlas” is now encrypted on this Mac, and those you add to it will be too. Lyra opens them as before, with no passcode; another program, Claude included, can no longer read them in the file.')
 
     expect(lire(horsia.interrupteurHorsIA(noteDe(ALPHA))).querySelector('small').textContent).toBe('From the collection “Atlas”')
     noteDe(ALPHA).noai = true

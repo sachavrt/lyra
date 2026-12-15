@@ -271,13 +271,13 @@ test('« Hors IA » en anglais : interrupteur, activation, pastille, retrait', a
   await avecLyra(async ({ page, clic, attendre, texte, toast, sansFrancais, capture }) => {
     await clic(`open:${NOTE.id}`)
     await clic('more')
-    expect(await page.locator('#overlay .horsia-choix').getAttribute('title')).toBe('Encrypted on this Mac: no other program, Claude included, can read it.')
+    expect(await page.locator('#overlay .horsia-choix').getAttribute('title')).toBe('Encrypted on this Mac: another program, Claude included, can’t read it in the file.')
     await page.locator('#overlay input[data-horsia]').click()
     await attendre()
     expect(await texte('#overlay h2')).toBe('Off AI enabled')
     const message = await texte('#overlay')
     // L'explication reste exacte : chiffrée sur ce Mac, clé dans le Trousseau de macOS, illisible pour tout autre programme.
-    expect(message).toContain('This note is now encrypted on this Mac. Lyra opens it as before, with no passcode; no other program, Claude included, can read it.')
+    expect(message).toContain('This note is now encrypted on this Mac. Lyra opens it as before, with no passcode; another program, Claude included, can no longer read it in the file.')
     expect(message).toContain('Lyra’s backup folder doesn’t contain any copy yet.')
     expect(message).toContain('The key stays on this Mac, in the macOS Keychain.')
     expect(await texte('#overlay .actions button')).toBe('Got it')

@@ -8,10 +8,10 @@ import { etat } from '../etat.js'
 import { tr } from '../i18n.js'
 import { collectionParId, titreDe } from '../donnees/acces.js'
 import { enregistrer, ecrireMaintenant, noteModifiee } from '../donnees/enregistrement.js'
-import { obtenirCle, cleConnue, raisonSansCle, suivreSauvegardes, liberer } from '../donnees/horsia.js'
+import { obtenirCle, cleConnue, raisonSansCle, suivreSauvegardes, liberer, direRefus } from '../donnees/horsia.js'
 import { estHorsIA } from '../horsia.js'
 
-const explication = () => tr('Chiffré sur ce Mac : aucun autre programme, Claude compris, ne peut le lire.')
+const explication = () => tr('Chiffré sur ce Mac : un autre programme, Claude compris, ne peut pas le lire dans le fichier.')
 
 // Pastille discrète sur la note ouverte et sur sa carte. Vide si la note n'est pas Hors IA.
 export function pastilleHorsIA(note) {
@@ -89,7 +89,7 @@ async function basculerNote(activer) {
   if (ecrit)
     messageActivation(
       tr(
-        'Cette note est maintenant chiffrée sur ce Mac. Lyra l’ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut la lire.',
+        'Cette note est maintenant chiffrée sur ce Mac. Lyra l’ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus la lire dans le fichier.',
       ),
       bilan,
     )
@@ -119,16 +119,16 @@ async function activerCollection(collection) {
     messageActivation(
       notes > 1
         ? tr(
-            'Les {n} notes de «\xA0{nom}\xA0» sont maintenant chiffrées sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut les lire.',
+            'Les {n} notes de «\xA0{nom}\xA0» sont maintenant chiffrées sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus les lire dans le fichier.',
             { n: notes, nom },
           )
         : notes
           ? tr(
-              'La note de «\xA0{nom}\xA0» est maintenant chiffrée sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; aucun autre programme, Claude compris, ne peut les lire.',
+              'La note de «\xA0{nom}\xA0» est maintenant chiffrée sur ce Mac, et celles que tu y ajouteras le seront aussi. Lyra les ouvre comme avant, sans code ; un autre programme, Claude compris, ne peut plus les lire dans le fichier.',
               { nom },
             )
           : tr(
-              'La collection «\xA0{nom}\xA0» est maintenant Hors IA : les notes que tu y ajouteras seront chiffrées sur ce Mac. Lyra les ouvrira comme les autres, sans code ; aucun autre programme, Claude compris, ne pourra les lire.',
+              'La collection «\xA0{nom}\xA0» est maintenant Hors IA : les notes que tu y ajouteras seront chiffrées sur ce Mac. Lyra les ouvrira comme les autres, sans code ; un autre programme, Claude compris, ne pourra pas les lire dans le fichier.',
               { nom },
             ),
       bilan,
@@ -214,7 +214,9 @@ function messageActivation(fait, bilan) {
       ) +
       '</li>' +
       '</ul><p>' +
-      tr('La clé reste sur ce Mac, dans le Trousseau. Sans elle, ce contenu ne peut être relu nulle part ailleurs.') +
+      tr(
+        'La clé reste sur ce Mac, dans le Trousseau. Sans elle, ce contenu ne peut être relu nulle part ailleurs. Si une fenêtre du Trousseau demande cette clé pour un autre programme, refuse : il pourrait alors lire ces notes.',
+      ) +
       '</p>' +
       '<div class="actions">' +
       bouton('close', '', tr('Compris'), 'primary') +
@@ -262,6 +264,13 @@ async function reessayer() {
   fermerFenetre()
   if (!(await obtenirCle())) toast(raisonSansCle())
 }
+
+// Sans clé, le filet a renvoyé d'où elles venaient des notes entrées dans une collection Hors IA (donnees/horsia.js).
+document.addEventListener('lyra:horsia-refoulees', (e) => {
+  if (etat.note) (dessinerVolet(), rouvrirNote())
+  else if (!etat.genreFenetre && !etat.galaxie) allerA(etat.vue, etat.collectionOuverte)
+  direRefus(e.detail)
+})
 
 // La clé vient d'arriver et des notes se sont ouvertes sur place (donnees/horsia.js) : on redessine.
 document.addEventListener('lyra:horsia-ouvertes', () => {

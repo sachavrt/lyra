@@ -39,6 +39,7 @@ import { demanderCode } from './verrou.js'
 import { ouvrirFenetre } from './fenetre.js'
 import { filAriane, proprietes, listeSousPages, proposerDeplacement } from '../import/souspages.js'
 import { pastilleHorsIA, interrupteurHorsIA, noteIndisponible } from './horsia.js'
+import { entreeRefusee, direRefus } from '../donnees/horsia.js'
 
 // Un modèle : [nom, icône, contenu]. Le nom et le contenu se lisent dans la langue courante au moment où on
 // les demande : un modèle posé dans une note en anglais arrive en anglais.
@@ -151,6 +152,8 @@ export function creerNote(t = !1, e = 0, n = '', r = '') {
       edited: Date.now(),
       day: r,
     }
+  // Une collection Hors IA ne reçoit rien tant que la clé d'appareil manque : la note n'est pas créée.
+  if (entreeRefusee(o.folder)) return direRefus('creation')
   ;(etat.espace.notes.unshift(o), enregistrer(), ouvrirNote(o), n || un('#title').focus())
 }
 
@@ -286,6 +289,8 @@ export function ouvrirNote(t, e = null) {
       r.target.isConnected && (r.target.value = rangementChoisi(t))
       return
     }
+    // Vers une collection Hors IA sans la clé d'appareil : refusé, la note reste où elle est.
+    if (entreeRefusee(valeur)) return ((r.target.value = rangementChoisi(t)), direRefus())
     // Dans l'espace Notes, d'une collection à l'autre.
     ;((t.folder = valeur),
       noteModifiee(),

@@ -12,6 +12,7 @@ import { tr, trv } from '../i18n.js'
 import { construirePlan, appliquerPlan, aUnIdNotion, LIMITE_IMAGE } from './notion.js'
 import { creerConvertisseur } from './conversion.js'
 import { accord } from './accord.js'
+import { entreeRefusee, direRefus } from '../donnees/horsia.js'
 
 const LIMITE_TEXTE = 8 * 1024 * 1024
 const LIMITE_ZIP = 100 * 1024 * 1024
@@ -268,6 +269,8 @@ export function ouvrirApercu(nom, fichiers) {
 async function importer() {
   if (!enCours) return
   const { plan, nom } = enCours
+  // Des notes de cet import iraient dans une collection Hors IA alors que la clé d'appareil manque : rien n'est importé.
+  if (plan.notes.some((note) => entreeRefusee(note.folder))) return direRefus('import')
   enCours = null
   try {
     // Copie datée de l'espace avant d'y écrire quoi que ce soit.

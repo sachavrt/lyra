@@ -8,6 +8,7 @@ import { tr } from '../i18n.js'
 import { enregistrer } from '../donnees/enregistrement.js'
 import { confirmer } from '../vues/fenetre.js'
 import { dessinerVolet } from '../vues/volet.js'
+import { entreeRefusee } from '../donnees/horsia.js'
 
 // La mère d'une note, si elle existe encore et n'est pas à la corbeille.
 export function mereDe(note) {
@@ -98,6 +99,8 @@ export function listeSousPages(note) {
 export function proposerDeplacement(note) {
   const filles = descendanceDe(note).filter((f) => !f.box && !f.boxa && (f.folder || '') !== (note.folder || ''))
   if (!filles.length) return
+  // La mère est dans une collection Hors IA et la clé d'appareil manque : ses sous-pages ne peuvent pas l'y suivre.
+  if (entreeRefusee(note.folder)) return
   const collection = collectionParId(note.folder)?.name
   const n = filles.length
   // Une phrase par cas (une ou plusieurs sous-pages, vers une collection ou hors de toute collection) :

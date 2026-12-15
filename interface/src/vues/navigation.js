@@ -20,7 +20,7 @@ import { lireEspace } from '../donnees/format.js'
 import { importerFichiers } from '../donnees/import.js'
 import { collectionEditee, ouvrirCollection } from './collections.js'
 import { estHorsIA } from '../horsia.js'
-import { ouvrirHorsIA, texteSauvegarde } from '../donnees/horsia.js'
+import { ouvrirHorsIA, texteSauvegarde, copieRefusee, direRefus } from '../donnees/horsia.js'
 import { collectionEnregistree, garderHorsIA } from './horsia.js'
 import { tr, trv } from '../i18n.js'
 
@@ -245,6 +245,8 @@ function executerSansGarde(t, e) {
       )
       break
     case 'duplicate': {
+      // Sans la clé d'appareil, une note Hors IA restée lisible ne se copie pas : la copie serait en clair sous Hors IA.
+      if (copieRefusee(etat.note)) return direRefus('copie')
       let n = JSON.parse(JSON.stringify(etat.note))
       ;(Object.assign(n, {
         id: nouvelId(),
