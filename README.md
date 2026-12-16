@@ -9,6 +9,10 @@
   <img src="docs/screenshots/hero.jpg" alt="Lyra's Universe view: every note is a star, every link a line between two stars" width="920">
 </p>
 
+<p align="center">
+  <a href="https://github.com/sachavrt/lyra/releases"><strong>Download the preview for macOS</strong></a> · <a href="#install">How to install</a> · <a href="#build-and-run-from-source">Build from source</a>
+</p>
+
 Lyra is a local-first notes app for macOS. Your notes are stars in a 3D universe: collections form clusters, links draw lines, and you can turn the whole thing, zoom in, and open any star.
 
 It is also a place where an AI assistant leaves its work. Most assistants live in a chat box that forgets everything when you close it. With Lyra, [Claude Code](https://claude.com/claude-code) reads the notes you allow and writes back what matters (decisions, session reports, the structure of each project) into an **AI space** organized by project. It does so through a plain folder on your disk, so the app itself never needs the network, and never uses it.
