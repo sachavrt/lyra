@@ -158,6 +158,20 @@ What they do not guarantee:
 - **A note the assistant dropped also exists as the original Markdown file** in `depot/traite/`. Protecting the note in Lyra does not remove that file.
 - A screenshot shows whatever is on screen, and exports or backups you saved elsewhere are outside Lyra's reach.
 
+## Install
+
+Download **Lyra-2.3.5.zip** from the [releases page](https://github.com/sachavrt/lyra/releases), unzip it, and drag **Lyra** into your Applications folder. It needs macOS 13 or later and runs on Apple silicon and Intel.
+
+This is a preview build. It is not yet signed with an Apple developer certificate or notarized, so macOS blocks the first launch:
+
+1. Open Lyra once. macOS says it cannot verify the app. Click **Done**.
+2. Open **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to Lyra.
+3. Confirm with your password or Touch ID. Lyra opens, and macOS does not ask again.
+
+From a terminal, `xattr -dr com.apple.quarantine /Applications/Lyra.app` does the same. Each release lists the SHA-256 of its archive, so you can check what you downloaded.
+
+A notarized build, which opens with a plain double-click, is planned. To move to a newer version, download it and replace the app: your notes live in `~/Library/Application Support/Lyra/` and are not touched.
+
 ## Build and run from source
 
 Requirements: macOS 13 or later, Xcode (for Swift and the macOS SDK), and a recent Node.js (Lyra is developed with Node 22).
@@ -202,7 +216,7 @@ How the pieces fit together is described in [docs/architecture.md](docs/architec
 Lyra is a personal project, shared as it is.
 
 - **macOS only.**
-- **No download.** The app is ad-hoc signed, not notarized: you build it yourself. Because of that signature, macOS asks once for your login password after each rebuild of the app, if you use Off AI.
+- **Preview download.** The app is ad-hoc signed, not notarized: see [Install](#install) for the first launch, or build it yourself. Because of that signature, macOS asks once for your login password after each new version of the app, if you use Off AI.
 - **The code is written in French.** Identifiers and comments are in French; the app itself speaks English and French. A [glossary](docs/architecture.md#glossary) helps you find your way.
 - **No license yet.** The code is published for reading and personal builds. The bundled libraries, font and icons keep their own licenses (see [`interface/Licences.txt`](interface/Licences.txt)).
 - **Claude Code first.** The drop folder is just Markdown files, so any tool can write to it, but the skill and the Structure tab are designed around Claude Code.
