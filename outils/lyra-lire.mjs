@@ -286,7 +286,9 @@ function principal(args) {
   return 0
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+// Seulement quand ce fichier est le programme lancé. Le nom est vérifié aussi : assemblé dans le connecteur MCP
+// (un seul fichier), ce module ne doit pas se prendre pour la ligne de commande.
+if (process.argv[1] && /lyra-lire\.mjs$/.test(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   try {
     process.exitCode = principal(process.argv.slice(2))
   } catch (erreur) {

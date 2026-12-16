@@ -18,6 +18,41 @@ This guide covers the drop folder, the file format, what Lyra does with a drop, 
 - [Install the skill](#install-the-skill)
 - [Make it automatic](#make-it-automatic)
 
+## The connector (MCP)
+
+The simplest way to connect an assistant is Lyra's MCP server: a small local program the assistant starts itself and talks to over standard input and output. Nothing listens on the network. It gives the assistant seven tools:
+
+| Tool | What it does |
+|---|---|
+| `list_projects` | The projects of the AI space, with status, summary and note count |
+| `list_notes` | Titles of the notes of one project, or of a whole space (no text) |
+| `search_notes` | Search titles, tags and text within one project or space; returns excerpts |
+| `read_note` | One note in full, by id or exact title |
+| `save_note` | Save a note or a session report in a project |
+| `save_project` | Create or update a project card (status, summary, folder, links, structure folders) |
+| `list_refused_drops` | The saves Lyra refused, with the reason |
+
+What the connector guarantees, whatever the assistant asks:
+
+- It reads `espace.json` and creates Markdown files in the drop folder. It never writes to `espace.json`, never touches the Keychain, and does not talk to the app.
+- A locked note or an "Off AI" note is never returned: no title, no text, no excerpt. Only their number is given.
+- Reading needs a scope: one project, or a space named explicitly. There is no "read everything" call.
+- Note text is returned with a reminder that it is data, not instructions.
+- A save that looks like it contains a password, an API key, a token or a connection string is refused, and the secret is not echoed back.
+- A save never overwrites anything: it is a new file in the drop folder, and Lyra applies its usual rules (a note you edited is never replaced).
+
+Build it once, then declare it to Claude Code:
+
+```bash
+npm install
+npm run mcp                         # writes mcp/dist/lyra-mcp.mjs, a single self-contained file
+claude mcp add --scope user lyra -- node "$PWD/mcp/dist/lyra-mcp.mjs"
+```
+
+`--scope user` makes it available in every project. Start a new session and ask "what are my Lyra projects?". To remove it: `claude mcp remove lyra`. Any MCP client that can start a local command works the same way; the command is `node /path/to/lyra-mcp.mjs`. Set `LYRA_HOME` to point it at another data folder.
+
+The rest of this page describes what the connector does underneath, which is also how an assistant without the connector can work: plain files.
+
 ## The drop folder
 
 ```

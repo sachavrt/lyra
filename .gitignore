@@ -10,3 +10,4 @@ docs/captures/
 .swiftpm/
 *.log
 .env*
+mcp/dist

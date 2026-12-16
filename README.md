@@ -136,7 +136,14 @@ tags: [tiles, cache]
 - [ ] Wire the new cache into the search screen.
 ```
 
-The full format, the reader command, and how to install the skill are in [docs/connect-claude.md](docs/connect-claude.md).
+The quickest way in is the **MCP connector** in [`mcp/`](mcp/): a local program that gives the assistant seven tools (list projects, list, search and read notes, save a note, save a project card, check refusals) and enforces the rules itself. A locked or Off AI note is never returned, and a save that looks like it contains a password or an API key is refused.
+
+```bash
+npm run mcp
+claude mcp add --scope user lyra -- node "$PWD/mcp/dist/lyra-mcp.mjs"
+```
+
+The connector, the full file format, the reader command, and how to install the skill are in [docs/connect-claude.md](docs/connect-claude.md).
 
 ## Privacy model
 
