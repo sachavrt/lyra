@@ -138,10 +138,13 @@ tags: [tiles, cache]
 
 The quickest way in is the **MCP connector** in [`mcp/`](mcp/): a local program that gives the assistant seven tools (list projects, list, search and read notes, save a note, save a project card, check refusals) and enforces the rules itself. A locked or Off AI note is never returned, and a save that looks like it contains a password or an API key is refused.
 
+Download `lyra-mcp.mjs` from the [latest release](https://github.com/sachavrt/lyra/releases/latest) (it needs [Node.js](https://nodejs.org) 20 or later, nothing else), keep it somewhere stable, and declare it:
+
 ```bash
-npm run mcp
-claude mcp add --scope user lyra -- node "$PWD/mcp/dist/lyra-mcp.mjs"
+claude mcp add --scope user lyra -- node ~/lyra-mcp.mjs
 ```
+
+Or build it from this repository with `npm install && npm run mcp`, which writes `mcp/dist/lyra-mcp.mjs`.
 
 The connector, the full file format, the reader command, and how to install the skill are in [docs/connect-claude.md](docs/connect-claude.md).
 

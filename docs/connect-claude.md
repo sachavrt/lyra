@@ -41,11 +41,17 @@ What the connector guarantees, whatever the assistant asks:
 - A save that looks like it contains a password, an API key, a token or a connection string is refused, and the secret is not echoed back.
 - A save never overwrites anything: it is a new file in the drop folder, and Lyra applies its usual rules (a note you edited is never replaced).
 
-Build it once, then declare it to Claude Code:
+The connector is a single self-contained file, `lyra-mcp.mjs`. It needs [Node.js](https://nodejs.org) 20 or later and nothing else. Download it from the [latest release](https://github.com/sachavrt/lyra/releases/latest), keep it somewhere stable, and declare it to Claude Code:
+
+```bash
+claude mcp add --scope user lyra -- node ~/lyra-mcp.mjs
+```
+
+To build it yourself instead:
 
 ```bash
 npm install
-npm run mcp                         # writes mcp/dist/lyra-mcp.mjs, a single self-contained file
+npm run mcp                         # writes mcp/dist/lyra-mcp.mjs
 claude mcp add --scope user lyra -- node "$PWD/mcp/dist/lyra-mcp.mjs"
 ```
 
