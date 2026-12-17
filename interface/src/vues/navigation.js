@@ -3,7 +3,16 @@ import { un, zonePrincipale, icone, bouton, aujourdhui, toast } from '../outils.
 import { etat } from '../etat.js'
 import { fermerFenetre, ouvrirFenetre, actionConfirmee, confirmer } from './fenetre.js'
 import { ecrireMaintenant, oublierCle, enregistrer, noteModifiee } from '../donnees/enregistrement.js'
-import { appliquerApparence, appliquerLangue, nomUniversParDefaut, pastilles, dessinerReglages } from '../reglages.js'
+import {
+  appliquerApparence,
+  appliquerLangue,
+  nomUniversParDefaut,
+  pastilles,
+  dessinerReglages,
+  rechercherEnLigne,
+  oublierRechercheEnLigne,
+} from '../reglages.js'
+import { actionSecours } from './secours.js'
 import { dessinerVolet, VUES } from './volet.js'
 import { dessinerUnivers, afficherUnivers, apercuNote, panneauPersonnaliser, aideUnivers } from './univers.js'
 import { dessinerListe } from './liste.js'
@@ -318,7 +327,7 @@ function executerSansGarde(t, e) {
       dessinerReglages()
       break
     case 'tab':
-      ;((etat.ongletReglages = e), dessinerReglages())
+      ;(oublierRechercheEnLigne(), (etat.ongletReglages = e), dessinerReglages())
       break
     case 'default':
       // La langue n'est pas un réglage d'apparence : elle reste celle de l'espace, et le nom par défaut la suit.
@@ -338,6 +347,19 @@ function executerSansGarde(t, e) {
     case 'majRevenir':
       // En cas de succès la coque recharge la fenêtre ; sinon elle renvoie la raison.
       appeler(t).then((n) => n !== 'ok' && toast(n))
+      break
+    case 'majEnLigne':
+      // Coque 2.4.0 : elle interroge github.com, sur ce clic seulement.
+      rechercherEnLigne()
+      break
+    case 'majOuvrirPage':
+      // La coque ouvre la page de téléchargement dans le navigateur ; l'adresse est fixée chez elle.
+      appeler(t).catch(() => {})
+      break
+    case 'secoursChoisir':
+    case 'secoursMaintenant':
+    case 'secoursArreter':
+      actionSecours(t)
       break
     case 'backup':
       appeler('export', texteSauvegarde(), 'Lyra-' + aujourdhui() + '.json')
