@@ -91,6 +91,8 @@ public enum UpdateError: Error, Equatable {
     case manifesteIllisible
     /// Pas de version précédente vers laquelle revenir.
     case rienAvant
+    /// Le manifeste n'est pas signé par la clé de Lyra.
+    case signature
 
     /// Pourquoi la mise à jour est refusée, en quelques mots. Le journal la note en français, quelle que soit la
     /// langue de l'app ; l'utilisateur la lit dans la sienne.
@@ -102,6 +104,7 @@ public enum UpdateError: Error, Equatable {
         case .incomplet(let fichier): return Texte.majIncomplet.texte(["fichier": fichier], langue: langue)
         case .manifesteIllisible: return Texte.majManifesteIllisible.texte(langue: langue)
         case .rienAvant: return Texte.majRienAvant.texte(langue: langue)
+        case .signature: return Texte.majSignature.texte(langue: langue)
         }
     }
 }

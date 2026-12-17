@@ -2,63 +2,37 @@ import Foundation
 import CryptoKit
 
 /// Recherche, vérifie et installe une mise à jour de l'interface déposée dans `mises-a-jour/<version>/`.
+/// Un paquet n'est accepté que si son manifeste est signé par la clé de Lyra.
 public struct Updater {
     private let paths: Paths
     private let store: InterfaceStore
     private let coque: Version
+    private let cle: ClePublique
 
-    public init(paths: Paths, store: InterfaceStore, coque: Version) {
-        self.paths = paths; self.store = store; self.coque = coque
+    public init(paths: Paths, store: InterfaceStore, coque: Version, cle: ClePublique) {
+        self.paths = paths; self.store = store; self.coque = coque; self.cle = cle
     }
 
-    /// La plus haute version déposée qui soit plus récente que celle en service et compatible avec cette coque.
-    /// Après un retour arrière, la version quittée est donc de nouveau proposée.
+    /// La plus haute version déposée qui soit plus récente que celle en service, compatible avec cette coque et signée.
+    /// Le dossier doit porter le nom de sa version : un paquet mis de côté (`<version>.echec`) n'est donc plus proposé.
+    /// Après un retour arrière, la version quittée est de nouveau proposée.
     public func disponible() -> (URL, Manifest)? {
         let dossiers = (try? FileManager.default.contentsOfDirectory(at: paths.misesAJour, includingPropertiesForKeys: nil)) ?? []
         let reference = store.actuelle
         return dossiers.compactMap { d -> (Version, URL, Manifest)? in
-            if Self.estUnLien(d) { return nil }
-            guard let m = try? Manifest.lire(d.appendingPathComponent(Manifest.nomDeFichier)),
-                  let v = Version(m.version), let min = Version(m.coqueMin), min <= coque else { return nil }
+            if Paquet.estUnLien(d) { return nil }
+            guard let m = try? Manifest.lire(d.appendingPathComponent(Manifest.nomDeFichier)), d.lastPathComponent == m.version,
+                  let v = Version(m.version), let min = Version(m.coqueMin), min <= coque, Paquet.signe(d, par: cle) else { return nil }
             if let reference, v <= reference { return nil }
             return (v, d, m)
         }.max { $0.0 < $1.0 }.map { ($0.1, $0.2) }
     }
 
-    /// Vérifie un paquet sans rien copier : manifeste lisible, coque assez récente, chemins sûrs,
-    /// aucun fichier en trop, chaque empreinte exacte.
-    public func verifier(_ paquet: URL) throws -> Manifest {
-        // Le dossier du paquet lui-même ne doit pas être un lien : son contenu échapperait aux contrôles.
-        if Self.estUnLien(paquet) { throw UpdateError.cheminInterdit(paquet.lastPathComponent) }
-        let m = try Manifest.lire(paquet.appendingPathComponent(Manifest.nomDeFichier))
-        if m.fichiers["index.html"] == nil { throw UpdateError.incomplet("index.html") }
-        guard let min = Version(m.coqueMin), min <= coque else { throw UpdateError.coqueTropAncienne }
-        for nom in m.fichiers.keys.sorted() {
-            let parties = nom.split(separator: "/", omittingEmptySubsequences: false)
-            if nom.hasPrefix("/") || nom.isEmpty || parties.contains("..") || parties.contains(".") || parties.contains("") {
-                throw UpdateError.cheminInterdit(nom)
-            }
-        }
-        // Tout ce que contient réellement le dossier doit être déclaré, et rien ne doit être un lien.
-        let racine = paquet.resolvingSymlinksInPath().path
-        let parcours = FileManager.default.enumerator(at: paquet, includingPropertiesForKeys: [.isSymbolicLinkKey, .isDirectoryKey], options: [])
-        while let url = parcours?.nextObject() as? URL {
-            let relatif = String(url.resolvingSymlinksInPath().path.dropFirst(racine.count + 1))
-            let valeurs = try url.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey])
-            if valeurs.isSymbolicLink == true { throw UpdateError.cheminInterdit(url.lastPathComponent) }
-            if valeurs.isDirectory == true || relatif == Manifest.nomDeFichier || url.lastPathComponent == ".DS_Store" { continue }
-            if m.fichiers[relatif] == nil { throw UpdateError.cheminInterdit(relatif) }
-        }
-        for (nom, attendue) in m.fichiers.sorted(by: { $0.key < $1.key }) {
-            guard let donnees = try? Data(contentsOf: paquet.appendingPathComponent(nom)) else { throw UpdateError.empreinte(nom) }
-            let obtenue = SHA256.hash(data: donnees).map { String(format: "%02x", $0) }.joined()
-            if obtenue != attendue.lowercased() { throw UpdateError.empreinte(nom) }
-        }
-        return m
-    }
-
-    static func estUnLien(_ url: URL) -> Bool {
-        (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true
+    /// Vérifie un paquet sans rien copier : manifeste lisible et signé, coque assez récente, chemins sûrs,
+    /// aucun fichier en trop, chaque empreinte exacte. `signature: false` ne sert qu'à l'interface embarquée dans l'app.
+    @discardableResult
+    public func verifier(_ paquet: URL, signature: Bool = true) throws -> Manifest {
+        try Paquet.charger(paquet, cle: signature ? cle : nil, coque: coque).manifeste
     }
 
     /// Met de côté un paquet qui n'a pas démarré, pour qu'il ne soit plus proposé (`<version>.echec`).
@@ -70,12 +44,55 @@ public struct Updater {
     }
 
     /// Vérifie, sauvegarde l'espace, installe et met en service. En cas d'erreur, rien n'a changé.
+    /// `essai` : la version est en service « à l'essai » jusqu'à ce qu'elle ait démarré (voir `InterfaceStore`).
     @discardableResult
-    public func installer(_ paquet: URL, backups: Backups) throws -> Manifest {
-        let m = try verifier(paquet)
+    public func installer(_ paquet: URL, backups: Backups, signature: Bool = true, essai: Bool = false) throws -> Manifest {
+        let m = try verifier(paquet, signature: signature)
         try backups.marquer("avant-maj-\(m.version)")
         try store.installer(paquet, m)
-        try store.basculer(vers: Version(m.version)!)
+        try store.basculer(vers: Version(m.version)!, essai: essai)
+        return m
+    }
+
+    /// Au lancement : si l'interface embarquée dans l'app est plus récente que celle en service (premier lancement,
+    /// ou app remplacée par une version plus récente), elle prend le service. Rend son manifeste, ou `nil` s'il n'y a rien à faire.
+    @discardableResult
+    public func installerUsineSiPlusRecente(backups: Backups) throws -> Manifest? {
+        guard let usine = store.usineChargee, let version = Version(usine.manifeste.version) else { throw UpdateError.manifesteIllisible }
+        if let actuelle = store.actuelle, actuelle >= version { return nil }
+        return try installer(store.usine, backups: backups, signature: false)
+    }
+
+    /// Reçoit un paquet publié en un seul fichier (téléchargé) : le déplie à part, le vérifie comme tout paquet, puis
+    /// le range dans `mises-a-jour/<version>/`. En cas de refus, il n'en reste rien. `attendue` : la version qu'on a
+    /// demandée ; un paquet d'une autre version est refusé.
+    @discardableResult
+    public func recevoir(_ donnees: Data, attendue: Version? = nil) throws -> Manifest {
+        guard let recu = try? JSONDecoder().decode(PaquetPublie.self, from: donnees), recu.format == 1,
+              let brut = recu.manifeste.data(using: .utf8), let m = try? JSONDecoder().decode(Manifest.self, from: brut),
+              let version = Version(m.version), attendue == nil || attendue == version else { throw UpdateError.manifesteIllisible }
+        for nom in recu.fichiers.keys.sorted() where !Paquet.cheminSur(nom) { throw UpdateError.cheminInterdit(nom) }
+        let fm = FileManager.default
+        try fm.createDirectory(at: paths.misesAJour, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        let provisoire = paths.misesAJour.appendingPathComponent(".recu-\(UUID().uuidString)", isDirectory: true)
+        do {
+            try fm.createDirectory(at: provisoire, withIntermediateDirectories: true)
+            try brut.write(to: provisoire.appendingPathComponent(Manifest.nomDeFichier))
+            try Data(recu.signature.utf8).write(to: provisoire.appendingPathComponent(Paquet.nomSignature))
+            for (nom, contenu) in recu.fichiers {
+                guard let octets = Data(base64Encoded: contenu) else { throw UpdateError.empreinte(nom) }
+                let cible = provisoire.appendingPathComponent(nom)
+                try fm.createDirectory(at: cible.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try octets.write(to: cible)
+            }
+            try verifier(provisoire)
+            let cible = paths.misesAJour.appendingPathComponent(m.version, isDirectory: true)
+            try? fm.removeItem(at: cible)
+            try fm.moveItem(at: provisoire, to: cible)
+        } catch {
+            try? fm.removeItem(at: provisoire)
+            throw error
+        }
         return m
     }
 }

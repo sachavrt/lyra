@@ -2,9 +2,12 @@ import Foundation
 
 /// Copies datées de `espace.json` dans `sauvegardes/`.
 public struct Backups {
-    /// Nombre de copies datées gardées. Les fichiers au nom non daté (`espace-avant-2.0.json`…) ne comptent pas
-    /// et ne sont jamais supprimés.
+    /// Nombre de copies quotidiennes gardées (`espace-AAAA-MM-JJ-HHMMSS.json`).
     public static let conservees = 30
+    /// Nombre de copies nommées gardées (`…-avant-maj-2.4.0.json`, `…-avant-import.json`). Elles ont leur propre
+    /// compte : une série de mises à jour ne chasse pas les copies quotidiennes.
+    /// Les fichiers au nom non daté (`espace-avant-2.0.json`…) ne comptent nulle part et ne sont jamais supprimés.
+    public static let nommeesConservees = 20
 
     private let paths: Paths
     private let now: () -> Date
@@ -58,7 +61,16 @@ public struct Backups {
     }
 
     private func nettoyer() {
-        let datees = liste().filter { $0.lastPathComponent.hasPrefix("espace-20") }
-        for ancienne in datees.dropLast(Backups.conservees) { try? FileManager.default.removeItem(at: ancienne) }
+        let horodate = "espace-0000-00-00-000000".count
+        func estDatee(_ nom: String) -> Bool {
+            guard nom.hasPrefix("espace-20"), nom.count >= horodate else { return false }
+            let modele = Array("espace-0000-00-00-000000")
+            return zip(nom.prefix(horodate), modele).allSatisfy { $1 == "0" ? $0.isNumber : $0 == $1 }
+        }
+        let datees = liste().filter { estDatee($0.lastPathComponent) }
+        let quotidiennes = datees.filter { $0.lastPathComponent.count == horodate + ".json".count }
+        let nommees = datees.filter { $0.lastPathComponent.count > horodate + ".json".count }
+        for ancienne in quotidiennes.dropLast(Backups.conservees) { try? FileManager.default.removeItem(at: ancienne) }
+        for ancienne in nommees.dropLast(Backups.nommeesConservees) { try? FileManager.default.removeItem(at: ancienne) }
     }
 }

@@ -2,7 +2,7 @@
 
 Lyra has an **AI space**: a dashboard of the projects you run with an AI assistant, where each project has its notes, its session reports, its links, and the real files that drive the assistant (instructions, skills, agents, memory, docs).
 
-Lyra contains no AI model and has no network access. The assistant is [Claude Code](https://claude.com/claude-code), running in a terminal on the same Mac. The two never talk to each other directly. They share files:
+Lyra contains no AI model and never talks to an AI service. The assistant is [Claude Code](https://claude.com/claude-code), running in a terminal on the same Mac. The two never talk to each other directly. They share files:
 
 - **to write**, the assistant creates a Markdown file in Lyra's drop folder, and Lyra files it;
 - **to read**, the assistant runs a small read-only command that skips every note you have protected.

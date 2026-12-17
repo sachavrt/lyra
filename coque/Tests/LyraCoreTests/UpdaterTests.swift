@@ -5,7 +5,7 @@ import CryptoKit
 /// Fabrique un dossier d'interface (paquet) avec son manifeste.
 @discardableResult
 func paquet(_ dossier: URL, version: String, coqueMin: String = "2.0.0", fichiers: [String: String] = ["index.html": "<html>", "app.js": "js"],
-            nouveautes: [String] = ["Essai"], nouveautesEn: [String]? = nil) -> URL {
+            nouveautes: [String] = ["Essai"], nouveautesEn: [String]? = nil, signe: Bool = true) -> URL {
     try! FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
     var empreintes: [String: String] = [:]
     for (nom, contenu) in fichiers {
@@ -16,6 +16,7 @@ func paquet(_ dossier: URL, version: String, coqueMin: String = "2.0.0", fichier
     }
     let m = Manifest(version: version, date: "2026-12-13", nouveautes: nouveautes, nouveautesEn: nouveautesEn, coqueMin: coqueMin, format: 2, fichiers: empreintes)
     try! JSONEncoder().encode(m).write(to: dossier.appendingPathComponent("manifeste.json"))
+    if signe { signer(dossier) }
     return dossier
 }
 
@@ -68,6 +69,7 @@ final class UpdaterTests: XCTestCase {
             var m = try Manifest.lire(d.appendingPathComponent("manifeste.json"))
             m.fichiers[mauvais] = "00"
             try JSONEncoder().encode(m).write(to: d.appendingPathComponent("manifeste.json"))
+            signer(d)
             XCTAssertThrowsError(try maj.installer(d, backups: Backups(paths: p)), mauvais) { XCTAssertEqual($0 as? UpdateError, .cheminInterdit(mauvais)) }
         }
         // lien symbolique dans le paquet
@@ -113,8 +115,8 @@ final class UpdaterTests: XCTestCase {
         XCTAssertEqual(m.version, "2.0.1")
         XCTAssertEqual(store.actuelle, Version("2.0.1"))
         XCTAssertEqual(store.precedente, Version("2.0.0"))
-        XCTAssertEqual(store.dossierActif().lastPathComponent, "2.0.1")
-        XCTAssertEqual(lire(store.dossierActif().appendingPathComponent("sous/dossier/f.css")), "c")
+        XCTAssertEqual(store.active()?.manifeste.version, "2.0.1")
+        XCTAssertEqual(store.active()?.fichier("sous/dossier/f.css"), Data("c".utf8))
         XCTAssertTrue(Backups(paths: p).liste().contains { $0.lastPathComponent.contains("avant-maj-2.0.1") })
         XCTAssertEqual(store.historique().map(\.version), ["2.0.1", "2.0.0"])
     }
@@ -141,13 +143,13 @@ final class InterfaceStoreTests: XCTestCase {
         let p = dossierTemporaire()
         let usine = paquet(p.racine.appendingPathComponent("usine"), version: "2.0.0")
         let store = InterfaceStore(paths: p, usine: usine)
-        XCTAssertEqual(store.dossierActif(), usine, "rien d'installé")
+        XCTAssertEqual(store.active()?.manifeste.version, "2.0.0", "rien d'installé")
         let maj = Updater(paths: p, store: store, coque: Version("2.0.0")!)
         _ = try maj.installer(paquet(p.misesAJour.appendingPathComponent("2.0.1"), version: "2.0.1"), backups: Backups(paths: p))
         try FileManager.default.removeItem(at: p.interface.appendingPathComponent("2.0.1/app.js"))
-        XCTAssertEqual(store.dossierActif(), usine, "un fichier du manifeste manque")
+        XCTAssertEqual(InterfaceStore(paths: p, usine: usine).active()?.manifeste.version, "2.0.0", "un fichier du manifeste manque")
         ecrire("pas du json", p.interface.appendingPathComponent("actuelle.json"))
-        XCTAssertEqual(InterfaceStore(paths: p, usine: usine).dossierActif(), usine, "état illisible")
+        XCTAssertEqual(InterfaceStore(paths: p, usine: usine).active()?.manifeste.version, "2.0.0", "état illisible")
     }
 
     func test_interrupted_install_leaves_previous_active() throws {
@@ -160,7 +162,7 @@ final class InterfaceStoreTests: XCTestCase {
         ecrire("<html>", orphelin.appendingPathComponent("index.html"))
         let store = InterfaceStore(paths: p, usine: usine)
         XCTAssertEqual(store.actuelle, Version("2.0.0"))
-        XCTAssertEqual(store.dossierActif().lastPathComponent, "2.0.0")
+        XCTAssertEqual(store.active()?.manifeste.version, "2.0.0")
         XCTAssertFalse(FileManager.default.fileExists(atPath: orphelin.path))
         XCTAssertEqual(store.historique().map(\.version), ["2.0.0"])
     }

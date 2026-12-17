@@ -3,6 +3,7 @@
 # Une petite interface d'essai joue le scénario contre un faux projet ; on vérifie le disque et le journal.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. outils/cle-essai.sh
 bash outils/construire-coque.sh >/dev/null
 HOMEL=$(mktemp -d)
 PROJET="$PWD/coque/.build/essai-projet"            # sous le dossier personnel : un emplacement que la coque accepte

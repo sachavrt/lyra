@@ -57,19 +57,61 @@ public final class SpaceFile {
     }
 
     /// Remplace le fichier d'un seul coup. Refuse tout ce qui n'est pas un objet JSON avec un tableau `notes`.
-    public func write(_ json: String) throws {
+    ///
+    /// Une écriture qui a l'air d'une erreur n'est pas refusée (on ne doit jamais empêcher d'enregistrer) : elle est
+    /// signalée à `douteuse`, avant le remplacement, pour qu'une copie de l'état d'avant soit mise de côté. Deux
+    /// raisons, chacune signalée une fois par lancement : `"chute"` (le nombre de notes tombe de plus de moitié d'un
+    /// coup, à partir de dix notes) et `"forme"` (une note qui n'est pas un objet, ou sans identifiant).
+    public func write(_ json: String, douteuse: ((String) -> Void)? = nil) throws {
         guard let donnees = json.data(using: .utf8),
               let objet = try? JSONSerialization.jsonObject(with: donnees) as? [String: Any],
-              objet["notes"] is [Any]
+              let notes = objet["notes"] as? [Any]
         else { throw SpaceError.chargeInvalide }
+        let avant = dernierCompte ?? compteSurDisque()
+        if avant >= 10, notes.count * 2 < avant { signaler("chute", douteuse) }
+        if notes.contains(where: { (($0 as? [String: Any])?["id"] as? String ?? "").isEmpty }) { signaler("forme", douteuse) }
         let provisoire = paths.racine.appendingPathComponent(".espace-\(UUID().uuidString).tmp")
         do {
             try donnees.write(to: provisoire)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: provisoire.path)
+            Self.poserSurLeDisque(provisoire)
             guard rename(provisoire.path, paths.espace.path) == 0 else { throw CocoaError(.fileWriteUnknown) }
         } catch {
             try? FileManager.default.removeItem(at: provisoire)
             throw error
+        }
+        dernierCompte = notes.count
+    }
+
+    private var dernierCompte: Int?
+    private var signalees: Set<String> = []
+
+    private func signaler(_ raison: String, _ douteuse: ((String) -> Void)?) {
+        if signalees.insert(raison).inserted { douteuse?(raison) }
+    }
+
+    /// Le nombre de notes du fichier en place ; 0 s'il n'existe pas ou ne se lit pas.
+    private func compteSurDisque() -> Int {
+        guard let donnees = try? Data(contentsOf: paths.espace),
+              let objet = try? JSONSerialization.jsonObject(with: donnees) as? [String: Any] else { return 0 }
+        return (objet["notes"] as? [Any])?.count ?? 0
+    }
+
+    /// Demande au disque de garder le fichier avant qu'on le renomme : après une coupure de courant, on retrouve
+    /// l'ancien fichier ou le nouveau, jamais un fichier vide. (Barrière d'écriture ; `fsync` si elle n'existe pas.)
+    static func poserSurLeDisque(_ fichier: URL) {
+        let fd = open(fichier.path, O_RDONLY)
+        guard fd >= 0 else { return }
+        if fcntl(fd, F_BARRIERFSYNC) != 0 { fsync(fd) }
+        close(fd)
+    }
+
+    /// Au lancement : efface les fichiers provisoires qu'une écriture interrompue aurait laissés.
+    public func nettoyerProvisoires() {
+        for (dossier, prefixe) in [(paths.racine, ".espace-"), (paths.sauvegardes, ".reecriture-")] {
+            for nom in (try? FileManager.default.contentsOfDirectory(atPath: dossier.path)) ?? [] where nom.hasPrefix(prefixe) && nom.hasSuffix(".tmp") {
+                try? FileManager.default.removeItem(at: dossier.appendingPathComponent(nom))
+            }
         }
     }
 }

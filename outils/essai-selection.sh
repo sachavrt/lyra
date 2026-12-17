@@ -4,6 +4,7 @@
 # Les clics sont fabriqués par un script ajouté à l'interface : cela éprouve le moteur de l'app, pas la souris.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. outils/cle-essai.sh
 bash outils/construire-coque.sh >/dev/null
 HOMEL=$(mktemp -d); IFACE="$HOMEL/iface"
 # L'interface d'essai est la vraie, construite sous le numéro 2.0.1 (la coque refuse une interface qui annonce un autre numéro que celui installé).

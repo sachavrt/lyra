@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { signer } from './cle-signature.mjs'
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const src = path.join(RACINE, 'interface')
@@ -35,6 +36,7 @@ export function lireNouveautes(version, fichier = path.join(src, 'nouveautes.jso
 }
 
 // Le manifeste : version, nouveautés, empreinte de chaque fichier. La coque refuse tout dossier qui ne lui correspond pas.
+// Il est signé (manifeste.sig) quand la clé de signature est là : voir outils/cle-signature.mjs.
 // `nouveautes` est la liste française : c'est la seule que lit la coque 2.1.0, déjà installée chez les utilisateurs.
 // `nouveautesEn` est la même liste en anglais ; sans elle, la coque montre le français dans les deux langues.
 export function ecrireManifeste(dossier, { version, nouveautes, nouveautesEn, coqueMin = '2.0.0' }) {
@@ -49,12 +51,19 @@ export function ecrireManifeste(dossier, { version, nouveautes, nouveautesEn, co
     for (const f of fs.readdirSync(d).sort()) {
       const complet = path.join(d, f)
       if (fs.statSync(complet).isDirectory()) parcourir(complet, prefixe + f + '/')
-      else if (prefixe + f !== 'manifeste.json') fichiers[prefixe + f] = createHash('sha256').update(fs.readFileSync(complet)).digest('hex')
+      else if (prefixe + f !== 'manifeste.json' && prefixe + f !== 'manifeste.sig') fichiers[prefixe + f] = createHash('sha256').update(fs.readFileSync(complet)).digest('hex')
     }
   }
   parcourir(dossier)
   const manifeste = { version, date: new Date().toISOString().slice(0, 10), nouveautes, ...(nouveautesEn ? { nouveautesEn } : {}), coqueMin, format: 2, fichiers }
-  fs.writeFileSync(path.join(dossier, 'manifeste.json'), JSON.stringify(manifeste, null, 2))
+  const texte = JSON.stringify(manifeste, null, 2)
+  fs.writeFileSync(path.join(dossier, 'manifeste.json'), texte)
+  // La signature du manifeste (manifeste.sig) : la coque n'installe une mise à jour que si elle est signée par la clé
+  // de Lyra. Sans clé privée sur cette machine (dépôt cloné), le paquet n'est pas signé : il ne peut servir que
+  // d'interface embarquée dans une app construite ici.
+  const signature = signer(Buffer.from(texte))
+  if (signature) fs.writeFileSync(path.join(dossier, 'manifeste.sig'), signature)
+  else fs.rmSync(path.join(dossier, 'manifeste.sig'), { force: true })
   return manifeste
 }
 

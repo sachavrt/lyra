@@ -89,9 +89,9 @@ final class NouveautesTests: XCTestCase {
 }
 
 final class VersionCoqueTests: XCTestCase {
-    func test_la_coque_est_en_2_2_0() {
-        XCTAssertEqual(Coque.version, Version("2.2.0"))
-        XCTAssertEqual(Coque.version.description, "2.2.0")
+    func test_la_coque_est_en_2_4_0() {
+        XCTAssertEqual(Coque.version, Version("2.4.0"))
+        XCTAssertEqual(Coque.version.description, "2.4.0")
     }
 
     /// Le fichier `Info.plist` du dépôt porte le même numéro que la constante (le script de construction le repose de toute façon).
@@ -117,9 +117,9 @@ final class VersionCoqueTests: XCTestCase {
         XCTAssertEqual(maj.disponible()?.1.version, "2.2.3")
         XCTAssertEqual(try maj.installer(d, backups: Backups(paths: p)).version, "2.2.3")
         XCTAssertEqual(store.actuelle, Version("2.2.3"))
-        // Une interface qui demande exactement la 2.2.0 passe ; une interface qui demande plus ne passe pas.
-        XCTAssertNoThrow(try maj.verifier(paquet(p.misesAJour.appendingPathComponent("2.3.0"), version: "2.3.0", coqueMin: "2.2.0")))
-        let tropRecente = paquet(p.misesAJour.appendingPathComponent("2.4.0"), version: "2.4.0", coqueMin: "2.2.1")
+        // Une interface qui demande exactement cette coque passe ; une interface qui demande plus ne passe pas.
+        XCTAssertNoThrow(try maj.verifier(paquet(p.misesAJour.appendingPathComponent("2.3.0"), version: "2.3.0", coqueMin: Coque.version.description)))
+        let tropRecente = paquet(p.misesAJour.appendingPathComponent("98.0.0"), version: "98.0.0", coqueMin: "99.0.0")
         XCTAssertThrowsError(try maj.verifier(tropRecente)) { XCTAssertEqual($0 as? UpdateError, .coqueTropAncienne) }
     }
 }

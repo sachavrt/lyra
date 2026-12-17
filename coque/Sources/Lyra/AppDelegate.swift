@@ -6,14 +6,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let chemins = Paths()
     private(set) lazy var fichier = SpaceFile(paths: chemins)
     private(set) lazy var sauvegardes = Backups(paths: chemins)
-    private lazy var versions = InterfaceStore(paths: chemins, usine: Bundle.main.resourceURL!.appendingPathComponent("interface", isDirectory: true))
-    private lazy var misesAJour = Updater(paths: chemins, store: versions, coque: Coque.version)
+    /// La clé qui reconnaît les mises à jour. Celle de l'app ; un dossier d'essai (LYRA_HOME) peut en donner une autre
+    /// par LYRA_CLE_PUBLIQUE, pour des paquets d'essai. Le vrai dossier de Lyra n'accepte que celle de l'app.
+    private lazy var cleMisesAJour: ClePublique = {
+        if !chemins.reel, let autre = ProcessInfo.processInfo.environment["LYRA_CLE_PUBLIQUE"].flatMap({ ClePublique(base64: $0) }) { return autre }
+        return ClePublique(base64: Coque.clePublique)!
+    }()
+    private(set) lazy var versions = InterfaceStore(paths: chemins, usine: Bundle.main.resourceURL!.appendingPathComponent("interface", isDirectory: true),
+                                               cle: cleMisesAJour, coque: Coque.version)
+    private(set) lazy var misesAJour = Updater(paths: chemins, store: versions, coque: Coque.version, cle: cleMisesAJour)
     /// La langue retenue d'un lancement à l'autre (voir ActesLangue.swift).
     private(set) lazy var langueRetenue = LangueRetenue(paths: chemins)
+    /// Le dossier de secours (voir ActesSecours.swift).
+    private(set) lazy var secours = Secours(paths: chemins)
 
     /// Actes du pont ajoutés par une fonction : nom → (data, name) → réponse. Chaque fonction les déclare dans
     /// sa propre `extension AppDelegate`, appelée depuis `installerActes()`.
     var actes: [String: (String, String) throws -> String] = [:]
+    /// Les actes qui répondent plus tard (une recherche en ligne) : nom → (data, name, réponse).
+    var actesDifferes: [String: (String, String, @escaping (Result<String, Error>) -> Void) -> Void] = [:]
 
     private(set) var fenetre: NSWindow!
     private(set) var vue: WKWebView!
@@ -41,21 +52,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             alerter(Texte.dejaOuverteTitre.texte(), Texte.dejaOuverteDetail.texte())
             return NSApp.terminate(nil)
         }
+        fichier.nettoyerProvisoires()
         journal("lancement coque \(Coque.version)")
         journal("langue \(Langue.courante.rawValue)")
         if essai { journal("systeme \(Bundle.main.preferredLocalizations.joined(separator: ","))") }
-        if versions.actuelle == nil { installerUsine() }
+        installerUsine()
+        // Une mise à jour installée juste avant que l'app ne s'arrête est encore à l'essai : elle doit démarrer.
+        installationEnCours = versions.enEssai?.description
         installerActes()
         Menus.installer(cible: self, langue: .courante)
         creerFenetre()
         charger()
     }
 
-    /// Premier lancement : l'interface embarquée dans l'app devient la version en service.
+    /// Premier lancement, ou app remplacée par une version plus récente : l'interface embarquée dans l'app prend le service.
     private func installerUsine() {
         do {
-            let m = try misesAJour.installer(versions.usine, backups: sauvegardes)
-            journal("usine-installee \(m.version)")
+            if let m = try misesAJour.installerUsineSiPlusRecente(backups: sauvegardes) { journal("usine-installee \(m.version)") }
         } catch {
             journal("erreur usine \(error)")
         }
@@ -63,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     private func creerFenetre() {
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(SchemeHandler(racine: { [unowned self] in forcerUsine ? versions.usine : versions.dossierActif() }),
+        config.setURLSchemeHandler(SchemeHandler(source: { [unowned self] in forcerUsine ? versions.usineChargee : versions.active() }),
                                    forURLScheme: SchemeHandler.schema)
         config.userContentController.addScriptMessageHandler(Bridge(app: self), contentWorld: .page, name: Bridge.canal)
         config.websiteDataStore = .nonPersistent()
@@ -104,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if let installee = installationEnCours {
             // Ce n'est pas la version qu'on vient d'installer qui répond : elle n'a pas démarré.
             if installee != version { return interfaceMuette() }
+            versions.confirmer()
             journal("maj-installee \(version)")
         }
         installationEnCours = nil
@@ -115,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 case "majInstaller": if let erreur = installerMiseAJour() { journal("erreur \(erreur)") }
                 case "majRevenir": if let erreur = revenir() { journal("erreur \(erreur)") }
                 case "quitter": NSApp.terminate(nil)
+                case "majEnLigne": rechercherEnLigne { [self] resultat in journal("en-ligne \(resultat.pourJournal)") }
                 case "importNotion": essaiImport()
                 default: journal("erreur action d'essai inconnue")
                 }
@@ -124,14 +139,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     /// L'interface n'a pas signalé « prête » à temps.
     private func interfaceMuette() {
-        if let ratee = installationEnCours, let avant = versions.precedente {
+        if let ratee = installationEnCours, let avant = versions.annulerEssai() {
+            // L'état redevient exactement celui d'avant la mise à jour : la version ratée n'est ni en service,
+            // ni « la précédente », ni proposée de nouveau.
             installationEnCours = nil
-            try? versions.revenir()
             misesAJour.ecarter(ratee)
             journal("retour \(avant)")
             charger()
             alerter(Texte.majPasDemarreTitre.texte(["version": ratee]), Texte.majPasDemarreDetail.texte(["version": avant.description]))
         } else if !forcerUsine {
+            installationEnCours = nil
             forcerUsine = true
             journal("usine-forcee")
             charger()
@@ -147,6 +164,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         installerActesIA()
         installerActesHorsIA()
         installerActesLangue()
+        installerActesSecours()
+        installerActesEnLigne()
     }
 
     /// Appelle une fonction de l'interface, si elle existe (window.<nom>?.()).
@@ -162,7 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func installerMiseAJour() -> String? {
         guard let (paquet, manifeste) = misesAJour.disponible() else { return Texte.majAucune.texte() }
         do {
-            try misesAJour.installer(paquet, backups: sauvegardes)
+            try misesAJour.installer(paquet, backups: sauvegardes, essai: true)
             installationEnCours = manifeste.version
             forcerUsine = false
             recharger()
@@ -192,19 +211,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func informations() -> String {
-        struct Infos: Encodable { let coque: String, interface: String?, format: Int, precedente: String?, historique: [Manifest] }
+        // `enLigne` et `secours` annoncent à l'interface ce que cette coque sait faire de plus que les précédentes.
+        struct Infos: Encodable {
+            let coque: String, interface: String?, format: Int, precedente: String?, historique: [Manifest]
+            var enLigne = true, secours = true
+        }
         // Les nouveautés de chaque version sont rendues dans la langue courante.
         let historique = versions.historique().map { $0.presente(.courante) }
         let enService = versions.actuelle?.description
         return Bridge.json(Infos(coque: Coque.version.description, interface: enService,
                                  format: historique.first { $0.version == enService }?.format ?? 2,
-                                 precedente: versions.precedente?.description, historique: historique))
+                                 precedente: versions.peutRevenir ? versions.precedente?.description : nil, historique: historique))
     }
 
     @objc func rechercherMiseAJour(_ sender: Any?) {
-        guard let (_, manifeste) = misesAJour.disponible() else {
-            return alerter(Texte.aJour.texte(["version": versions.actuelle?.description ?? Coque.version.description]), "")
-        }
+        guard let (_, manifeste) = misesAJour.disponible() else { return proposerRechercheEnLigne() }
+        proposerInstallation(manifeste)
+    }
+
+    /// « Lyra x.y.z est disponible » : ses nouveautés, puis Installer ou Plus tard.
+    func proposerInstallation(_ manifeste: Manifest) {
         let alerte = NSAlert()
         alerte.messageText = Texte.majDisponible.texte(["version": manifeste.version])
         alerte.informativeText = manifeste.nouveautes(.courante).map { "• " + $0 }.joined(separator: "\n")
@@ -224,7 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        item.action == #selector(revenirVersionPrecedente(_:)) ? versions.precedente != nil : true
+        item.action == #selector(revenirVersionPrecedente(_:)) ? versions.peutRevenir : true
     }
 
     // MARK: Fermeture
@@ -250,7 +276,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         guard fermetureDemandee else { return }
         fermetureDemandee = false
         gardeFermeture?.invalidate()
-        if quitter { journal("fermeture") }
+        if quitter {
+            // La copie de secours du jour reflète l'état des notes à la fermeture.
+            if secours.dossier != nil { _ = try? secours.copier() }
+            journal("fermeture")
+        }
         NSApp.reply(toApplicationShouldTerminate: quitter)
     }
 
@@ -312,7 +342,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
     }
 
-    private func alerter(_ titre: String, _ detail: String) {
+    func alerter(_ titre: String, _ detail: String) {
         if essai { return journal("alerte \(titre)") }
         let alerte = NSAlert()
         alerte.messageText = titre

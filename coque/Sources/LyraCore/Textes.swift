@@ -23,7 +23,14 @@ public enum Texte: CaseIterable {
     case aJour, majDisponible, majSauvegarde, boutonInstaller, boutonPlusTard, majNonInstallee
     case majPasDemarreTitre, majPasDemarreDetail
     case majAucune, majRefusee, majImpossible, revenirImpossible
-    case majEmpreinte, majCheminInterdit, majCoqueTropAncienne, majIncomplet, majManifesteIllisible, majRienAvant
+    case majEmpreinte, majCheminInterdit, majCoqueTropAncienne, majIncomplet, majManifesteIllisible, majRienAvant, majSignature
+
+    // Recherche d'une mise à jour en ligne (seulement quand on la demande)
+    case majEnLigneDetail, boutonChercherEnLigne, majInjoignableTitre, majInjoignableDetail
+    case majAppRequiseDetail, boutonOuvrirPage, majAnnonceIllisible
+
+    // Dossier de secours
+    case secoursPanneau, secoursIntrouvable, secoursDansLyra, secoursEcriture, secoursRienACopier
 
     // Panneaux et alertes
     case boutonAnnuler, boutonChoisir, boutonOuvrir, boutonEnregistrer, importMessage
@@ -113,6 +120,27 @@ public enum Texte: CaseIterable {
         case .majIncomplet: return ("incomplet : {fichier} manque", "incomplete: {fichier} is missing")
         case .majManifesteIllisible: return ("manifeste illisible", "unreadable manifest")
         case .majRienAvant: return ("aucune version précédente", "no previous version")
+        case .majSignature: return ("elle n'est pas signée par Lyra", "it is not signed by Lyra")
+        case .majEnLigneDetail:
+            return ("Rechercher une version plus récente sur github.com ? Lyra y demande seulement le numéro de la dernière version : rien d'autre n'est envoyé.",
+                    "Look for a newer version on github.com? Lyra only asks for the latest version number: nothing else is sent.")
+        case .boutonChercherEnLigne: return ("Rechercher en ligne", "Check online")
+        case .majInjoignableTitre: return ("GitHub ne répond pas", "GitHub can't be reached")
+        case .majInjoignableDetail: return ("Vérifie ta connexion, puis réessaie.", "Check your connection, then try again.")
+        case .majAppRequiseDetail:
+            return ("Cette version demande de remplacer l'application elle-même. Tes notes ne sont pas touchées.",
+                    "This version requires replacing the app itself. Your notes are not touched.")
+        case .boutonOuvrirPage: return ("Ouvrir la page de téléchargement", "Open the download page")
+        case .majAnnonceIllisible: return ("la réponse de GitHub est illisible", "GitHub's answer can't be read")
+        case .secoursPanneau:
+            return ("Choisis le dossier où Lyra rangera une copie de tes notes chaque jour.",
+                    "Choose the folder where Lyra will keep a daily copy of your notes.")
+        case .secoursIntrouvable:
+            return ("Le dossier de secours est introuvable. Il a peut-être été déplacé, ou son disque n'est pas branché.",
+                    "The backup folder can't be found. It may have been moved, or its disk isn't connected.")
+        case .secoursDansLyra: return ("Choisis un dossier en dehors de celui de Lyra.", "Choose a folder outside Lyra's own folder.")
+        case .secoursEcriture: return ("Lyra n'a pas pu écrire dans le dossier de secours.", "Lyra couldn't write to the backup folder.")
+        case .secoursRienACopier: return ("Il n'y a pas encore de notes à copier.", "There are no notes to copy yet.")
 
         case .boutonAnnuler: return ("Annuler", "Cancel")
         case .boutonChoisir: return ("Choisir", "Choose")

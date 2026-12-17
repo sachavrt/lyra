@@ -24,8 +24,14 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             case "read":
                 repondre(try app.fichier.read(), nil)
             case "write":
-                try app.sauvegardes.avantEcriture()
-                try app.fichier.write(data)
+                // Une copie du jour qui échoue (dossier de sauvegardes inutilisable) n'empêche pas d'enregistrer les notes.
+                do { try app.sauvegardes.avantEcriture() } catch { app.journal("erreur sauvegarde-du-jour \(type(of: error))") }
+                app.secours.siNecessaire()
+                try app.fichier.write(data) { [app] raison in
+                    // Écriture qui a l'air d'une erreur : l'état d'avant est mis de côté, puis on écrit quand même.
+                    _ = try? app.sauvegardes.marquer("avant-\(raison)")
+                    app.journal("ecriture-douteuse \(raison)")
+                }
                 repondre("ok", nil)
             case "export":
                 repondre(app.exporter(contenu: data, nom: name) ? "ok" : "", nil)
@@ -51,7 +57,18 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 repondre(app.revenir() ?? "ok", nil)
             default:
                 // Point d'extension : les actes ajoutés par une fonction (import, espace IA, …), voir AppDelegate.actes.
-                if let acte = app.actes[act] { repondre(try acte(data, name), nil) } else { repondre(nil, "Commande inconnue") }
+                if let acte = app.actes[act] {
+                    repondre(try acte(data, name), nil)
+                } else if let differe = app.actesDifferes[act] {
+                    differe(data, name) { resultat in
+                        switch resultat {
+                        case .success(let reponse): repondre(reponse, nil)
+                        case .failure(let erreur): repondre(nil, erreur.localizedDescription)
+                        }
+                    }
+                } else {
+                    repondre(nil, "Commande inconnue")
+                }
             }
         } catch SpaceError.vide {
             repondre(nil, Texte.fichierVide.texte())

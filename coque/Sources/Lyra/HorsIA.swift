@@ -4,10 +4,10 @@ import LyraCore
 /// Actes du pont pour « Hors IA » : la clé d'appareil, et les copies de sauvegarde à réécrire.
 extension AppDelegate {
     func installerActesHorsIA() {
-        // En mode d'essai, jamais le Trousseau (il afficherait une fenêtre) : la clé est un fichier du dossier d'essai.
-        let environnement = ProcessInfo.processInfo.environment
-        let enEssai = environnement["LYRA_ESSAI"] != nil || environnement["LYRA_ESSAI_ACTION"] != nil
-        let coffre: KeyStore = enEssai ? FileKeyStore(dossier: chemins.racine) : KeychainKeyStore()
+        // Le Trousseau ne sert qu'au vrai dossier de Lyra. Un dossier d'essai (LYRA_HOME) garde sa clé dans un fichier
+        // chez lui : le mode d'essai n'affiche ainsi aucune fenêtre, et surtout personne ne peut faire travailler la
+        // vraie clé sur un dossier qu'il a préparé.
+        let coffre: KeyStore = chemins.reel && !essai ? KeychainKeyStore() : FileKeyStore(dossier: chemins.racine)
         let copies = BackupEditor(paths: chemins)
 
         // La clé d'appareil, en base64. L'interface ne la demande que s'il existe une note Hors IA ou quand on en

@@ -7,6 +7,7 @@
 # La langue est retenue dans le dossier d'essai (langue.txt), jamais dans les préférences de la vraie app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. outils/cle-essai.sh
 bash outils/construire-coque.sh >/dev/null
 HOMEL=$(mktemp -d)
 IFACE="$HOMEL/iface"; mkdir -p "$IFACE"
@@ -56,7 +57,7 @@ async function ecart(langue) {
   for (const [cle, texte] of Object.entries(ATTENDU[langue])) if (!String(obtenu[cle]).startsWith(texte)) return cle
   // L'interface ne voit jamais la clé « nouveautesEn » : la coque a déjà choisi.
   if (infos.historique.some((m) => 'nouveautesEn' in m)) return 'cle'
-  if (infos.coque !== '2.2.0') return 'coque'
+  if (infos.coque !== '2.4.0') return 'coque'
   return ''
 }
 
@@ -101,7 +102,7 @@ trap 'arreter; rm -rf "$HOMEL"' EXIT
 
 # Premier lancement : interface d'usine. La coque n'a rien reçu : elle parle anglais et ne retient encore rien.
 lancer ""; attendre "pret 2.0.0" || echec "la coque ne démarre pas"; sleep 1; arreter
-grep -q "lancement coque 2.2.0" "$HOMEL/journal.log" || echec "la coque n'annonce pas la version 2.2.0"
+grep -q "lancement coque 2.4.0" "$HOMEL/journal.log" || echec "la coque n'annonce pas la version 2.4.0"
 [ "$(grep -c "	langue " "$HOMEL/journal.log")" = 1 ] && grep -q "	langue en$" "$HOMEL/journal.log" || echec "sans rien avoir reçu, la coque ne parle pas anglais"
 
 # 1. L'interface d'essai est installée (paquet sans anglais) et joue le premier passage.

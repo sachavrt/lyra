@@ -47,17 +47,25 @@ public struct BackupEditor {
         return texte
     }
 
-    /// Remplace une copie existante d'un seul coup. Refuse tout ce qui n'est pas un objet JSON avec un tableau `notes`.
+    /// Les identifiants des notes d'un espace, triés ; `nil` si ce n'est pas un objet JSON avec un tableau `notes`.
+    private static func identifiants(_ donnees: Data) -> [String]? {
+        guard let objet = try? JSONSerialization.jsonObject(with: donnees) as? [String: Any], let notes = objet["notes"] as? [Any] else { return nil }
+        return notes.map { ($0 as? [String: Any])?["id"] as? String ?? "" }.sorted()
+    }
+
+    /// Remplace une copie existante d'un seul coup. Refuse tout ce qui n'est pas un objet JSON avec un tableau `notes`,
+    /// et tout ce qui n'a pas exactement les mêmes notes que la copie en place : réécrire une copie sert à y chiffrer
+    /// des notes, jamais à en ajouter ni à en retirer.
     public func reecrire(_ nom: String, contenu: String) throws {
         let cible = try fichier(nom)
-        guard let donnees = contenu.data(using: .utf8),
-              let objet = try? JSONSerialization.jsonObject(with: donnees) as? [String: Any],
-              objet["notes"] is [Any]
+        guard let donnees = contenu.data(using: .utf8), let nouvelles = Self.identifiants(donnees),
+              let enPlace = (try? Data(contentsOf: cible)).flatMap(Self.identifiants), nouvelles == enPlace
         else { throw BackupEditError.contenuInvalide }
         let provisoire = dossier.appendingPathComponent(".reecriture-\(UUID().uuidString).tmp")
         do {
             try donnees.write(to: provisoire)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: provisoire.path)
+            SpaceFile.poserSurLeDisque(provisoire)
             guard rename(provisoire.path, cible.path) == 0 else { throw CocoaError(.fileWriteUnknown) }
         } catch {
             try? FileManager.default.removeItem(at: provisoire)

@@ -81,13 +81,14 @@ Setting the `LYRA_HOME` environment variable makes the app, and the tools in `ou
 
 The window never loads a `file://` or `http://` page. The shell registers a private URL scheme and loads `lyra://app/index.html`.
 
-`SchemeHandler.swift` answers each request by reading a file from the folder of the interface version in service. It resolves symbolic links before checking the path, so nothing outside that folder can be served. Responses are sent with `Cache-Control: no-store`, and the web view uses a non-persistent data store.
+`SchemeHandler.swift` does not read the disk. At launch the shell verifies the interface version in service (signature and SHA-256 of every file, see [Updates](#updates)) and keeps its files in memory; each request is answered from that verified copy, and only for paths the manifest declares. What the window loads is therefore exactly what was verified, even if a file changes on disk afterwards. A version that fails the check is not served: the shell falls back to the interface embedded in the app. Responses are sent with `Cache-Control: no-store`, and the web view uses a non-persistent data store.
 
 Three things keep the page offline:
 
 - `index.html` carries a Content-Security-Policy: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'`. No fetch, no WebSocket, no remote script, image or font.
 - The navigation delegate cancels any navigation that is not `lyra:`, `about:` or `blob:`.
-- The shell itself has no networking code. The one outward gesture is opening a project link in your default browser, at your click, and only for `http` and `https` addresses.
+- The shell makes no network request on its own. It has exactly one, in `Reseau.swift`: fetching a public file from GitHub when you ask it to look for an update online (see [Updates](#updates)). No cookie, no cache, no identifier; redirects are followed only within GitHub's hosts.
+- The other outward gestures are opening a project link, or the download page, in your default browser, at your click.
 
 Images in notes are embedded in the note itself as `data:` URLs, which is why `img-src` allows only those.
 
@@ -172,7 +173,7 @@ Both use AES-256-GCM, from the [noble](https://paulmillr.com/noble/) libraries, 
 
 In both forms a few fields stay readable beside the ciphertext: `space`, `project`, `author`, `kind`, `parent`, `source`, `seen`. They let a protected note keep its place in its project and its tree, and let the drop folder recognize it and refuse to touch it.
 
-The Keychain item is readable without a prompt only by the binary that created it. Because the app is ad-hoc signed, a rebuilt shell counts as a different binary, and macOS asks for your login password once. Tests never touch the Keychain: in test mode the key is a file in the throwaway data folder.
+The Keychain item is readable without a prompt only by the app that created it. With an ad-hoc signature (a build from source), a rebuilt shell counts as a different app, and macOS asks for your login password once. The Keychain is used only with Lyra's real data folder: with `LYRA_HOME` set, the key is a file in that folder, so tests never touch the Keychain and nobody can point the real key at a folder they prepared.
 
 ## Updates
 
@@ -193,35 +194,48 @@ A **package** is a folder, `mises-a-jour/<version>/`, containing the built inter
 
 `coqueMin` is the oldest shell able to run this interface, `format` the data format it writes, and `fichiers` the SHA-256 of every file. Packages may also carry the release notes in English (`nouveautesEn`); shell 2.2.0 and later shows them.
 
-Nothing is downloaded. A package is built from source and placed in the folder:
+A package is **signed**: `manifeste.sig` holds an Ed25519 signature of the exact bytes of `manifeste.json`. Since the manifest lists the hash of every file, signing it signs the whole package. The public key is a constant in `Coque.swift`; the private key stays with whoever publishes Lyra (`outils/cle-signature.mjs` creates one, outside the repository). A shell installs and serves only interfaces signed with that key, plus the one embedded in its own app bundle. If you publish your own variant, put your own public key there.
 
-```bash
-npm run paquet -- 2.3.1 "What is new in this version" --vers ~/Library/Application\ Support/Lyra/mises-a-jour
-```
+A package reaches `mises-a-jour/` in one of two ways:
 
-Then, from the app menu, **Check for Updates…**:
+- **Placed by hand**, built from source: `npm run paquet -- 2.4.1 "What is new" --vers <folder>`.
+- **Downloaded**, when you ask. *Check for Updates…* looks in the folder first; if nothing is there it offers *Check online*. The shell then fetches `lyra-update.json` from the latest GitHub release (`{"version","coqueMin"}`), and if that version is newer, the package itself, published as a single JSON file (`Lyra-interface-<version>.json`: the manifest text, its signature, and each file in base64). The address of the package is derived from the announced version number alone, so an answer cannot point anywhere else. The file is unpacked into a scratch folder, verified like any package, and only then moved into `mises-a-jour/<version>/`. Nothing checks in the background.
 
-1. **Find.** The shell picks the highest version in `mises-a-jour/` that is newer than the one in service and whose `coqueMin` it satisfies.
-2. **Verify.** The manifest must parse; every path must be relative and stay inside the package; no symbolic links; no file that the manifest does not declare; every hash must match. Any failure refuses the package and changes nothing.
+If the announced version needs a newer shell (`coqueMin`), nothing is downloaded: Lyra offers to open the download page, because the app itself must be replaced.
+
+Then:
+
+1. **Find.** The shell picks the highest version in `mises-a-jour/` that is newer than the one in service, whose `coqueMin` it satisfies, whose folder is named after its version, and whose manifest is signed.
+2. **Verify.** The manifest must parse and be signed; every path must be relative and stay inside the package; no symbolic links; no file that the manifest does not declare; every hash must match. Any failure refuses the package and changes nothing.
 3. **Back up** the data file.
 4. **Install.** The files are copied to `interface/<version>.tmp/`, which is then renamed to `interface/<version>/`.
-5. **Switch.** `actuelle.json` now names the new version, and remembers the previous one. The interface saves, and the window reloads. The app does not restart.
-6. **Watch.** The new interface must send `ready` with its own version within eight seconds. If it does not, the shell switches back to the previous version, sets the package aside as `<version>.echec`, and tells you.
+5. **Switch, on trial.** `actuelle.json` names the new version and remembers the previous one, and also keeps, under `essai`, the exact state it replaced. The interface saves, and the window reloads. The app does not restart.
+6. **Watch.** The new interface must send `ready` with its own version within eight seconds. If it does, the trial is confirmed. If it does not, even across a relaunch, `actuelle.json` goes back to exactly what it was, the package is set aside as `<version>.echec` and never offered again, and Lyra tells you.
 
-**Go Back to the Previous Version**, in the same menu, flips `actuelle.json` back. Data is not touched; the format rule makes that safe.
+**Go Back to the Previous Version**, in the same menu, flips `actuelle.json` back, when the previous version is one this shell can verify. Data is not touched; the format rule makes that safe.
 
-The app bundle also contains a **factory** copy of the interface. It is installed on first launch through the same verified path as an update, and served as a last resort if the version in service is incomplete or does not start.
+The app bundle also contains a **factory** copy of the interface, trusted because it is part of the app. On first launch, and whenever the app has been replaced by one that embeds a newer interface, it takes over as the version in service. It is also what the window gets if the version in service cannot be verified or does not start.
+
+Test builds: with `LYRA_HOME` set (a throwaway data folder), the shell accepts another public key from `LYRA_CLE_PUBLIQUE` and another publication address from `LYRA_PUBLICATION`. With the real data folder, both are ignored. Test mode (`LYRA_ESSAI`) refuses to start without `LYRA_HOME`.
 
 ## Backups
 
 `Backups.swift` keeps dated copies of `espace.json` in `sauvegardes/`:
 
-- one on the first write of each day;
-- one before each update, each import, and each restore, named for the occasion.
+- one on the first write of each day (the 30 most recent are kept);
+- one before each update, each import and each restore, named for the occasion (the 20 most recent are kept, counted apart so that a run of updates never pushes out the daily copies).
 
-The 30 most recent dated copies are kept. Files with other names in that folder are never deleted.
+Files with other names in that folder are never deleted.
+
+Writes are atomic (a temporary file, flushed to disk, then renamed). A write is never refused for looking odd, since that would keep you from saving; but if the number of notes drops by more than half at once, or a note has no identifier, the shell first sets aside a copy of the file as it was.
 
 Settings also offers a manual backup of the whole space to a file of your choosing, and a restore. A manual backup keeps protected notes encrypted.
+
+### Backup folder
+
+All of the above lives on the same disk as the notes. The **backup folder** (Settings → Data, off by default) is the one place where Lyra writes outside its own folder: once you choose a folder, `Secours.swift` keeps a copy there, `Lyra Backup/lyra-YYYY-MM-DD.json`, made on the first save of the day and refreshed when you quit; the last 14 days are kept. If the folder is synced by a cloud service, the copy leaves your Mac: that is its purpose, and your choice.
+
+The copy is the data file as it is. Off AI notes stay encrypted in it with the device key, which is not in the copy: they can only be reopened on this Mac. Locked notes are protected only by their passcode. A copy that fails (disk unplugged, folder moved) never blocks saving or quitting; the error is shown in Settings.
 
 ## The AI space on disk
 

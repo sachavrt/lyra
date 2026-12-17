@@ -86,7 +86,7 @@ Lyra speaks English by default; French is in Settings.
 
 ### Privacy
 
-- The app makes no network connection: the page is offline by policy and the shell contains no networking code.
+- The app makes no network connection on its own. The only one it can make is the update check you start yourself, which asks github.com for the latest version.
 - Your notes are one JSON file on your Mac.
 - **Off AI**: a switch on a note or a whole collection that encrypts it on disk, out of reach of AI tools (see the limits below).
 - Details, and limits, in [Privacy model](#privacy-model).
@@ -152,9 +152,10 @@ The connector, the full file format, the reader command, and how to install the 
 
 What the app does:
 
-- **No network.** The interface is a local page loaded under a private `lyra://` address, with a Content-Security-Policy of `default-src 'none'` and `connect-src 'none'`. The window refuses to navigate anywhere else, and the native shell contains no networking code. A link you click in a project page is handed to your default browser.
+- **No network.** The interface is a local page loaded under a private `lyra://` address, with a Content-Security-Policy of `default-src 'none'` and `connect-src 'none'`. The window refuses to navigate anywhere else. The native shell makes one kind of request, and only when you ask: the online update check described below. A link you click in a project page is handed to your default browser.
 - **One local file.** Your notes, settings and projects live in `~/Library/Application Support/Lyra/espace.json`, written with owner-only permissions. Backups sit next to it.
-- **Updates are local too.** Lyra never checks a server; it looks in a folder.
+- **Updates happen when you ask.** *Check for Updates…* looks in a local folder; if you then choose *Check online*, Lyra asks github.com for the latest version and downloads it if there is one. Nothing about you or your notes is sent, nothing checks in the background, and an update is installed only if it is signed with Lyra's key.
+- **Backup folder, off by default.** Settings → Data can keep a daily copy of your notes in a folder you choose. If that folder is synced by a cloud service, the copy leaves your Mac: that is its purpose, and your choice.
 
 What the two protections guarantee:
 
