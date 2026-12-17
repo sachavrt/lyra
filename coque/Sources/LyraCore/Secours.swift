@@ -41,6 +41,17 @@ public final class Secours {
         public let derniere: String?
         public let copies: Int
         public let erreur: String?
+
+        enum Cles: String, CodingKey { case dossier, derniere, copies, erreur }
+
+        /// Les quatre clés sont toujours là : ce qui manque vaut `null`, pas une clé absente.
+        public func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: Cles.self)
+            try c.encode(dossier, forKey: .dossier)
+            try c.encode(derniere, forKey: .derniere)
+            try c.encode(copies, forKey: .copies)
+            try c.encode(erreur, forKey: .erreur)
+        }
     }
 
     private enum Rangement {

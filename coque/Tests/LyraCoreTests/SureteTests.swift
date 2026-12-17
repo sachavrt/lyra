@@ -92,6 +92,12 @@ final class SecoursTests: XCTestCase {
         return (p, dossier, Secours(paths: p, now: { date(jour) }))
     }
 
+    func test_state_always_carries_its_four_keys() throws {
+        let (_, _, s) = cas()
+        let json = String(data: try JSONEncoder().encode(s.etat()), encoding: .utf8)!
+        for cle in [#""dossier":null"#, #""derniere":null"#, #""copies":0"#, #""erreur":null"#] { XCTAssertTrue(json.contains(cle), json) }
+    }
+
     func test_off_by_default() {
         let (_, _, s) = cas()
         XCTAssertNil(s.etat().dossier)
