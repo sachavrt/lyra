@@ -17,8 +17,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private(set) lazy var misesAJour = Updater(paths: chemins, store: versions, coque: Coque.version, cle: cleMisesAJour)
     /// La langue retenue d'un lancement à l'autre (voir ActesLangue.swift).
     private(set) lazy var langueRetenue = LangueRetenue(paths: chemins)
-    /// Le dossier de secours (voir ActesSecours.swift).
+    /// Le dossier de secours (voir ActesSecours.swift). Ses copies se font hors du fil principal, l'une après
+    /// l'autre : un disque lent ou un volume réseau qui ne répond plus ne retarde ni l'enregistrement ni la frappe.
     private(set) lazy var secours = Secours(paths: chemins)
+    private let fileSecours = DispatchQueue(label: "app.lyra.noteslocal.secours", qos: .utility)
+    /// Les demandes en attente du résultat d'une recherche en ligne : une seule recherche à la fois.
+    var attentesEnLigne: [(RechercheEnLigne) -> Void]?
 
     /// Actes du pont ajoutés par une fonction : nom → (data, name) → réponse. Chaque fonction les déclare dans
     /// sa propre `extension AppDelegate`, appelée depuis `installerActes()`.
@@ -53,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             return NSApp.terminate(nil)
         }
         fichier.nettoyerProvisoires()
+        misesAJour.nettoyer()
         journal("lancement coque \(Coque.version)")
         journal("langue \(Langue.courante.rawValue)")
         if essai { journal("systeme \(Bundle.main.preferredLocalizations.joined(separator: ","))") }
@@ -201,6 +206,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func revenir() -> String? {
         do {
             try versions.revenir()
+            // Revenir pendant qu'une mise à jour démarre encore : ce n'est plus elle qu'on attend.
+            installationEnCours = nil
             forcerUsine = false
             journal("retour \(versions.actuelle?.description ?? "?")")
             recharger()
@@ -277,11 +284,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         fermetureDemandee = false
         gardeFermeture?.invalidate()
         if quitter {
-            // La copie de secours du jour reflète l'état des notes à la fermeture.
-            if secours.dossier != nil { _ = try? secours.copier() }
+            // La copie de secours du jour reflète l'état des notes à la fermeture. On lui laisse trois secondes :
+            // un dossier qui ne répond pas n'empêche pas de quitter (la copie inachevée ne remplace rien).
+            if secours.dossier != nil {
+                let copie = DispatchGroup()
+                fileSecours.async(group: copie) { [secours] in _ = try? secours.copier() }
+                if copie.wait(timeout: .now() + 3) == .timedOut { journal("erreur secours trop lent a la fermeture") }
+            }
             journal("fermeture")
         }
         NSApp.reply(toApplicationShouldTerminate: quitter)
+    }
+
+    /// À chaque enregistrement : la copie de secours du jour, si elle reste à faire, hors du fil principal.
+    func copierAuSecoursSiNecessaire() {
+        fileSecours.async { [secours] in secours.siNecessaire() }
     }
 
     func applicationDidResignActive(_ notification: Notification) { vue?.evaluateJavaScript("window.onHideLyra?.()") }

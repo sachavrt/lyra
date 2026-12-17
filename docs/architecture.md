@@ -210,13 +210,15 @@ Then:
 3. **Back up** the data file.
 4. **Install.** The files are copied to `interface/<version>.tmp/`, which is then renamed to `interface/<version>/`.
 5. **Switch, on trial.** `actuelle.json` names the new version and remembers the previous one, and also keeps, under `essai`, the exact state it replaced. The interface saves, and the window reloads. The app does not restart.
-6. **Watch.** The new interface must send `ready` with its own version within eight seconds. If it does, the trial is confirmed. If it does not, even across a relaunch, `actuelle.json` goes back to exactly what it was, the package is set aside as `<version>.echec` and never offered again, and Lyra tells you.
+6. **Watch.** The new interface must send `ready` with its own version within eight seconds. If it does, the trial is confirmed. If it does not, even across a relaunch, `actuelle.json` goes back to exactly what it was, the package is set aside as `<version>.echec`, and Lyra tells you. A version set aside on this Mac is not downloaded again.
 
 **Go Back to the Previous Version**, in the same menu, flips `actuelle.json` back, when the previous version is one this shell can verify. Data is not touched; the format rule makes that safe.
 
 The app bundle also contains a **factory** copy of the interface, trusted because it is part of the app. On first launch, and whenever the app has been replaced by one that embeds a newer interface, it takes over as the version in service. It is also what the window gets if the version in service cannot be verified or does not start.
 
-Test builds: with `LYRA_HOME` set (a throwaway data folder), the shell accepts another public key from `LYRA_CLE_PUBLIQUE` and another publication address from `LYRA_PUBLICATION`. With the real data folder, both are ignored. Test mode (`LYRA_ESSAI`) refuses to start without `LYRA_HOME`.
+A signed package contains `manifeste.sig`, which shells before 2.4.0 reject as an undeclared file: released packages therefore declare `coqueMin` 2.4.0 or later.
+
+Test builds: with `LYRA_HOME` set to a throwaway data folder, the shell accepts another public key from `LYRA_CLE_PUBLIQUE` and another publication address from `LYRA_PUBLICATION`. With the real data folder, both are ignored, and test mode (`LYRA_ESSAI`) refuses to start. Pointing `LYRA_HOME` at the real folder, directly or through a link, does not make it a test folder.
 
 ## Backups
 
@@ -227,13 +229,13 @@ Test builds: with `LYRA_HOME` set (a throwaway data folder), the shell accepts a
 
 Files with other names in that folder are never deleted.
 
-Writes are atomic (a temporary file, flushed to disk, then renamed). A write is never refused for looking odd, since that would keep you from saving; but if the number of notes drops by more than half at once, or a note has no identifier, the shell first sets aside a copy of the file as it was.
+Writes are atomic (a temporary file, flushed to disk, then renamed). A write is never refused for looking odd, since that would keep you from saving; but if the number of notes drops by more than half at once (from ten notes up), or a note has no identifier, the shell first sets aside a copy of the file as it was.
 
 Settings also offers a manual backup of the whole space to a file of your choosing, and a restore. A manual backup keeps protected notes encrypted.
 
 ### Backup folder
 
-All of the above lives on the same disk as the notes. The **backup folder** (Settings → Data, off by default) is the one place where Lyra writes outside its own folder: once you choose a folder, `Secours.swift` keeps a copy there, `Lyra Backup/lyra-YYYY-MM-DD.json`, made on the first save of the day and refreshed when you quit; the last 14 days are kept. If the folder is synced by a cloud service, the copy leaves your Mac: that is its purpose, and your choice.
+All of the above lives on the same disk as the notes. The **backup folder** (Settings → Data, off by default) is the one place where Lyra writes outside its own folder: once you choose a folder, `Secours.swift` keeps a copy there, `Lyra Backup/lyra-YYYY-MM-DD.json`, made on the first save of the day and refreshed when you quit; the last 14 days are kept. Copies are made off the main thread. If the folder is synced by a cloud service, the copy leaves your Mac: that is its purpose, and your choice.
 
 The copy is the data file as it is. Off AI notes stay encrypted in it with the device key, which is not in the copy: they can only be reopened on this Mac. Locked notes are protected only by their passcode. A copy that fails (disk unplugged, folder moved) never blocks saving or quitting; the error is shown in Settings.
 

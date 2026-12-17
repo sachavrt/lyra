@@ -114,6 +114,8 @@ const enClairSurDisque = new Set()
 // Vrai quand une passe sur les sauvegardes est à faire.
 let aTraiter = false
 let passe = null
+// Vrai entre le moment où des notes partent chiffrées pour la première fois et celui où cette écriture a réussi.
+let passageEnRoute = false
 
 // Reste-t-il sur le disque, en clair, une note Hors IA que la clé permet maintenant de chiffrer ? (Note écrite pendant
 // que la clé manquait, ou marquée par un autre programme.) Si oui, l'appelant enregistre sans attendre.
@@ -194,6 +196,7 @@ export function texteDisque() {
   }
   if (passage) {
     aTraiter = true
+    passageEnRoute = true
     etat.espace.noaiPending = disque.noaiPending = true
   }
   return JSON.stringify(disque)
@@ -204,6 +207,17 @@ export function texteDisque() {
 export function suivreSauvegardes() {
   if (aTraiter && cle && !passe) passe = traiter().finally(() => (passe = null))
   return passe ?? Promise.resolve(null)
+}
+
+// Après une écriture réussie. Si elle a rangé pour la première fois des notes chiffrées, la coque vient peut-être de
+// faire la copie du jour à partir du fichier d'avant, donc avec ces notes encore en clair. Une passe lancée plus tôt
+// (au démarrage) a lu la liste des copies avant que celle-là n'existe : on en redemande une, qui la verra.
+export function apresEcriture() {
+  if (passageEnRoute) {
+    passageEnRoute = false
+    aTraiter = true
+  }
+  return suivreSauvegardes()
 }
 
 // Dans chaque copie de sauvegardes/, chiffre les notes aujourd'hui Hors IA. Bilan : {copies, reecrites, echecs, illisibles}.

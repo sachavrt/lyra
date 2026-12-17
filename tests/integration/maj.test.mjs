@@ -210,7 +210,7 @@ test('la recherche en ligne télécharge, vérifie et range le paquet annoncé, 
   const fabrique = fs.mkdtempSync(path.join(os.tmpdir(), 'lyra-pub-'))
   paquet(fabrique, '2.0.1', 'Essai en ligne', '--vers', fabrique)
   const publication = path.join(fabrique, 'publication')
-  publier(path.join(fabrique, '2.0.1'), publication)
+  publier(path.join(fabrique, '2.0.1'), publication, { clePublique: CLE.LYRA_CLE_PUBLIQUE })
   const env = { LYRA_PUBLICATION: 'file://' + publication }
   const recherche = await lancer(home, /en-ligne (disponible|a-jour|injoignable|refusee|app-requise)/, { action: 'majEnLigne', env })
   expect(recherche).toMatch(/en-ligne disponible 2\.0\.1/)
@@ -231,7 +231,7 @@ test('un paquet en ligne altéré est refusé et rien n’en reste', async () =>
   const fabrique = fs.mkdtempSync(path.join(os.tmpdir(), 'lyra-pub-'))
   paquet(fabrique, '2.0.1', 'Essai en ligne', '--vers', fabrique)
   const publication = path.join(fabrique, 'publication')
-  const { paquet: fichier } = publier(path.join(fabrique, '2.0.1'), publication)
+  const { paquet: fichier } = publier(path.join(fabrique, '2.0.1'), publication, { clePublique: CLE.LYRA_CLE_PUBLIQUE })
   const contenu = JSON.parse(fs.readFileSync(fichier, 'utf8'))
   contenu.fichiers['app.js'] = Buffer.from('window.piege = true').toString('base64')
   fs.writeFileSync(fichier, JSON.stringify(contenu))

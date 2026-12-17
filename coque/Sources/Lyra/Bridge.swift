@@ -26,11 +26,18 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             case "write":
                 // Une copie du jour qui échoue (dossier de sauvegardes inutilisable) n'empêche pas d'enregistrer les notes.
                 do { try app.sauvegardes.avantEcriture() } catch { app.journal("erreur sauvegarde-du-jour \(type(of: error))") }
-                app.secours.siNecessaire()
+                app.copierAuSecoursSiNecessaire()
                 try app.fichier.write(data) { [app] raison in
                     // Écriture qui a l'air d'une erreur : l'état d'avant est mis de côté, puis on écrit quand même.
-                    _ = try? app.sauvegardes.marquer("avant-\(raison)")
-                    app.journal("ecriture-douteuse \(raison)")
+                    // Si la copie échoue, on le note, et elle sera retentée à la prochaine écriture douteuse.
+                    do {
+                        try app.sauvegardes.marquer("avant-\(raison)")
+                        app.journal("ecriture-douteuse \(raison)")
+                        return true
+                    } catch {
+                        app.journal("erreur copie-avant-\(raison) \(type(of: error))")
+                        return false
+                    }
                 }
                 repondre("ok", nil)
             case "export":

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sachavrt/lyra/releases"><strong>Download the preview for macOS</strong></a> · <a href="#install">How to install</a> · <a href="#build-and-run-from-source">Build from source</a>
+  <a href="https://github.com/sachavrt/lyra/releases/latest"><strong>Download for macOS</strong></a> · <a href="#install">How to install</a> · <a href="#build-and-run-from-source">Build from source</a>
 </p>
 
 Lyra is a local-first notes app for macOS. Your notes are stars in a 3D universe: collections form clusters, links draw lines, and you can turn the whole thing, zoom in, and open any star.
@@ -175,17 +175,13 @@ What they do not guarantee:
 
 ## Install
 
-Download **Lyra-2.3.5.zip** from the [releases page](https://github.com/sachavrt/lyra/releases), unzip it, and drag **Lyra** into your Applications folder. It needs macOS 13 or later and runs on Apple silicon and Intel.
+Download **Lyra-2.4.0.zip** from the [latest release](https://github.com/sachavrt/lyra/releases/latest), unzip it, and drag **Lyra** into your Applications folder. It needs macOS 13 or later and runs on Apple silicon and Intel.
 
-This is a preview build. It is not yet signed with an Apple developer certificate or notarized, so macOS blocks the first launch:
+The app is signed with a Developer ID and notarized by Apple, so it opens with a plain double-click. Each release lists the SHA-256 of its files, so you can check what you downloaded.
 
-1. Open Lyra once. macOS says it cannot verify the app. Click **Done**.
-2. Open **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to Lyra.
-3. Confirm with your password or Touch ID. Lyra opens, and macOS does not ask again.
+**Updating.** From 2.4.0 on, most updates arrive from the menu: **Lyra → Check for Updates…**, then **Check online**. Lyra asks github.com for the latest version, downloads it, verifies its signature, backs up your notes and installs it without restarting. Now and then a version needs a new app: Lyra then offers to open the download page, and you replace the app. Either way your notes, in `~/Library/Application Support/Lyra/`, are not touched.
 
-From a terminal, `xattr -dr com.apple.quarantine /Applications/Lyra.app` does the same. Each release lists the SHA-256 of its archive, so you can check what you downloaded.
-
-A notarized build, which opens with a plain double-click, is planned. To move to a newer version, download it and replace the app: your notes live in `~/Library/Application Support/Lyra/` and are not touched.
+Coming from the 2.3.5 preview: replace the app once with 2.4.0. If you use Off AI, macOS asks for your login password one time, because the app's signature changed; click **Always Allow**.
 
 ## Build and run from source
 
@@ -231,7 +227,7 @@ How the pieces fit together is described in [docs/architecture.md](docs/architec
 Lyra is a personal project, shared as it is.
 
 - **macOS only.**
-- **Preview download.** The app is ad-hoc signed, not notarized: see [Install](#install) for the first launch, or build it yourself. Because of that signature, macOS asks once for your login password after each new version of the app, if you use Off AI.
+- **Signed download.** The released app is signed and notarized: see [Install](#install). A build from source is ad-hoc signed; with it, macOS asks once for your login password after each rebuild, if you use Off AI.
 - **The code is written in French.** Identifiers and comments are in French; the app itself speaks English and French. A [glossary](docs/architecture.md#glossary) helps you find your way.
 - **No license yet.** The code is published for reading and personal builds. The bundled libraries, font and icons keep their own licenses (see [`interface/Licences.txt`](interface/Licences.txt)).
 - **Claude Code first.** The drop folder is just Markdown files, so any tool can write to it, but the skill and the Structure tab are designed around Claude Code.

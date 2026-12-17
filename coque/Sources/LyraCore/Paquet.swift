@@ -60,8 +60,10 @@ public enum Paquet {
     public static func charger(_ dossier: URL, cle: ClePublique?, coque: Version) throws -> InterfaceChargee {
         // Le dossier lui-même ne doit pas être un lien : son contenu échapperait aux contrôles.
         if estUnLien(dossier) { throw UpdateError.cheminInterdit(dossier.lastPathComponent) }
+        // Le manifeste est lu une seule fois : la signature et la liste des fichiers portent sur les mêmes octets.
+        // (Relu, il pourrait avoir été échangé entre les deux lectures.)
         guard let brut = try? Data(contentsOf: dossier.appendingPathComponent(Manifest.nomDeFichier)) else { throw UpdateError.manifesteIllisible }
-        let m = try Manifest.lire(dossier.appendingPathComponent(Manifest.nomDeFichier))
+        let m = try Manifest.lire(donnees: brut)
         if let cle {
             guard let signature = signature(dossier), cle.reconnait(signature, de: brut) else { throw UpdateError.signature }
         }

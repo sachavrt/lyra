@@ -35,6 +35,18 @@ public struct Updater {
         try Paquet.charger(paquet, cle: signature ? cle : nil, coque: coque).manifeste
     }
 
+    /// Vrai si cette version a été mise de côté sur ce Mac parce qu'elle n'a pas démarré.
+    public func ecartee(_ version: String) -> Bool {
+        FileManager.default.fileExists(atPath: paths.misesAJour.appendingPathComponent(version + ".echec").path)
+    }
+
+    /// Au lancement : efface ce qu'un téléchargement interrompu aurait laissé.
+    public func nettoyer() {
+        for nom in (try? FileManager.default.contentsOfDirectory(atPath: paths.misesAJour.path)) ?? [] where nom.hasPrefix(".recu-") {
+            try? FileManager.default.removeItem(at: paths.misesAJour.appendingPathComponent(nom))
+        }
+    }
+
     /// Met de côté un paquet qui n'a pas démarré, pour qu'il ne soit plus proposé (`<version>.echec`).
     public func ecarter(_ version: String) {
         let dossier = paths.misesAJour.appendingPathComponent(version)
@@ -59,7 +71,11 @@ public struct Updater {
     @discardableResult
     public func installerUsineSiPlusRecente(backups: Backups) throws -> Manifest? {
         guard let usine = store.usineChargee, let version = Version(usine.manifeste.version) else { throw UpdateError.manifesteIllisible }
-        if let actuelle = store.actuelle, actuelle >= version { return nil }
+        // Une version en service qu'on ne peut pas vérifier (état retouché, version d'avant les signatures) ne compte
+        // pas : l'interface de l'app reprend le service, sinon cette version fantôme masquerait toute mise à jour.
+        if let actuelle = store.actuelle, actuelle >= version, store.enServiceVerifiee { return nil }
+        // Une mise à jour encore à l'essai n'a jamais démarré : elle ne doit pas devenir « la version précédente ».
+        store.annulerEssai()
         return try installer(store.usine, backups: backups, signature: false)
     }
 
@@ -71,7 +87,11 @@ public struct Updater {
         guard let recu = try? JSONDecoder().decode(PaquetPublie.self, from: donnees), recu.format == 1,
               let brut = recu.manifeste.data(using: .utf8), let m = try? JSONDecoder().decode(Manifest.self, from: brut),
               let version = Version(m.version), attendue == nil || attendue == version else { throw UpdateError.manifesteIllisible }
-        for nom in recu.fichiers.keys.sorted() where !Paquet.cheminSur(nom) { throw UpdateError.cheminInterdit(nom) }
+        if ecartee(version.description) { throw UpdateError.dejaEcartee(version.description) }
+        // Les fichiers ne peuvent pas apporter leur propre manifeste ni leur propre signature (ils remplaceraient ceux
+        // qu'on vient d'écrire, sous ce nom ou sous une autre casse).
+        let reserves = [Manifest.nomDeFichier, Paquet.nomSignature]
+        for nom in recu.fichiers.keys.sorted() where !Paquet.cheminSur(nom) || reserves.contains(nom.lowercased()) { throw UpdateError.cheminInterdit(nom) }
         let fm = FileManager.default
         try fm.createDirectory(at: paths.misesAJour, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let provisoire = paths.misesAJour.appendingPathComponent(".recu-\(UUID().uuidString)", isDirectory: true)
@@ -85,7 +105,8 @@ public struct Updater {
                 try fm.createDirectory(at: cible.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try octets.write(to: cible)
             }
-            try verifier(provisoire)
+            // Le dossier porte le nom de la version vérifiée, qui doit être celle qu'on a lue en ouvrant le paquet.
+            guard try verifier(provisoire).version == m.version else { throw UpdateError.manifesteIllisible }
             let cible = paths.misesAJour.appendingPathComponent(m.version, isDirectory: true)
             try? fm.removeItem(at: cible)
             try fm.moveItem(at: provisoire, to: cible)

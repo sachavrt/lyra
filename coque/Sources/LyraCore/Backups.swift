@@ -32,8 +32,9 @@ public struct Backups {
 
     /// À appeler avant chaque écriture : fait la copie du jour s'il n'y en a pas encore.
     public func avantEcriture() throws {
+        // La copie du jour est une copie quotidienne : une copie nommée faite ce matin (avant une mise à jour) n'en tient pas lieu.
         let jour = "espace-" + horodatage("yyyy-MM-dd")
-        if liste().contains(where: { $0.lastPathComponent.hasPrefix(jour) }) { return }
+        if liste().contains(where: { $0.lastPathComponent.hasPrefix(jour) && Self.sorte($0.lastPathComponent) == .quotidienne }) { return }
         try copier(suffixe: "")
     }
 
@@ -60,16 +61,25 @@ public struct Backups {
         return cible
     }
 
+    enum Sorte { case quotidienne, nommee }
+
+    /// Ce qu'est un fichier de `sauvegardes/` d'après son nom : une copie quotidienne (`espace-AAAA-MM-JJ-HHMMSS.json`),
+    /// une copie nommée par Lyra (le même début, puis `-raison` en minuscules, chiffres, points et tirets), ou rien de
+    /// tout cela (`nil`) : un fichier que quelqu'un d'autre a posé là, et que Lyra ne supprime jamais.
+    static func sorte(_ nom: String) -> Sorte? {
+        let modele = Array("espace-0000-00-00-000000")
+        guard nom.hasSuffix(".json"), nom.count >= modele.count + 5,
+              zip(nom.prefix(modele.count), modele).allSatisfy({ $1 == "0" ? $0.isNumber && $0.isASCII : $0 == $1 }) else { return nil }
+        let suite = nom.dropFirst(modele.count).dropLast(5)
+        if suite.isEmpty { return .quotidienne }
+        let permis = Set("abcdefghijklmnopqrstuvwxyz0123456789.-")
+        return suite.first == "-" && suite.count > 1 && suite.allSatisfy(permis.contains) ? .nommee : nil
+    }
+
     private func nettoyer() {
-        let horodate = "espace-0000-00-00-000000".count
-        func estDatee(_ nom: String) -> Bool {
-            guard nom.hasPrefix("espace-20"), nom.count >= horodate else { return false }
-            let modele = Array("espace-0000-00-00-000000")
-            return zip(nom.prefix(horodate), modele).allSatisfy { $1 == "0" ? $0.isNumber : $0 == $1 }
-        }
-        let datees = liste().filter { estDatee($0.lastPathComponent) }
-        let quotidiennes = datees.filter { $0.lastPathComponent.count == horodate + ".json".count }
-        let nommees = datees.filter { $0.lastPathComponent.count > horodate + ".json".count }
+        let copies = liste()
+        let quotidiennes = copies.filter { Self.sorte($0.lastPathComponent) == .quotidienne }
+        let nommees = copies.filter { Self.sorte($0.lastPathComponent) == .nommee }
         for ancienne in quotidiennes.dropLast(Backups.conservees) { try? FileManager.default.removeItem(at: ancienne) }
         for ancienne in nommees.dropLast(Backups.nommeesConservees) { try? FileManager.default.removeItem(at: ancienne) }
     }

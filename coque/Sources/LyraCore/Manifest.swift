@@ -72,8 +72,14 @@ public struct Manifest: Codable, Equatable {
     public static let nomDeFichier = "manifeste.json"
 
     public static func lire(_ url: URL) throws -> Manifest {
-        guard let donnees = try? Data(contentsOf: url),
-              let m = try? JSONDecoder().decode(Manifest.self, from: donnees),
+        guard let donnees = try? Data(contentsOf: url) else { throw UpdateError.manifesteIllisible }
+        return try lire(donnees: donnees)
+    }
+
+    /// Le manifeste contenu dans ces octets. Qui a vérifié une signature sur des octets lit le manifeste dans ces
+    /// mêmes octets, jamais dans le fichier relu.
+    public static func lire(donnees: Data) throws -> Manifest {
+        guard let m = try? JSONDecoder().decode(Manifest.self, from: donnees),
               Version(m.version) != nil, Version(m.coqueMin) != nil
         else { throw UpdateError.manifesteIllisible }
         return m
@@ -93,6 +99,8 @@ public enum UpdateError: Error, Equatable {
     case rienAvant
     /// Le manifeste n'est pas signé par la clé de Lyra.
     case signature
+    /// Cette version a déjà été installée sur ce Mac et n'a pas démarré : elle a été mise de côté.
+    case dejaEcartee(String)
 
     /// Pourquoi la mise à jour est refusée, en quelques mots. Le journal la note en français, quelle que soit la
     /// langue de l'app ; l'utilisateur la lit dans la sienne.
@@ -105,6 +113,7 @@ public enum UpdateError: Error, Equatable {
         case .manifesteIllisible: return Texte.majManifesteIllisible.texte(langue: langue)
         case .rienAvant: return Texte.majRienAvant.texte(langue: langue)
         case .signature: return Texte.majSignature.texte(langue: langue)
+        case .dejaEcartee(let version): return Texte.majDejaEcartee.texte(["version": version], langue: langue)
         }
     }
 }

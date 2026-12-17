@@ -59,14 +59,22 @@ extension AppDelegate {
     }
 
     /// Interroge la publication hors du fil principal, puis rend le résultat sur le fil principal.
+    /// Une seule recherche à la fois : une seconde demande (le menu et les Réglages en même temps) attend le résultat
+    /// de la première au lieu de télécharger le même paquet en parallèle.
     func rechercherEnLigne(_ suite: @escaping (RechercheEnLigne) -> Void) {
+        if attentesEnLigne != nil { attentesEnLigne?.append(suite); return }
+        attentesEnLigne = [suite]
         journal("en-ligne recherche")
         let actuelle = versions.actuelle, updater = misesAJour, adresses = adresses
         DispatchQueue.global(qos: .userInitiated).async {
             let resultat: RechercheEnLigne
             do {
                 switch try Publication.chercher(actuelle: actuelle, coque: Coque.version, updater: updater,
-                                                annonce: adresses.annonce, paquet: adresses.paquet, telecharger: Reseau.telecharger) {
+                                                annonce: adresses.annonce, paquet: adresses.paquet, telecharger: { adresse, max in
+                    // Une annonce absente (la dernière version publiée n'en a pas) n'est pas une panne de réseau.
+                    do { return try Reseau.telecharger(adresse, max: max) }
+                    catch Reseau.Erreur.reponse(404) where adresse == adresses.annonce { throw PublicationError.rienDePublie }
+                }) {
                 case .aJour: resultat = .aJour
                 case .disponible(let v): resultat = .disponible(v)
                 case .appRequise(let v): resultat = .appRequise(v)
@@ -75,10 +83,16 @@ extension AppDelegate {
                 resultat = .refusee(erreur.raison(.courante))
             } catch PublicationError.annonceIllisible {
                 resultat = .refusee(Texte.majAnnonceIllisible.texte())
+            } catch PublicationError.rienDePublie {
+                resultat = .aJour
             } catch {
                 resultat = .injoignable
             }
-            DispatchQueue.main.async { suite(resultat) }
+            DispatchQueue.main.async { [self] in
+                let attentes = attentesEnLigne ?? []
+                attentesEnLigne = nil
+                attentes.forEach { $0(resultat) }
+            }
         }
     }
 

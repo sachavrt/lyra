@@ -16,20 +16,20 @@ final class EcritureTests: XCTestCase {
         let p = dossierTemporaire(), f = SpaceFile(paths: p)
         ecrire(espace((1...12).map { "n\($0)" }), p.espace)
         var raisons: [String] = []
-        try f.write(espace(["n1", "n2", "n3"])) { raisons.append($0) }
+        try f.write(espace(["n1", "n2", "n3"])) { raisons.append($0); return true }
         XCTAssertEqual(raisons, ["chute"])
         XCTAssertEqual(lire(p.espace), espace(["n1", "n2", "n3"]), "l'écriture n'est pas refusée")
-        try f.write(espace(["n1"])) { raisons.append($0) }
-        XCTAssertEqual(raisons, ["chute"], "une seule fois par lancement")
+        try f.write(espace(["n1"])) { raisons.append($0); return true }
+        XCTAssertEqual(raisons, ["chute"], "trois notes : plus assez pour parler de chute")
     }
 
     func test_ordinary_writes_report_nothing() throws {
         let p = dossierTemporaire(), f = SpaceFile(paths: p)
         var raisons: [String] = []
-        try f.write(espace(["a"])) { raisons.append($0) }                                   // premier enregistrement
-        try f.write(espace((1...12).map { "n\($0)" })) { raisons.append($0) }
-        try f.write(espace((1...7).map { "n\($0)" })) { raisons.append($0) }                 // 12 → 7 : pas une chute
-        try f.write(espace(["a", "b", "c"])) { raisons.append($0) }                          // petit espace : jamais une chute
+        try f.write(espace(["a"])) { raisons.append($0); return true }                                   // premier enregistrement
+        try f.write(espace((1...12).map { "n\($0)" })) { raisons.append($0); return true }
+        try f.write(espace((1...7).map { "n\($0)" })) { raisons.append($0); return true }                 // 12 → 7 : pas une chute
+        try f.write(espace(["a", "b", "c"])) { raisons.append($0); return true }                          // petit espace : jamais une chute
         XCTAssertEqual(raisons, [])
     }
 
@@ -37,7 +37,7 @@ final class EcritureTests: XCTestCase {
         let p = dossierTemporaire(), f = SpaceFile(paths: p)
         var raisons: [String] = []
         let douteux = #"{"version":2,"notes":[1,{"title":"sans identifiant"},{"id":"a"}]}"#
-        try f.write(douteux) { raisons.append($0) }
+        try f.write(douteux) { raisons.append($0); return true }
         XCTAssertEqual(raisons, ["forme"])
         XCTAssertEqual(lire(p.espace), douteux)
     }
@@ -155,10 +155,15 @@ final class SecoursTests: XCTestCase {
     }
 
     func test_an_unreachable_folder_is_reported_and_never_blocks() throws {
-        let (_, dossier, s) = cas()
+        let (p, dossier, _) = cas()
+        var maintenant = date("2026-12-17 10:00:00")
+        let s = Secours(paths: p, now: { maintenant })
         try s.choisir(dossier)
         try FileManager.default.removeItem(at: dossier)
-        s.siNecessaire()   // ne lève rien
+        s.siNecessaire()   // la copie du jour est faite : on ne retourne pas voir le disque
+        XCTAssertNil(s.etat().erreur)
+        maintenant = date("2026-12-18 08:00:00")
+        s.siNecessaire()   // le lendemain : la copie échoue, sans rien lever
         XCTAssertNotNil(s.etat().erreur)
         XCTAssertEqual(s.etat().dossier, dossier.path, "le réglage est gardé : le disque reviendra peut-être")
     }

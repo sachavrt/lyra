@@ -3,7 +3,7 @@ import { un, afficherErreur } from '../outils.js'
 import { etat } from '../etat.js'
 import { appeler } from '../pont.js'
 import { chiffrerNote } from '../chiffrement.js'
-import { texteDisque, suivreSauvegardes, marquerAvantVerrou } from './horsia.js'
+import { texteDisque, apresEcriture, marquerAvantVerrou } from './horsia.js'
 import { tr } from '../i18n.js'
 import { dater } from '../univers/filtres.js'
 
@@ -37,7 +37,7 @@ export function ecrireMaintenant() {
         () => (
           afficherErreur(''),
           !aEcrire && un('#saved') && (un('#saved').textContent = tr('Enregistré sur ce Mac')),
-          suivreSauvegardes(),
+          apresEcriture(),
           !0
         ),
       )

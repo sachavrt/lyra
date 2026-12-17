@@ -64,6 +64,9 @@ public final class InterfaceStore {
         return usineChargee
     }
 
+    /// Vrai si la version en service est vérifiée (et donc réellement servie).
+    public var enServiceVerifiee: Bool { actuelle.map { chargee($0) != nil } ?? false }
+
     /// Vrai s'il existe une version précédente qu'on peut remettre en service.
     public var peutRevenir: Bool { precedente.map { chargee($0) != nil } ?? false }
 

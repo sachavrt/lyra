@@ -59,17 +59,21 @@ public final class SpaceFile {
     /// Remplace le fichier d'un seul coup. Refuse tout ce qui n'est pas un objet JSON avec un tableau `notes`.
     ///
     /// Une écriture qui a l'air d'une erreur n'est pas refusée (on ne doit jamais empêcher d'enregistrer) : elle est
-    /// signalée à `douteuse`, avant le remplacement, pour qu'une copie de l'état d'avant soit mise de côté. Deux
-    /// raisons, chacune signalée une fois par lancement : `"chute"` (le nombre de notes tombe de plus de moitié d'un
-    /// coup, à partir de dix notes) et `"forme"` (une note qui n'est pas un objet, ou sans identifiant).
-    public func write(_ json: String, douteuse: ((String) -> Void)? = nil) throws {
+    /// signalée à `douteuse`, avant le remplacement, pour qu'une copie de l'état d'avant soit mise de côté ;
+    /// `douteuse` rend vrai si la copie est faite. Deux raisons :
+    /// - `"chute"` : le nombre de notes tombe de plus de moitié d'un coup, à partir de dix notes. Signalée à chaque fois ;
+    /// - `"forme"` : une note qui n'est pas un objet, ou sans identifiant. Signalée jusqu'à ce qu'une copie soit faite,
+    ///   puis plus de tout le lancement (elle se répéterait à chaque enregistrement).
+    public func write(_ json: String, douteuse: ((String) -> Bool)? = nil) throws {
         guard let donnees = json.data(using: .utf8),
               let objet = try? JSONSerialization.jsonObject(with: donnees) as? [String: Any],
               let notes = objet["notes"] as? [Any]
         else { throw SpaceError.chargeInvalide }
         let avant = dernierCompte ?? compteSurDisque()
-        if avant >= 10, notes.count * 2 < avant { signaler("chute", douteuse) }
-        if notes.contains(where: { (($0 as? [String: Any])?["id"] as? String ?? "").isEmpty }) { signaler("forme", douteuse) }
+        if avant >= 10, notes.count * 2 < avant { _ = douteuse?("chute") }
+        if !formeSignalee, notes.contains(where: { (($0 as? [String: Any])?["id"] as? String ?? "").isEmpty }) {
+            formeSignalee = douteuse?("forme") ?? false
+        }
         let provisoire = paths.racine.appendingPathComponent(".espace-\(UUID().uuidString).tmp")
         do {
             try donnees.write(to: provisoire)
@@ -84,11 +88,7 @@ public final class SpaceFile {
     }
 
     private var dernierCompte: Int?
-    private var signalees: Set<String> = []
-
-    private func signaler(_ raison: String, _ douteuse: ((String) -> Void)?) {
-        if signalees.insert(raison).inserted { douteuse?(raison) }
-    }
+    private var formeSignalee = false
 
     /// Le nombre de notes du fichier en place ; 0 s'il n'existe pas ou ne se lit pas.
     private func compteSurDisque() -> Int {

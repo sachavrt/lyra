@@ -7,7 +7,7 @@ enum Reseau {
 
     /// Le contenu d'une adresse, d'au plus `max` octets. Bloque le fil qui l'appelle : jamais depuis le fil principal.
     static func telecharger(_ url: URL, max: Int) throws -> Data {
-        let garde = Garde(max: max, fichierLocal: url.isFileURL)
+        let garde = Garde(max: max)
         let reglages = URLSessionConfiguration.ephemeral
         reglages.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         reglages.httpCookieStorage = nil
@@ -26,12 +26,12 @@ enum Reseau {
 
     /// Accumule la réponse, refuse ce qui dépasse la taille permise et toute redirection hors de GitHub.
     private final class Garde: NSObject, URLSessionDataDelegate {
-        let max: Int, fichierLocal: Bool
+        let max: Int
         let fin = DispatchSemaphore(value: 0)
         var donnees = Data()
         var erreur: Error?
 
-        init(max: Int, fichierLocal: Bool) { self.max = max; self.fichierLocal = fichierLocal }
+        init(max: Int) { self.max = max }
 
         private static func chezGitHub(_ url: URL?) -> Bool {
             guard let url, url.scheme == "https", let hote = url.host?.lowercased() else { return false }

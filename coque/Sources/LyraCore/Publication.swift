@@ -3,6 +3,8 @@ import Foundation
 public enum PublicationError: Error, Equatable {
     /// La réponse ne dit pas lisiblement quelle est la dernière version.
     case annonceIllisible
+    /// Rien n'est publié à cette adresse (la dernière version publiée n'annonce pas de mise à jour).
+    case rienDePublie
 }
 
 /// Où Lyra est publiée, et comment y trouver une version plus récente de l'interface.
@@ -48,6 +50,8 @@ public enum Publication {
         if let (dossier, m) = updater.disponible(), m.version == version.description, (try? updater.verifier(dossier)) != nil {
             return .disponible(m.version)
         }
+        // Une version qui n'a pas démarré sur ce Mac n'est pas retéléchargée.
+        if updater.ecartee(version.description) { throw UpdateError.dejaEcartee(version.description) }
         try updater.recevoir(try telecharger(paquet(version), taillePaquet), attendue: version)
         return .disponible(version.description)
     }

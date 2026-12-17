@@ -23,7 +23,7 @@ public enum Texte: CaseIterable {
     case aJour, majDisponible, majSauvegarde, boutonInstaller, boutonPlusTard, majNonInstallee
     case majPasDemarreTitre, majPasDemarreDetail
     case majAucune, majRefusee, majImpossible, revenirImpossible
-    case majEmpreinte, majCheminInterdit, majCoqueTropAncienne, majIncomplet, majManifesteIllisible, majRienAvant, majSignature
+    case majEmpreinte, majCheminInterdit, majCoqueTropAncienne, majIncomplet, majManifesteIllisible, majRienAvant, majSignature, majDejaEcartee
 
     // Recherche d'une mise à jour en ligne (seulement quand on la demande)
     case majEnLigneDetail, boutonChercherEnLigne, majInjoignableTitre, majInjoignableDetail
@@ -121,6 +121,9 @@ public enum Texte: CaseIterable {
         case .majManifesteIllisible: return ("manifeste illisible", "unreadable manifest")
         case .majRienAvant: return ("aucune version précédente", "no previous version")
         case .majSignature: return ("elle n'est pas signée par Lyra", "it is not signed by Lyra")
+        case .majDejaEcartee:
+            return ("la version {version} n'a pas démarré sur ce Mac et a été mise de côté",
+                    "version {version} did not start on this Mac and was set aside")
         case .majEnLigneDetail:
             return ("Rechercher une version plus récente sur github.com ? Lyra y demande seulement le numéro de la dernière version : rien d'autre n'est envoyé.",
                     "Look for a newer version on github.com? Lyra only asks for the latest version number: nothing else is sent.")

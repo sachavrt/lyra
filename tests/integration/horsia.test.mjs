@@ -80,7 +80,7 @@ test('une note Hors IA restée en clair est chiffrée au lancement, dans l’esp
 
   const journal = await lancer(home, () => {
     const e = espace(home)
-    return !!e && e.notes.every(n => n.id === ordinaire.id || n.boxa) && !e.noaiPending && /sauvegarde-reecrite/.test(lire(home, 'journal.log'))
+    return !!e && e.notes.every(n => n.id === ordinaire.id || n.boxa) && !e.noaiPending && (lire(home, 'journal.log').match(/sauvegarde-reecrite/g) || []).length >= 2
   })
   expect(journal).toMatch(/cle-appareil fournie/)
   expect(journal).not.toMatch(/erreur|usine-forcee/)
@@ -95,13 +95,16 @@ test('une note Hors IA restée en clair est chiffrée au lancement, dans l’esp
   expect(apres.notes.find(n => n.id === rangee.id)).toMatchObject({ id: rangee.id, noai: true })
   expect(dechiffrerDepuisDisque(apres, new Uint8Array(cle)).notes).toEqual([secrete, ordinaire, rangee].map(datee))
 
-  // La copie faite par la coque avant la première écriture contenait la note en clair : elle a été réécrite.
-  expect(sauvegardes().length).toBe(1)
-  const copie = lire(home, path.join('sauvegardes', sauvegardes()[0]))
-  expect(copie).not.toContain('Axolotl')
-  expect(copie).not.toContain('Pangolin')
-  expect(dechiffrerDepuisDisque(JSON.parse(copie), new Uint8Array(cle)).notes).toEqual([secrete, ordinaire, rangee])
-  expect(journal).toContain('sauvegarde-reecrite ' + sauvegardes()[0])
+  // Deux copies contenaient la note en clair : celle d'avant l'installation de l'interface, et la copie du jour faite
+  // avant la première écriture. Les deux ont été réécrites.
+  expect(sauvegardes().length).toBe(2)
+  for (const nom of sauvegardes()) {
+    const copie = lire(home, path.join('sauvegardes', nom))
+    expect(copie).not.toContain('Axolotl')
+    expect(copie).not.toContain('Pangolin')
+    expect(dechiffrerDepuisDisque(JSON.parse(copie), new Uint8Array(cle)).notes).toEqual([secrete, ordinaire, rangee])
+    expect(journal).toContain('sauvegarde-reecrite ' + nom)
+  }
   expect(fs.readdirSync(path.join(home, 'sauvegardes'))).toEqual(sauvegardes()) // aucun fichier provisoire oublié
 }, 120000)
 

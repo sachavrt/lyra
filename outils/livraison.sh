@@ -24,11 +24,16 @@ VERSION="${1:-}"
 SORTIE="${2:-$(mktemp -d)}"
 mkdir -p "$SORTIE"
 APP=coque/.build/Lyra.app
+# Une clé de signature d'essai encore exportée dans ce terminal signerait la version avec une clé qu'aucune app ne reconnaît.
+[ -z "${LYRA_CLE_SIGNATURE:-}" ] || { echo "LYRA_CLE_SIGNATURE est définie (clé d'essai) : une livraison se signe avec la clé de prive/cles" >&2; exit 1; }
+# Un paquet signé ne s'installe que sur une coque qui connaît les signatures (2.4.0). Donner LYRA_COQUE_MIN pour exiger plus.
+export LYRA_COQUE_MIN="${LYRA_COQUE_MIN:-2.4.0}"
 
 LYRA_VERSION="$VERSION" bash outils/construire-coque.sh
 [ -f "$APP/Contents/Resources/interface/manifeste.sig" ] || { echo "clé de signature des mises à jour absente : voir outils/cle-signature.mjs" >&2; exit 1; }
 
 # Le paquet de mise à jour est l'interface même que l'app embarque : mêmes fichiers, même manifeste, même signature.
+# publier-paquet.mjs s'arrête si cette signature n'est pas celle de la clé inscrite dans l'app.
 node outils/publier-paquet.mjs "$APP/Contents/Resources/interface" "$SORTIE" >/dev/null
 
 if [ -n "${LYRA_IDENTITE:-}" ]; then

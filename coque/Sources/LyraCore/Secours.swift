@@ -62,7 +62,25 @@ public final class Secours {
     private let paths: Paths
     private let rangement: Rangement
     private let now: () -> Date
-    private var derniereErreur: String?
+    /// Ce petit état peut être lu et écrit depuis deux fils (les copies se font hors du fil principal).
+    private let verrou = NSLock()
+    private var _derniereErreur: String?
+    private var _regleLe: String?
+    private var _dernierEchec: Date?
+    private var derniereErreur: String? {
+        get { verrou.lock(); defer { verrou.unlock() }; return _derniereErreur }
+        set { verrou.lock(); _derniereErreur = newValue; verrou.unlock() }
+    }
+    private var regleLe: String? {
+        get { verrou.lock(); defer { verrou.unlock() }; return _regleLe }
+        set { verrou.lock(); _regleLe = newValue; verrou.unlock() }
+    }
+    private var dernierEchec: Date? {
+        get { verrou.lock(); defer { verrou.unlock() }; return _dernierEchec }
+        set { verrou.lock(); _dernierEchec = newValue; verrou.unlock() }
+    }
+    /// Après une copie quotidienne ratée, on attend avant de réessayer (le disque n'est peut-être pas rebranché).
+    public static let attenteApresEchec: TimeInterval = 600
 
     /// Le réglage est rangé dans les préférences de l'app ; un dossier d'essai (LYRA_HOME) le garde chez lui.
     public init(paths: Paths, preferences: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
@@ -98,12 +116,21 @@ public final class Secours {
     /// Choisit le dossier, puis fait une première copie tout de suite (s'il y a déjà des notes).
     public func choisir(_ url: URL) throws {
         guard Self.estUnDossier(url) else { throw SecoursError.introuvable }
-        let choisi = url.resolvingSymlinksInPath().path, lyra = paths.racine.resolvingSymlinksInPath().path
-        if choisi == lyra || choisi.hasPrefix(lyra + "/") { throw SecoursError.dansLyra }
+        try verifierDehors(url)
         retenir(url.path)
         derniereErreur = nil
         regleLe = nil
+        dernierEchec = nil
         do { try copier() } catch SecoursError.rienACopier {}
+    }
+
+    /// Ni le dossier choisi ni son sous-dossier de copies ne doivent mener dans le dossier de Lyra, même par un lien.
+    private func verifierDehors(_ dossier: URL) throws {
+        let lyra = paths.racine.resolvingSymlinksInPath().path
+        for lieu in [dossier, dossier.appendingPathComponent(Self.sousDossier, isDirectory: true)] {
+            let suivi = lieu.resolvingSymlinksInPath().path
+            if suivi == lyra || suivi.hasPrefix(lyra + "/") { throw SecoursError.dansLyra }
+        }
     }
 
     /// Éteint le secours. Les copies déjà faites restent où elles sont.
@@ -124,9 +151,23 @@ public final class Secours {
         return nom.count == modele.count && zip(nom, modele).allSatisfy { $1 == "0" ? $0.isNumber : $0 == $1 }
     }
 
+    /// Les copies du dossier, triées : de vrais fichiers au nom d'une copie, rien d'autre.
     private func copies(dans dossier: URL) -> [String] {
-        ((try? FileManager.default.contentsOfDirectory(atPath: dossier.appendingPathComponent(Self.sousDossier).path)) ?? [])
-            .filter(Self.estUneCopie).sorted()
+        let rangee = dossier.appendingPathComponent(Self.sousDossier)
+        return ((try? FileManager.default.contentsOfDirectory(atPath: rangee.path)) ?? []).filter { nom in
+            guard Self.estUneCopie(nom) else { return false }
+            let type = try? FileManager.default.attributesOfItem(atPath: rangee.appendingPathComponent(nom).path)[.type] as? FileAttributeType
+            return type == .typeRegular
+        }.sorted()
+    }
+
+    /// Efface les fichiers provisoires qu'une copie interrompue aurait laissés (vieux de plus d'une heure).
+    private func nettoyerProvisoires(_ rangee: URL) {
+        for nom in (try? FileManager.default.contentsOfDirectory(atPath: rangee.path)) ?? [] where nom.hasPrefix(".lyra-") && nom.hasSuffix(".tmp") {
+            let fichier = rangee.appendingPathComponent(nom)
+            let date = (try? FileManager.default.attributesOfItem(atPath: fichier.path)[.modificationDate] as? Date) ?? now()
+            if now().timeIntervalSince(date) > 3600 { try? FileManager.default.removeItem(at: fichier) }
+        }
     }
 
     /// Copie l'espace tel qu'il est sur le disque dans la copie du jour, qu'elle existe déjà ou non.
@@ -134,6 +175,7 @@ public final class Secours {
     public func copier() throws -> URL {
         do {
             guard let dossier, Self.estUnDossier(dossier) else { throw SecoursError.introuvable }
+            try verifierDehors(dossier)
             guard FileManager.default.fileExists(atPath: paths.espace.path) else { throw SecoursError.rienACopier }
             let fm = FileManager.default
             let rangee = dossier.appendingPathComponent(Self.sousDossier, isDirectory: true)
@@ -141,6 +183,7 @@ public final class Secours {
             let provisoire = rangee.appendingPathComponent(".lyra-\(UUID().uuidString).tmp")
             do {
                 try fm.createDirectory(at: rangee, withIntermediateDirectories: true)
+                nettoyerProvisoires(rangee)
                 try fm.copyItem(at: paths.espace, to: provisoire)
                 guard rename(provisoire.path, cible.path) == 0 else { throw SecoursError.ecriture }
             } catch {
@@ -149,6 +192,8 @@ public final class Secours {
             }
             for ancienne in copies(dans: dossier).dropLast(Self.conservees) { try? fm.removeItem(at: rangee.appendingPathComponent(ancienne)) }
             derniereErreur = nil
+            dernierEchec = nil
+            regleLe = jour
             return cible
         } catch let erreur as SecoursError {
             if erreur != .rienACopier { derniereErreur = erreur.errorDescription }
@@ -157,16 +202,15 @@ public final class Secours {
     }
 
     /// Fait la copie du jour si elle n'existe pas encore. Ne lève jamais : une erreur se lit dans `etat()`.
-    /// Appelée à chaque enregistrement : une fois la question réglée pour aujourd'hui, elle ne regarde plus le disque.
+    /// Appelée à chaque enregistrement : une fois la copie du jour faite, elle ne regarde plus le disque ; après un
+    /// échec, elle attend `attenteApresEchec` avant de réessayer.
     public func siNecessaire() {
         let aujourdhui = jour
         guard regleLe != aujourdhui, let dossier else { return }
-        regleLe = aujourdhui
-        if copies(dans: dossier).contains("lyra-\(aujourdhui).json") { return }
-        _ = try? copier()
+        if let echec = dernierEchec, now().timeIntervalSince(echec) < Self.attenteApresEchec { return }
+        if copies(dans: dossier).contains("lyra-\(aujourdhui).json") { regleLe = aujourdhui; return }
+        if (try? copier()) == nil { dernierEchec = now() }
     }
-
-    private var regleLe: String?
 
     public func etat() -> Etat {
         guard let dossier else { return Etat(dossier: nil, derniere: nil, copies: 0, erreur: nil) }

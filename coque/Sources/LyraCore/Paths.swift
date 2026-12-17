@@ -5,20 +5,30 @@ import Foundation
 /// `~/Library/Application Support/Lyra`.
 public struct Paths {
     public let racine: URL
-    /// Vrai quand la racine est le vrai dossier de Lyra, faux pour un dossier donné ou un dossier d'essai (LYRA_HOME).
-    /// Un dossier d'essai garde tout chez lui, y compris ce que la vraie app range dans ses préférences.
+    /// Vrai quand la racine est le vrai dossier de Lyra, faux pour un dossier d'essai (LYRA_HOME, ou dossier donné).
+    /// Un dossier d'essai garde tout chez lui, y compris ce que la vraie app range dans ses préférences, et lui seul
+    /// accepte les réglages d'essai. Le vrai dossier reste « réel » même si on le désigne par LYRA_HOME ou par un lien :
+    /// aucun réglage d'essai ne peut donc s'appliquer aux vraies notes.
     public let reel: Bool
 
-    public init(home: URL? = nil) {
-        if let home {
-            racine = home
-            reel = false
-        } else if let env = ProcessInfo.processInfo.environment["LYRA_HOME"], !env.isEmpty {
-            racine = URL(fileURLWithPath: env, isDirectory: true)
+    /// Le vrai dossier de Lyra.
+    public static var racineReelle: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Lyra", isDirectory: true)
+    }
+
+    /// Le chemin d'un dossier une fois les liens suivis et, s'il existe, la casse du disque retrouvée.
+    private static func canonique(_ url: URL) -> String {
+        let suivi = url.resolvingSymlinksInPath().standardizedFileURL
+        return (try? suivi.resourceValues(forKeys: [.canonicalPathKey]).canonicalPath) ?? suivi.path
+    }
+
+    public init(home: URL? = nil, environnement: [String: String] = ProcessInfo.processInfo.environment, reelle: URL = Paths.racineReelle) {
+        let demandee = home ?? environnement["LYRA_HOME"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
+        if let demandee, Self.canonique(demandee).lowercased() != Self.canonique(reelle).lowercased() {
+            racine = demandee
             reel = false
         } else {
-            racine = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("Lyra", isDirectory: true)
+            racine = reelle
             reel = true
         }
     }
