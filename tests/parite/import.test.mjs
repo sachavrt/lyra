@@ -73,12 +73,14 @@ test('aperçu : les nombres de l’export, et rien n’est écrit avant « Impor
     expect(texte).toContain('Soupes — 1 lien vers ce titre, porté par plusieurs notes')
     expect(texte).toContain('absente.jpg — absente de l’export')
     expect(await page.locator('[data-a="importNotionValider"]').innerText()).toBe('Importer 20 notes')
-    // Rien n'a bougé : ni écriture, ni sauvegarde, ni note.
-    expect(await actes()).toEqual(['importChoisir'])
+    // Rien n'a bougé : ni écriture, ni sauvegarde, ni note. « info » est une lecture : l'onglet Données demande à la
+    // coque si elle connaît le dossier de secours (2.4.0) ; celle-ci ne le connaît pas, et rien d'autre n'est tenté.
+    const sansLecture = async () => (await actes()).filter((a) => a !== 'info')
+    expect(await sansLecture()).toEqual(['importChoisir'])
     expect((await notes()).length).toBe(avant)
     // Annuler ne laisse rien derrière.
     await lyra.clic('close')
-    expect(await actes()).toEqual(['importChoisir'])
+    expect(await sansLecture()).toEqual(['importChoisir'])
     expect((await notes()).length).toBe(avant)
   })
 })

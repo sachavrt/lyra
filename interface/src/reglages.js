@@ -11,7 +11,8 @@ import { ouvrirFenetre } from './vues/fenetre.js'
 import { allerA, rouvrirNote } from './vues/navigation.js'
 import { afficherUnivers } from './vues/univers.js'
 import { dessinerCartes } from './vues/liste.js'
-import { etatMisesAJour, sectionMisesAJour } from './misesajour.js'
+import { etatMisesAJour, sectionMisesAJour, chercherEnLigne } from './misesajour.js'
+import { remplirSecours } from './vues/secours.js'
 import { ligneARevoir } from './vues/recuperation.js'
 
 // La langue de l'espace : la page l'annonce (attribut lang) et la coque est prévenue, pour refaire ses menus.
@@ -153,7 +154,9 @@ export function dessinerReglages() {
         .map(([e, n, r]) => bouton(e, n, r, 'nav'))
         .join('') +
       // Ce que la lecture du fichier a dû mettre de côté (vues/recuperation.js) ; rien dans un espace sain.
-      ligneARevoir(),
+      ligneARevoir() +
+      // Le dossier de secours (vues/secours.js) : rempli après coup, et seulement si la coque le connaît.
+      (pontNatif ? '<div id="secours"></div>' : ''),
     '<div id="maj" class="maj"><p>' + tr('Recherche…', null, 'maj') + '</p></div>',
   ][ONGLETS.indexOf(etat.ongletReglages)]
   ;(ouvrirFenetre(
@@ -173,16 +176,43 @@ export function dessinerReglages() {
           enregistrer())
       }))
   remplirMisesAJour()
+  remplirSecours()
 }
+
+// Ce que la coque a dit des versions à la dernière lecture, et où en est la recherche en ligne :
+// rien, { etat: 'recherche' } pendant l'attente, puis la réponse (voir misesajour.js).
+let etatMaj = null,
+  rechercheEnLigne = null
+
+const afficherMaj = () => un('#maj') && etatMaj && (un('#maj').innerHTML = sectionMisesAJour(etatMaj, rechercheEnLigne))
 
 // L'onglet « Mises à jour » se remplit après coup : il faut interroger la coque.
 function remplirMisesAJour() {
-  if (etat.ongletReglages !== 'Mises \xE0 jour') return
-  etatMisesAJour()
-    .then((e) => un('#maj') && (un('#maj').innerHTML = sectionMisesAJour(e)))
+  if (etat.ongletReglages !== 'Mises \xE0 jour') return Promise.resolve()
+  return etatMisesAJour()
+    .then((e) => ((etatMaj = e), afficherMaj()))
     .catch(
       () => un('#maj') && (un('#maj').innerHTML = '<p>' + tr('Impossible de lire les versions installées.') + '</p>'),
     )
+}
+
+// « Rechercher en ligne » : la coque interroge github.com, et télécharge le paquet s'il y en a un plus récent.
+// Seulement sur ce clic : rien ne lance cette recherche d'office.
+export async function rechercherEnLigne() {
+  if (rechercheEnLigne?.etat === 'recherche') return
+  rechercheEnLigne = { etat: 'recherche' }
+  afficherMaj()
+  const reponse = await chercherEnLigne()
+  if (reponse.etat !== 'disponible') return ((rechercheEnLigne = reponse), afficherMaj())
+  // Le paquet est rangé sur le Mac : la lecture habituelle le trouve et propose de l'installer.
+  rechercheEnLigne = null
+  await remplirMisesAJour()
+  etatMaj?.disponible || ((rechercheEnLigne = { etat: 'erreur' }), afficherMaj())
+}
+
+// En changeant d'onglet, la réponse d'une recherche terminée s'efface ; une recherche en cours continue.
+export function oublierRechercheEnLigne() {
+  rechercheEnLigne?.etat === 'recherche' || (rechercheEnLigne = null)
 }
 
 // La vue courante est redessinée, et la fenêtre des Réglages rouverte sur le même onglet.

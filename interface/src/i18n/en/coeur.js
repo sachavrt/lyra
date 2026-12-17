@@ -161,6 +161,38 @@ export default {
   'Revenir à la version précédente ({version})': 'Go back to the previous version ({version})',
   Historique: 'History',
   'Version {version}': 'Version {version}',
+  // 2.4.0 — recherche en ligne, à la demande (coque 2.4.0)
+  'Rechercher en ligne': 'Check online',
+  'Lyra interroge alors github.com pour connaître la dernière version. Rien d’autre n’est envoyé, et Lyra ne le fait jamais sans ce clic.':
+    'Lyra then asks github.com for the latest version. Nothing else is sent, and Lyra never does it without this click.',
+  'Aucune version plus récente en ligne.': 'No newer version online.',
+  'Lyra {version} demande une app plus récente : télécharge-la, puis remplace celle-ci. Tes notes ne bougent pas.':
+    'Lyra {version} needs a newer app: download it, then replace this one. Your notes are not touched.',
+  'Ouvrir la page de téléchargement': 'Open the download page',
+  'GitHub ne répond pas. Vérifie ta connexion, puis réessaie.': 'GitHub is not responding. Check your connection, then try again.',
+  'La mise à jour téléchargée a été refusée : {raison}': 'The downloaded update was refused: {raison}',
+  'La recherche en ligne n’a pas abouti.': 'The online check did not complete.',
+
+  // --- Dossier de secours (vues/secours.js, coque 2.4.0) ---
+  'Dossier de secours': 'Backup folder',
+  'Lyra peut déposer chaque jour une copie de tes notes dans un dossier de ton choix. Si ce dossier est synchronisé (iCloud Drive ou un autre service), la copie quitte ton Mac.':
+    'Lyra can put a copy of your notes in a folder of your choice every day. If that folder is synced (iCloud Drive or another service), the copy leaves your Mac.',
+  'Les notes « Hors IA » restent chiffrées dans la copie : elles ne se rouvrent que sur ce Mac, leur clé n’est pas dans la copie.':
+    'Off AI notes stay encrypted in the copy: they only open on this Mac, their key is not in the copy.',
+  'Les notes verrouillées n’y sont protégées que par leur code.': 'Locked notes are protected there only by their passcode.',
+  'Choisir un dossier…': 'Choose a folder…',
+  'Une copie de tes notes est déposée chaque jour dans ce dossier :': 'A copy of your notes is put in this folder every day:',
+  'Dernière copie : {date}': 'Last copy: {date}',
+  'Aucune copie pour l’instant.': 'No copy yet.',
+  '1 copie dans ce dossier': '1 copy in this folder',
+  '{n} copies dans ce dossier': '{n} copies in this folder',
+  'La dernière copie n’a pas pu être faite : {erreur}': 'The last copy could not be made: {erreur}',
+  'Copier maintenant': 'Copy now',
+  'Changer de dossier…': 'Change folder…',
+  'Arrêter les copies': 'Stop copying',
+  'Dossier de secours activé': 'Backup folder turned on',
+  'Copie faite': 'Copy made',
+  'Copies arrêtées. Celles déjà faites restent dans le dossier.': 'Copying stopped. The copies already made stay in the folder.',
 
   // --- Enregistrement et démarrage (donnees/enregistrement.js, principal.js) ---
   'Enregistrement…': 'Saving…',

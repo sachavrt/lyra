@@ -148,5 +148,19 @@
       "AI space: drag a note (or a selection) onto a project in the sidebar to file it there",
       "AI space: projects can be reordered by dragging, like collections"
     ]
+  },
+  "2.4.0": {
+    "fr": [
+      "Mises à jour en ligne : Lyra peut chercher la nouvelle version sur GitHub et la télécharger, seulement quand tu le demandes",
+      "Dossier de secours : Lyra dépose chaque jour une copie de tes notes dans un dossier de ton choix (Réglages → Données)",
+      "App signée et vérifiée par Apple : elle s’ouvre d’un double-clic, sans avertissement",
+      "Plus sûr : une mise à jour qui ne démarre pas est annulée proprement, et l’interface est vérifiée à chaque lancement"
+    ],
+    "en": [
+      "Online updates: Lyra can look for the new version on GitHub and download it, only when you ask for it",
+      "Backup folder: Lyra puts a copy of your notes in a folder of your choice every day (Settings → Data)",
+      "App signed and checked by Apple: it opens with a double-click, without a warning",
+      "Safer: an update that does not start is cleanly undone, and the interface is checked at every launch"
+    ]
   }
 }
